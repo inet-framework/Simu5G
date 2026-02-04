@@ -50,24 +50,6 @@ class Ip2Nic : public cSimpleModule
     MacNodeId nrServingNodeId_ = NODEID_NONE;
 
     /*
-     * Handover support
-     */
-
-    // manager for the handover
-    inet::ModuleRefByPar<LteHandoverManager> hoManager_;
-    // store the pair <ue,target_enb> for temporary forwarding of data during handover
-    std::map<MacNodeId, MacNodeId> hoForwarding_;
-    // store the UEs for temporary holding of data received over X2 during handover
-    std::set<MacNodeId> hoHolding_;
-
-    typedef std::list<inet::Packet *> IpDatagramQueue;
-    std::map<MacNodeId, IpDatagramQueue> hoFromX2_;
-    std::map<MacNodeId, IpDatagramQueue> hoFromIp_;
-
-    bool ueHold_ = false;
-    IpDatagramQueue ueHoldFromIp_;
-
-    /*
      * NR Dual Connectivity support
      */
     // enabler for dual connectivity
@@ -84,10 +66,6 @@ class Ip2Nic : public cSimpleModule
     opp_component_ptr<inet::NetworkInterface> networkIf;
 
   protected:
-    /**
-     * Handle packets from transport layer and forward them to the stack
-     */
-    void fromIpUe(inet::Packet *datagram);
 
     /**
      * Manage packets received from the stack
@@ -95,7 +73,6 @@ class Ip2Nic : public cSimpleModule
      */
     virtual void prepareForIpv4(inet::Packet *datagram, const inet::Protocol *protocol = & inet::Protocol::ipv4);
     virtual void toIpUe(inet::Packet *datagram);
-    virtual void fromIpBs(inet::Packet *datagram);
     virtual void toIpBs(inet::Packet *datagram);
     virtual void toStackBs(inet::Packet *datagram);
     virtual void toStackUe(inet::Packet *datagram);
@@ -132,23 +109,6 @@ class Ip2Nic : public cSimpleModule
     void handleMessage(cMessage *msg) override;
 
   public:
-
-    /*
-     * Handover management at the BS side
-     */
-    void triggerHandoverSource(MacNodeId ueId, MacNodeId targetEnb);
-    void triggerHandoverTarget(MacNodeId ueId, MacNodeId sourceEnb);
-    void sendTunneledPacketOnHandover(inet::Packet *datagram, MacNodeId targetEnb);
-    void receiveTunneledPacketOnHandover(inet::Packet *datagram);
-    void signalHandoverCompleteSource(MacNodeId ueId, MacNodeId targetEnb);
-    void signalHandoverCompleteTarget(MacNodeId ueId, MacNodeId sourceEnb);
-
-    /*
-     * Handover management at the UE side
-     */
-    void triggerHandoverUe(MacNodeId newMasterId, bool isNr = false);
-    void signalHandoverCompleteUe(bool isNr = false);
-
     ~Ip2Nic() override;
 };
 

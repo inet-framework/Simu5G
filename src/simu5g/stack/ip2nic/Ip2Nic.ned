@@ -24,16 +24,12 @@ simple Ip2Nic like INetworkLayer2CellularNic
     parameters:
         string nodeType;
         string binderModule = default("binder");
-        string handoverManagerModule = default("");
         @display("i=block/layer");
     gates:
-        // connection to network layer.
-        // These gate names are recognized by the network layer (same as the ones in the INetworkInterface interface)
+        // connection to network layer
         input upperLayerIn;
         output upperLayerOut;
 
-        input x2In @loose; // only used in eNodeB/gNodeB nodes
-
         // connection to the cellular stack
-        inout stackNic @labels(IPDatagram);
+        inout stackNic;
 }
