@@ -18,4 +18,5 @@ simple LteAmc like ILteAmc
 {
     parameters:
         @class(LteAmc);
+        @display("i=block/table2");
 }
