@@ -320,12 +320,14 @@ RlcTxEntityBase *BearerManagement::createAndInstallRlcTxBuffer(DrbKey id, FlowCo
     // Register in CP entity map
     (isNr ? nrRlcTxEntities_ : rlcTxEntities_)[id] = txEnt;
 
-    // D2D peer tracking (only for UM TX entities)
+    // D2D peer tracking (only for UmTxEntity-derived UM TX entities). NR UM
+    // entities (NrUmTxEntity, derived from RlcTxEntityBase) do not implement D2D
+    // mode switching, so they are skipped here.
     if (rlcType == UM) {
         auto *d2dCtrl = dynamic_cast<D2DModeController *>(nicModule_->getSubmodule("rrc")->getSubmodule("d2dModeController"));
         if (d2dCtrl) {
-            auto *umTxEnt = check_and_cast<UmTxEntity *>(txEnt);
-            d2dCtrl->registerD2DPeerTxEntity(MacNodeId(lteInfo->getD2dRxPeerId()), umTxEnt);
+            if (auto *umTxEnt = dynamic_cast<UmTxEntity *>(txEnt))
+                d2dCtrl->registerD2DPeerTxEntity(MacNodeId(lteInfo->getD2dRxPeerId()), umTxEnt);
         }
     }
 
