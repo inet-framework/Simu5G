@@ -246,18 +246,26 @@ bool LteMacUe::bufferizePacket(cPacket *cpkt)
 {
     auto pkt = check_and_cast<Packet *>(cpkt);
 
-    if (pkt->getBitLength() <= 1) { // no data in this packet - should not be buffered
-        delete pkt;
-        return false;
-    }
-
     pkt->setTimestamp();           // add timestamp with current time to packet
 
     auto lteInfo = pkt->getTagForUpdate<FlowControlInfo>();
 
     // obtain the cid from the packet information
     MacCid cid = MacCid(lteInfo->getDestId(), drbIdToLcid(lteInfo->getDrbId()));
-    ASSERT(connDescOut_.find(cid) != connDescOut_.end());
+
+    bool isNewDataInd = pkt->findTag<LteRlcNewDataTag>() != nullptr;
+
+    // For RLC-AM, status reports need an outgoing connection in the reverse
+    // direction; create it on demand. A non-notification packet with no
+    // connection is a stale segment and is discarded.
+    if (connDescOut_.find(cid) == connDescOut_.end()) {
+        if (!isNewDataInd) {
+            delete pkt;
+            return false;
+        }
+        FlowDescriptor desc = FlowDescriptor::fromFlowControlInfo(*lteInfo);
+        createOutgoingConnection(cid, desc);
+    }
 
     OutgoingConnectionInfo& connInfo = connDescOut_.at(cid);
     LteMacQueue *queue = connInfo.queue;
@@ -275,6 +283,11 @@ bool LteMacUe::bufferizePacket(cPacket *cpkt)
 
         delete pkt;
         return true;    // notify the activation of the connection
+    }
+
+    if (pkt->getBitLength() <= 1) { // no data in this packet - should not be buffered
+        delete pkt;
+        return false;
     }
 
     // this is a MAC SDU, buffer it in the MAC buffer
@@ -555,6 +568,18 @@ void LteMacUe::macPduUnmake(cPacket *cpkt)
 
         MacNodeId senderId = userInfo->getSourceId();
         MacCid cid = MacCid(senderId, lcid);
+
+        // For RLC-AM, status reports arrive in the reverse direction and may not
+        // have an incoming connection. Create one from the stored outgoing connection.
+        if (connDescIn_.find(cid) == connDescIn_.end()) {
+            if (connDescOut_.find(cid) != connDescOut_.end()) {
+                FlowDescriptor desc = connDescOut_.at(cid).flowInfo;
+                desc.setSourceId(senderId);
+                desc.setDestId(getMacNodeId());
+                desc.setDirection(DL);
+                createIncomingConnection(cid, desc);
+            }
+        }
         ASSERT(connDescIn_.find(cid) != connDescIn_.end());
         *upPkt->addTag<FlowControlInfo>() = connDescIn_[cid].toFlowControlInfo();
 

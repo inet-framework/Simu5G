@@ -646,6 +646,18 @@ void LteMacEnb::macPduUnmake(cPacket *cpkt)
 
         MacNodeId senderId = userInfo->getSourceId();
         MacCid cid = MacCid(senderId, lcid);
+
+        // For RLC-AM, status reports arrive in the reverse direction and may not
+        // have an incoming connection. Create one from the stored outgoing connection.
+        if (connDescIn_.find(cid) == connDescIn_.end()) {
+            if (connDescOut_.find(cid) != connDescOut_.end()) {
+                FlowDescriptor desc = connDescOut_.at(cid).flowInfo;
+                desc.setSourceId(senderId);
+                desc.setDestId(getMacNodeId());
+                desc.setDirection(UL);
+                createIncomingConnection(cid, desc);
+            }
+        }
         ASSERT(connDescIn_.find(cid) != connDescIn_.end());
         *upPkt->addTag<FlowControlInfo>() = connDescIn_[cid].toFlowControlInfo();
 
@@ -672,18 +684,20 @@ bool LteMacEnb::bufferizePacket(cPacket *cpkt)
 {
     auto pkt = check_and_cast<Packet *>(cpkt);
 
-    if (pkt->getBitLength() <= 1) { // no data in this packet
-        delete cpkt;
-        return false;
-    }
-
     pkt->setTimestamp();        // Add timestamp with current time to packet
 
     auto lteInfo = pkt->getTagForUpdate<FlowControlInfo>();
 
     // obtain the cid from the packet information
     MacCid cid = ctrlInfoToMacCid(lteInfo.get());
-    ASSERT(connDescOut_.find(cid) != connDescOut_.end());
+
+    // For RLC-AM, status reports may arrive in the reverse direction before the
+    // outgoing connection is explicitly created (e.g., a UL-only AM flow needs a
+    // DL outgoing connection for its status reports). Create it on demand.
+    if (connDescOut_.find(cid) == connDescOut_.end()) {
+        FlowDescriptor desc = FlowDescriptor::fromFlowControlInfo(*lteInfo);
+        createOutgoingConnection(cid, desc);
+    }
 
     OutgoingConnectionInfo& connInfo = connDescOut_.at(cid);
     LteMacQueue *queue = connInfo.queue;
@@ -701,6 +715,11 @@ bool LteMacEnb::bufferizePacket(cPacket *cpkt)
 
         delete pkt;
         return true; // this is only a new packet indication - only buffered in virtual queue
+    }
+
+    if (pkt->getBitLength() <= 1) { // no data in this packet
+        delete cpkt;
+        return false;
     }
 
     // this is a MAC SDU, buffer it in the MAC buffer
