@@ -95,7 +95,11 @@ void RlcMux::fromMacLayer(cPacket *pktAux)
 
         DrbKey id = ctrlInfoToRxDrbKey(lteInfo.get());
         RlcRxEntityBase *rxbuf = lookupRxBuffer(id);
-        ASSERT(rxbuf != nullptr);
+        // The reverse-direction RX entity may not exist yet: RLC-AM STATUS PDUs
+        // travel in a direction for which no data bearer (and thus no RX entity)
+        // was established. Create it on demand (mirrors the D2D-switch RX branch).
+        if (rxbuf == nullptr)
+            rxbuf = bearerManagement_->createRlcRxBufferForMux(id, lteInfo.get(), this);
 
         EV << "RlcMux::fromMacLayer - Enqueue packet " << pkt->getName() << " into RX entity\n";
         send(pkt, rxbuf->gate("in")->getPreviousGate());

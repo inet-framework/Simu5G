@@ -85,6 +85,10 @@ class BearerManagement : public cSimpleModule
     virtual void createOutgoingConnection(FlowControlInfo *lteInfo, bool withPdcp=true);
     virtual RlcTxEntityBase *createRlcTxBuffer(DrbKey id, FlowControlInfo *lteInfo);
     virtual RlcRxEntityBase *createRlcRxBuffer(DrbKey id, FlowControlInfo *lteInfo);
+    // Create on the stack (LTE/NR) that owns the given mux. Used to create reverse
+    // entities on demand for RLC-AM STATUS PDUs from the calling mux/RX entity.
+    RlcTxEntityBase *createRlcTxBufferForMux(DrbKey id, FlowControlInfo *lteInfo, RlcMux *mux);
+    RlcRxEntityBase *createRlcRxBufferForMux(DrbKey id, FlowControlInfo *lteInfo, RlcMux *mux);
     RlcTxEntityBase *lookupRlcTxBuffer(DrbKey id);
     PdcpTxEntityBase *lookupPdcpTxEntity(DrbKey id);
     PdcpRxEntityBase *lookupPdcpRxEntity(DrbKey id);

@@ -381,6 +381,20 @@ RlcRxEntityBase *BearerManagement::createRlcRxBuffer(DrbKey id, FlowControlInfo 
     return createAndInstallRlcRxBuffer(id, lteInfo, rlcMuxModule.get(), false);
 }
 
+RlcTxEntityBase *BearerManagement::createRlcTxBufferForMux(DrbKey id, FlowControlInfo *lteInfo, RlcMux *mux)
+{
+    Enter_Method_Silent("createRlcTxBufferForMux()");
+    bool isNr = (nrRlcMuxModule && nrRlcMuxModule.get() == mux);
+    return createAndInstallRlcTxBuffer(id, lteInfo, mux, isNr);
+}
+
+RlcRxEntityBase *BearerManagement::createRlcRxBufferForMux(DrbKey id, FlowControlInfo *lteInfo, RlcMux *mux)
+{
+    Enter_Method_Silent("createRlcRxBufferForMux()");
+    bool isNr = (nrRlcMuxModule && nrRlcMuxModule.get() == mux);
+    return createAndInstallRlcRxBuffer(id, lteInfo, mux, isNr);
+}
+
 void BearerManagement::deleteLocalPdcpEntities(MacNodeId nodeId)
 {
     Enter_Method_Silent("deleteLocalPdcpEntities()");
