@@ -265,7 +265,7 @@ void PacketFlowObserverUe::ensureMacPduMapping(const LteMacPdu *macPdu)
         if (desc->macSdusPerPdu_.find(macPduId) != desc->macSdusPerPdu_.end())
             continue; // already mapped
 
-        auto macSdu = macPdu->getSdu(i).peekAtFront<LteRlcUmDataPdu>();
+        auto macSdu = macPdu->getSdu(i).peekAtFront<LteRlcDataPdu>();
         unsigned int rlcSno = macSdu->getPduSequenceNumber();
 
         auto tit = desc->rlcSdusPerPdu_.find(rlcSno);
@@ -323,7 +323,7 @@ void PacketFlowObserverUe::macPduArrived(const LteMacPdu *macPdu)
             throw cRuntimeError("%s::macPduArrived - MAC PDU ID %d not present for DRB ID %d", pfmType.c_str(), macPduId, num(drbId));
         SequenceNumberSet rlcSnoSet = mit->second;
 
-        auto macSdu = rlcPdu.peekAtFront<LteRlcUmDataPdu>();
+        auto macSdu = rlcPdu.peekAtFront<LteRlcDataPdu>();
         unsigned int rlcSno = macSdu->getPduSequenceNumber();
 
         if (rlcSnoSet.find(rlcSno) == rlcSnoSet.end())
@@ -437,7 +437,7 @@ void PacketFlowObserverUe::discardMacPdu(const LteMacPdu *macPdu)
             throw cRuntimeError("%s::discardMacPdu - MAC PDU ID %d not present for DRB ID %d", pfmType.c_str(), macPduId, num(drbId));
         SequenceNumberSet rlcSnoSet = mit->second;
 
-        auto macSdu = rlcPdu.peekAtFront<LteRlcUmDataPdu>();
+        auto macSdu = rlcPdu.peekAtFront<LteRlcDataPdu>();
         unsigned int rlcSno = macSdu->getPduSequenceNumber();
 
         if (rlcSnoSet.find(rlcSno) == rlcSnoSet.end())

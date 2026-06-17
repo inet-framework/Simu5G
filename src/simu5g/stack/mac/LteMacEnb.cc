@@ -737,7 +737,7 @@ bool LteMacEnb::bufferizePacket(cPacket *cpkt)
 
         // discard the RLC
         if (hasListeners(rlcPduDiscardedSignal_)) {
-            unsigned int rlcSno = check_and_cast<LteRlcUmDataPdu *>(pkt)->getPduSequenceNumber();
+            unsigned int rlcSno = pkt->peekAtFront<LteRlcDataPdu>()->getPduSequenceNumber();
             RlcDiscardSignalInfo discardInfo(lteInfo->getDrbId(), rlcSno);
             emit(rlcPduDiscardedSignal_, &discardInfo);
         }
