@@ -45,6 +45,10 @@ void BearerManagement::initialize(int stage)
         rlcTmRxEntityModuleType_ = cModuleType::get(par("rlcTmRxEntityModuleType").stringValue());
         rlcAmTxEntityModuleType_ = cModuleType::get(par("rlcAmTxEntityModuleType").stringValue());
         rlcAmRxEntityModuleType_ = cModuleType::get(par("rlcAmRxEntityModuleType").stringValue());
+        nrRlcUmTxEntityModuleType_ = cModuleType::get(par("nrRlcUmTxEntityModuleType").stringValue());
+        nrRlcUmRxEntityModuleType_ = cModuleType::get(par("nrRlcUmRxEntityModuleType").stringValue());
+        nrRlcAmTxEntityModuleType_ = cModuleType::get(par("nrRlcAmTxEntityModuleType").stringValue());
+        nrRlcAmRxEntityModuleType_ = cModuleType::get(par("nrRlcAmRxEntityModuleType").stringValue());
 
         nicModule_ = inet::getContainingNicModule(this);
 
@@ -285,12 +289,19 @@ void BearerManagement::setEntityDisplayPosition(cModule *entity, bool isPdcpEnti
 RlcTxEntityBase *BearerManagement::createAndInstallRlcTxBuffer(DrbKey id, FlowControlInfo *lteInfo, RlcMux *rlcMux, bool isNr)
 {
     LteRlcType rlcType = static_cast<LteRlcType>(lteInfo->getRlcType());
+    // The entity TYPE (LTE-FI vs NR-SO wire format) must be identical at both ends of
+    // the bearer, so it keys on whether the bearer's UE is an NR UE — a symmetric
+    // property of the source/dest node ids — not on the local-node isNr flag (which is
+    // only ever true at a UE, leaving the gNB on the LTE type and breaking the wire).
+    // For a DC UE this still separates the NR-secondary leg from the LTE-master leg,
+    // since those bearers reference the UE's NR vs LTE node id respectively.
+    bool isNrBearer = isNrUe(lteInfo->getSourceId()) || isNrUe(lteInfo->getDestId());
     cModuleType *moduleType;
     const char *prefix;
     switch (rlcType) {
         case TM: moduleType = rlcTmTxEntityModuleType_; prefix = "tm-tx"; break;
-        case AM: moduleType = rlcAmTxEntityModuleType_; prefix = "am-tx"; break;
-        default: moduleType = rlcUmTxEntityModuleType_; prefix = "um-tx"; break;
+        case AM: moduleType = isNrBearer ? nrRlcAmTxEntityModuleType_ : rlcAmTxEntityModuleType_; prefix = "am-tx"; break;
+        default: moduleType = isNrBearer ? nrRlcUmTxEntityModuleType_ : rlcUmTxEntityModuleType_; prefix = "um-tx"; break;
     }
     std::string name = std::string(isNr ? "nrRlc-" : "rlc-") + prefix + "-" + std::to_string(num(id.getNodeId())) + "-" + std::to_string(num(id.getDrbId()));
     auto *module = moduleType->create(name.c_str(), nicModule_);
@@ -320,9 +331,10 @@ RlcTxEntityBase *BearerManagement::createAndInstallRlcTxBuffer(DrbKey id, FlowCo
     // Register in CP entity map
     (isNr ? nrRlcTxEntities_ : rlcTxEntities_)[id] = txEnt;
 
-    // D2D peer tracking (only for UmTxEntity-derived UM TX entities). NR UM
-    // entities (NrUmTxEntity, derived from RlcTxEntityBase) do not implement D2D
-    // mode switching, so they are skipped here.
+    // D2D peer tracking for UM TX entities. Both the LTE-leg and NR-leg UM
+    // entities are now the unified UmTxEntity (the Nr* profile binds @class(UmTxEntity)),
+    // so the dynamic_cast succeeds for either leg; registration only happens when a
+    // D2D mode controller is present (i.e. in D2D-capable configs).
     if (rlcType == UM) {
         auto *d2dCtrl = dynamic_cast<D2DModeController *>(nicModule_->getSubmodule("rrc")->getSubmodule("d2dModeController"));
         if (d2dCtrl) {
@@ -337,12 +349,15 @@ RlcTxEntityBase *BearerManagement::createAndInstallRlcTxBuffer(DrbKey id, FlowCo
 RlcRxEntityBase *BearerManagement::createAndInstallRlcRxBuffer(DrbKey id, FlowControlInfo *lteInfo, RlcMux *rlcMux, bool isNr)
 {
     LteRlcType rlcType = static_cast<LteRlcType>(lteInfo->getRlcType());
+    // See createAndInstallRlcTxBuffer: entity TYPE keys on the symmetric "is the
+    // bearer's UE an NR UE", so both ends of the bearer agree on the wire format.
+    bool isNrBearer = isNrUe(lteInfo->getSourceId()) || isNrUe(lteInfo->getDestId());
     cModuleType *moduleType;
     const char *prefix;
     switch (rlcType) {
         case TM: moduleType = rlcTmRxEntityModuleType_; prefix = "tm-rx"; break;
-        case AM: moduleType = rlcAmRxEntityModuleType_; prefix = "am-rx"; break;
-        default: moduleType = rlcUmRxEntityModuleType_; prefix = "um-rx"; break;
+        case AM: moduleType = isNrBearer ? nrRlcAmRxEntityModuleType_ : rlcAmRxEntityModuleType_; prefix = "am-rx"; break;
+        default: moduleType = isNrBearer ? nrRlcUmRxEntityModuleType_ : rlcUmRxEntityModuleType_; prefix = "um-rx"; break;
     }
     std::string name = std::string(isNr ? "nrRlc-" : "rlc-") + prefix + "-" + std::to_string(num(id.getNodeId())) + "-" + std::to_string(num(id.getDrbId()));
     auto *module = moduleType->create(name.c_str(), nicModule_);

@@ -47,13 +47,17 @@ class BearerManagement : public cSimpleModule
     cModuleType *pdcpBypassTxEntityModuleType_ = nullptr;
     cModule *nicModule_ = nullptr;  // containing NIC module (parent of all submodules and entities)
 
-    // RLC entity types (resolved from NED params)
+    // RLC entity types (resolved from NED params): rlc* = LTE leg, nrRlc* = NR leg
     cModuleType *rlcUmTxEntityModuleType_ = nullptr;
     cModuleType *rlcUmRxEntityModuleType_ = nullptr;
     cModuleType *rlcTmTxEntityModuleType_ = nullptr;
     cModuleType *rlcTmRxEntityModuleType_ = nullptr;
     cModuleType *rlcAmTxEntityModuleType_ = nullptr;
     cModuleType *rlcAmRxEntityModuleType_ = nullptr;
+    cModuleType *nrRlcUmTxEntityModuleType_ = nullptr;
+    cModuleType *nrRlcUmRxEntityModuleType_ = nullptr;
+    cModuleType *nrRlcAmTxEntityModuleType_ = nullptr;
+    cModuleType *nrRlcAmRxEntityModuleType_ = nullptr;
 
     inet::ModuleRefByPar<RlcMux> rlcMuxModule;
     inet::ModuleRefByPar<RlcMux> nrRlcMuxModule;
