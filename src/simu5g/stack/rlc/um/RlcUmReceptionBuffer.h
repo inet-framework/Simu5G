@@ -81,7 +81,14 @@ public:
     }
 
     void updateNextReassembly() {
+        // Advance past consecutive fully-reassembled (already delivered) SDUs, erasing
+        // their now-empty bookkeeping entries as we go. Without the erase the map keeps
+        // every delivered SN forever; once it spans the whole SN space this loop would
+        // find a complete entry at every SN and never terminate (an infinite loop inside
+        // a single event). Duplicate detection is by SN window (see handleSegment), not
+        // by entry presence, so dropping delivered entries below RX_Next_Reassembly is safe.
         while (sduBuffer.count(RX_Next_Reassembly) && sduBuffer.at(RX_Next_Reassembly).isComplete) {
+            sduBuffer.erase(RX_Next_Reassembly);
             RX_Next_Reassembly = (RX_Next_Reassembly + 1) % snModulus;
         }
     }
