@@ -26,10 +26,13 @@ simple UmRxEntity
         @dynamic(true);
         @display("i=block/layer");
         string binderModule = default("binder");
-        bool isNR = default(false);
+        bool isNR = default(false);                       // NR-leg marker (set by BearerManagement; not the wire format)
+        bool soFraming = default(false);                  // wire format: LTE FI/concat (false) vs NR SI/SO (true)
         string macModule = default("^.^.mac");
-        double timeout @unit(s) = default(1s);            // Timeout for RX Buffer
-        int rxWindowSize = default(16);
+        double timeout @unit(s) = default(1s);            // Timeout for RX Buffer (LTE mode)
+        int rxWindowSize = default(16);                   // PDU reorder window (LTE mode)
+        int UM_Window_Size = default(512);                // SDU reassembly window (NR mode): 16/32/512/2048
+        double t_Reassembly @unit(s) = default(80ms);     // reassembly timer (NR mode)
 
     gates:
         input in;       // PDUs from lower mux (MAC)
