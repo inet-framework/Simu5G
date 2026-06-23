@@ -221,19 +221,31 @@ int LteMacUe::macSduRequest()
 
                 EV << NOW << " LteMacUe::macSduRequest - cid[" << destCid << "] - sdu size[" << bit->second << "B] - " << allocatedBytes[cw] << " bytes left on codeword " << cw << endl;
 
-                // send the request message to the upper layer
-                // TODO: Replace by tag
-                auto pkt = new Packet("LteMacSduRequest");
-                auto macSduRequest = makeShared<LteMacSduRequest>();
-                macSduRequest->setChunkLength(b(1)); // TODO: should be 0
-                macSduRequest->setUeId(destId);
-                macSduRequest->setLcid(destCid.getLcid());
-                macSduRequest->setSduSize(bit->second);
-                pkt->insertAtFront(macSduRequest);
-                *(pkt->addTag<FlowControlInfo>()) = connDescOut_[destCid].flowInfo.toFlowControlInfo();
-                sendUpperPackets(pkt);
+                // NR-SO connections fill the grant with several one-SDU/segment PDUs;
+                // issue one request per planned PDU so the MAC PDU multiplexes them.
+                // LTE-FI fills the grant with a single concatenated PDU (one request).
+                const std::vector<unsigned int> *soSizes = lcgScheduler_[carrierFreq]->getScheduledSoPduSizes(destCid);
+                std::vector<unsigned int> reqSizes;
+                if (soSizes != nullptr && !soSizes->empty())
+                    reqSizes = *soSizes;
+                else
+                    reqSizes.push_back(bit->second);
 
-                numRequestedSdus++;
+                for (unsigned int reqSize : reqSizes) {
+                    // send the request message to the upper layer
+                    // TODO: Replace by tag
+                    auto pkt = new Packet("LteMacSduRequest");
+                    auto macSduRequest = makeShared<LteMacSduRequest>();
+                    macSduRequest->setChunkLength(b(1)); // TODO: should be 0
+                    macSduRequest->setUeId(destId);
+                    macSduRequest->setLcid(destCid.getLcid());
+                    macSduRequest->setSduSize(reqSize);
+                    pkt->insertAtFront(macSduRequest);
+                    *(pkt->addTag<FlowControlInfo>()) = connDescOut_[destCid].flowInfo.toFlowControlInfo();
+                    sendUpperPackets(pkt);
+
+                    numRequestedSdus++;
+                }
             }
         }
     }
@@ -268,6 +280,11 @@ bool LteMacUe::bufferizePacket(cPacket *cpkt)
     }
 
     OutgoingConnectionInfo& connInfo = connDescOut_.at(cid);
+    // The bearer-setup FlowDescriptor predates the RLC entity, so it lacks the wire
+    // format. The new-data indication carries the authoritative soFraming flag; keep
+    // the connection in sync so the scheduler can multiplex SO PDUs per grant.
+    if (isNewDataInd)
+        connInfo.flowInfo.setSoFraming(lteInfo->getSoFraming());
     LteMacQueue *queue = connInfo.queue;
     LteMacBuffer *vqueue = connInfo.buffer;
 

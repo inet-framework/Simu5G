@@ -221,22 +221,36 @@ void LteMacEnb::macSduRequest()
                 allocatedBytes += enbSchedulerDl_->allocator_->getBytes(MACRO, b, destId);
             }
 
-            // send the request message to the upper layer
-            auto pkt = new Packet("LteMacSduRequest");
-            auto macSduRequest = makeShared<LteMacSduRequest>();
-            macSduRequest->setUeId(destId);
-            macSduRequest->setChunkLength(b(1)); // TODO: should be 0
-            macSduRequest->setUeId(destId);
-            macSduRequest->setLcid(destCid.getLcid());
-            macSduRequest->setSduSize(allocatedBytes - MAC_HEADER);    // do not consider MAC header size
-            pkt->insertAtFront(macSduRequest);
-            if (queueSize_ != 0 && queueSize_ < macSduRequest->getSduSize()) {
-                throw cRuntimeError("LteMacEnb::macSduRequest: configured queueSize too low - requested SDU will not fit in queue!"
-                                    " (queue size: %d, SDU request requires: %d)", queueSize_, macSduRequest->getSduSize());
+            // NR-SO DL connections fill the grant with several one-SDU/segment PDUs;
+            // issue one request per planned PDU so the MAC PDU multiplexes them, and
+            // record how many to expect before building. LTE-FI uses one request.
+            const std::vector<unsigned int> *soSizes = enbSchedulerDl_->getScheduledSoPduSizes(destCid);
+            std::vector<unsigned int> reqSizes;
+            if (soSizes != nullptr && !soSizes->empty()) {
+                reqSizes = *soSizes;
+                soExpectedSdus_[destCid] = reqSizes.size();
             }
-            auto tag = pkt->addTag<FlowControlInfo>();
-            *tag = connDescOut_[destCid].flowInfo.toFlowControlInfo();
-            sendUpperPackets(pkt);
+            else
+                reqSizes.push_back(allocatedBytes - MAC_HEADER);    // do not consider MAC header size
+
+            for (unsigned int reqSize : reqSizes) {
+                // send the request message to the upper layer
+                auto pkt = new Packet("LteMacSduRequest");
+                auto macSduRequest = makeShared<LteMacSduRequest>();
+                macSduRequest->setUeId(destId);
+                macSduRequest->setChunkLength(b(1)); // TODO: should be 0
+                macSduRequest->setUeId(destId);
+                macSduRequest->setLcid(destCid.getLcid());
+                macSduRequest->setSduSize(reqSize);
+                pkt->insertAtFront(macSduRequest);
+                if (queueSize_ != 0 && queueSize_ < macSduRequest->getSduSize()) {
+                    throw cRuntimeError("LteMacEnb::macSduRequest: configured queueSize too low - requested SDU will not fit in queue!"
+                                        " (queue size: %d, SDU request requires: %d)", queueSize_, macSduRequest->getSduSize());
+                }
+                auto tag = pkt->addTag<FlowControlInfo>();
+                *tag = connDescOut_[destCid].flowInfo.toFlowControlInfo();
+                sendUpperPackets(pkt);
+            }
         }
     }
     EV << "------ END LteMacEnb::macSduRequest ------\n";
@@ -705,6 +719,10 @@ bool LteMacEnb::bufferizePacket(cPacket *cpkt)
 
     // this packet is used to signal the arrival of new data in the RLC buffers
     if (pkt->findTag<LteRlcNewDataTag>()) {
+        // The bearer-setup connDesc predates the RLC entity and lacks the wire format;
+        // the indication carries the authoritative soFraming flag (stamped by the RLC
+        // TX), so keep the connection in sync for the DL scheduler's SO multiplexing.
+        connInfo.flowInfo.setSoFraming(lteInfo->getSoFraming());
         // update the virtual buffer for this connection
         // build the virtual packet corresponding to this incoming packet
         // remove the tag since it's just a notification
@@ -764,8 +782,17 @@ void LteMacEnb::handleUpperMessage(cPacket *pktAux)
 
     if (!isLteRlcPduNewData && packetIsBuffered) {
         // new MAC SDU has been received (was requested by MAC, no need to notify the scheduler)
-        // creates PDUs from the schedule list and puts them in HARQ buffers
-        macPduMake(cid);
+        // For an NR-SO cid several RLC PDUs were requested for this grant; build the MAC
+        // PDU only once all of them have arrived (macPduMake pops them all at once).
+        // LTE-FI requests one PDU, so this builds immediately.
+        auto soIt = soExpectedSdus_.find(cid);
+        unsigned int expected = (soIt != soExpectedSdus_.end()) ? soIt->second : 1;
+        if (connDescOut_[cid].queue->getQueueLength() >= (int)expected) {
+            if (soIt != soExpectedSdus_.end())
+                soExpectedSdus_.erase(soIt);
+            // creates PDUs from the schedule list and puts them in HARQ buffers
+            macPduMake(cid);
+        }
     }
     else if (isLteRlcPduNewData) {
         // new data - inform scheduler of the active connection

@@ -97,6 +97,7 @@ std::map<GHz, LteMacScheduleList> *LteSchedulerEnb::schedule()
     // clearing structures for new scheduling
     for (auto & [key, value] : scheduleList_)
         value.clear();
+    scheduledSoPduSizes_.clear();
     allocatedCws_.clear();
 
     // clean the allocator
@@ -400,30 +401,67 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
             // continue allocating (if there are available bands)
         }// Closes loop on bands
 
-        if (cwAllocatedBytes > 0)
-            vQueueItemCounter++;                                    // increase counter of served SDU
-
         // === update virtual buffer === //
 
-        unsigned int consumedBytes = (cwAllocatedBytes == 0) ? 0 : cwAllocatedBytes - (MAC_HEADER + RLC_HEADER_UM);  // TODO RLC may be either UM or AM
-
-        // number of bytes to be consumed from the virtual buffer
-        while (!conn->isEmpty() && consumedBytes > 0) {
-
-            unsigned int vPktSize = conn->front().first;
-            if (vPktSize <= consumedBytes) {
-                // serve the entire vPkt, remove pkt info
-                conn->popFront();
-                consumedBytes -= vPktSize;
-                EV << "LteSchedulerEnb::grant - the first SDU/BSR is served entirely, remove it from the virtual buffer, remaining bytes to serve[" << consumedBytes << "]" << endl;
+        // NR-SO DL connections emit one SDU/segment per RLC PDU (no concatenation), so
+        // the grant is filled by multiplexing several PDUs into it: count each as a PDU
+        // (vQueueItemCounter feeds the DL schedule-list SDU count) and record per-PDU
+        // payload sizes for the MAC to request. LTE-FI keeps the single-concatenated-PDU
+        // path below. (UL is handled by LcgScheduler.)
+        bool soFraming = (dir == DL) && cwAllocatedBytes > 0 && mac_->getConnDesc(cid).getSoFraming();
+        if (soFraming) {
+            std::vector<unsigned int>& pduSizes = scheduledSoPduSizes_[cid];
+            int budget = (int)cwAllocatedBytes - MAC_HEADER;  // one MAC header for the TB
+            while (!conn->isEmpty() && budget > (int)RLC_HEADER_UM) {
+                int room = budget - RLC_HEADER_UM;
+                unsigned int vPktSize = conn->front().first;
+                unsigned int payload;
+                bool segmented = false;
+                if ((int)vPktSize <= room) {
+                    conn->popFront();
+                    payload = vPktSize;
+                }
+                else {
+                    PacketInfo newPktInfo = conn->popFront();
+                    newPktInfo.first = vPktSize - (unsigned int)room;
+                    conn->pushFront(newPktInfo);
+                    payload = (unsigned int)room;
+                    segmented = true;
+                }
+                // request size includes the RLC header (rlcPduMakeNr subtracts it back)
+                pduSizes.push_back(payload + RLC_HEADER_UM);
+                budget -= RLC_HEADER_UM + (int)payload;
+                vQueueItemCounter++;
+                if (segmented)
+                    break;  // grant exhausted by the segment
             }
-            else {
-                // serve partial vPkt, update pkt info
-                PacketInfo newPktInfo = conn->popFront();
-                newPktInfo.first = newPktInfo.first - consumedBytes;
-                conn->pushFront(newPktInfo);
-                consumedBytes = 0;
-                EV << "LteSchedulerEnb::grant - the first SDU/BSR is partially served, update its size [" << newPktInfo.first << "]" << endl;
+            if (pduSizes.empty())
+                scheduledSoPduSizes_.erase(cid);
+        }
+        else {
+            if (cwAllocatedBytes > 0)
+                vQueueItemCounter++;                                    // increase counter of served SDU
+
+            unsigned int consumedBytes = (cwAllocatedBytes == 0) ? 0 : cwAllocatedBytes - (MAC_HEADER + RLC_HEADER_UM);  // TODO RLC may be either UM or AM
+
+            // number of bytes to be consumed from the virtual buffer
+            while (!conn->isEmpty() && consumedBytes > 0) {
+
+                unsigned int vPktSize = conn->front().first;
+                if (vPktSize <= consumedBytes) {
+                    // serve the entire vPkt, remove pkt info
+                    conn->popFront();
+                    consumedBytes -= vPktSize;
+                    EV << "LteSchedulerEnb::grant - the first SDU/BSR is served entirely, remove it from the virtual buffer, remaining bytes to serve[" << consumedBytes << "]" << endl;
+                }
+                else {
+                    // serve partial vPkt, update pkt info
+                    PacketInfo newPktInfo = conn->popFront();
+                    newPktInfo.first = newPktInfo.first - consumedBytes;
+                    conn->pushFront(newPktInfo);
+                    consumedBytes = 0;
+                    EV << "LteSchedulerEnb::grant - the first SDU/BSR is partially served, update its size [" << newPktInfo.first << "]" << endl;
+                }
             }
         }
 

@@ -269,19 +269,31 @@ int NrMacUe::macSduRequest()
 
                 EV << NOW << " NrMacUe::macSduRequest - cid[" << destCid << "] - SDU size[" << bit->second << "B] - " << allocatedBytes[cw] << " bytes left on codeword " << cw << endl;
 
-                // send the request message to the upper layer
-                // TODO: Replace by tag
-                auto pkt = new Packet("LteMacSduRequest");
-                auto macSduRequest = makeShared<LteMacSduRequest>();
-                macSduRequest->setChunkLength(b(1)); // TODO: should be 0
-                macSduRequest->setUeId(destId);
-                macSduRequest->setLcid(destCid.getLcid());
-                macSduRequest->setSduSize(bit->second);
-                pkt->insertAtFront(macSduRequest);
-                *(pkt->addTag<FlowControlInfo>()) = connDescOut_[destCid].flowInfo.toFlowControlInfo();
-                sendUpperPackets(pkt);
+                // NR-SO connections fill the grant with several one-SDU/segment PDUs;
+                // issue one request per planned PDU so the MAC PDU multiplexes them.
+                // LTE-FI fills the grant with a single concatenated PDU (one request).
+                const std::vector<unsigned int> *soSizes = lcgScheduler_[citFreq]->getScheduledSoPduSizes(destCid);
+                std::vector<unsigned int> reqSizes;
+                if (soSizes != nullptr && !soSizes->empty())
+                    reqSizes = *soSizes;
+                else
+                    reqSizes.push_back(bit->second);
 
-                numRequestedSdus++;
+                for (unsigned int reqSize : reqSizes) {
+                    // send the request message to the upper layer
+                    // TODO: Replace by tag
+                    auto pkt = new Packet("LteMacSduRequest");
+                    auto macSduRequest = makeShared<LteMacSduRequest>();
+                    macSduRequest->setChunkLength(b(1)); // TODO: should be 0
+                    macSduRequest->setUeId(destId);
+                    macSduRequest->setLcid(destCid.getLcid());
+                    macSduRequest->setSduSize(reqSize);
+                    pkt->insertAtFront(macSduRequest);
+                    *(pkt->addTag<FlowControlInfo>()) = connDescOut_[destCid].flowInfo.toFlowControlInfo();
+                    sendUpperPackets(pkt);
+
+                    numRequestedSdus++;
+                }
             }
         }
     }

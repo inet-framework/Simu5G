@@ -166,6 +166,10 @@ class UmTxEntity : public RlcTxEntityBase
     void initialize(int stage) override;
     void handleMessage(cMessage *msg) override;
 
+    // Stamp this flow's wire format onto its FlowControlInfo so the MAC/scheduler
+    // can multiplex several SO PDUs into one grant (NR keeps 1 SDU/segment per PDU).
+    void setFlowControlInfo(FlowControlInfo *info) override;
+
   private:
 
     // Node id of the owner module

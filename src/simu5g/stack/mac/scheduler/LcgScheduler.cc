@@ -31,6 +31,7 @@ LcgScheduler& LcgScheduler::operator=(const LcgScheduler& other)
     ueScheduler_ = other.ueScheduler_;
     scheduleList_ = other.scheduleList_;
     scheduledBytesList_ = other.scheduledBytesList_;
+    scheduledSoPduSizes_ = other.scheduledSoPduSizes_;
     statusMap_ = other.statusMap_;
 
     return *this;
@@ -46,6 +47,9 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
     // Clean up old schedule decisions.
     // For each cid, this map will store the amount of sent data (in bytes, useful for macSduRequest).
     scheduledBytesList_.clear();
+
+    // Clean up the NR-SO per-PDU plan (one entry per planned PDU for SO connections).
+    scheduledSoPduSizes_.clear();
 
     // Clean up scheduling support status map
     statusMap_.clear();
@@ -204,8 +208,48 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
                 //    ( sdu->size() <= availableBytes) && ( sdu->size() <= desc->parameters_.bucket_)
                 // Best Effort service:
                 //    ( sdu->size() <= availableBytes) && (!priorityService_)
-
-                if ((toServe <= availableBytes) /*&& ( !priorityService || ( sduSize <= 0) ) // TODO desc->parameters_.bucket_*/) {
+                if (connDesc.getSoFraming()) {
+                    // NR-SO: the RLC emits one SDU/segment per PDU (no concatenation),
+                    // so fill the grant by multiplexing several PDUs into it. Record
+                    // each PDU's payload size; the MAC issues one SDU request per entry.
+                    std::vector<unsigned int>& pduSizes = scheduledSoPduSizes_[cid];
+                    int budget = (int)availableBytes;
+                    while (!vQueue->isEmpty()) {
+                        int hdr = RLC_HEADER_UM + (firstSdu ? MAC_HEADER : 0);
+                        if (budget <= hdr)
+                            break; // no room for another PDU (header + at least 1 payload byte)
+                        int room = budget - hdr;
+                        PacketInfo info = vQueue->popFront();
+                        unsigned int payload;
+                        bool segmented = false;
+                        if ((int)info.first <= room) {
+                            payload = info.first; // whole SDU fits in this PDU
+                        }
+                        else {
+                            payload = (unsigned int)room; // segment; remainder stays queued
+                            info.first -= room;
+                            vQueue->pushFront(info);
+                            segmented = true;
+                        }
+                        // The MAC request size includes the RLC header (rlcPduMakeNr
+                        // subtracts RLC_HEADER_UM before segmenting), so add it back
+                        // here; otherwise every SDU would be sliced short by 2 bytes.
+                        pduSizes.push_back(payload + RLC_HEADER_UM);
+                        int pduBytes = hdr + (int)payload;
+                        budget -= pduBytes;
+                        elem->sentData_ += pduBytes;
+                        elem->sentSdus_++;
+                        firstSdu = false;
+                        if (segmented)
+                            break; // grant exhausted by the segment
+                    }
+                    elem->occupancy_ = vQueue->getQueueOccupancy();
+                    availableBytes = budget > 0 ? (unsigned int)budget : 0;
+                    toServe = 0;
+                    if (pduSizes.empty())
+                        scheduledSoPduSizes_.erase(cid);
+                }
+                else if ((toServe <= availableBytes) /*&& ( !priorityService || ( sduSize <= 0) ) // TODO desc->parameters_.bucket_*/) {
                     // remove SDU from virtual buffer
                     vQueue->popFront();
 
@@ -339,6 +383,12 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
 ScheduleList& LcgScheduler::getScheduledBytesList()
 {
     return scheduledBytesList_;
+}
+
+const std::vector<unsigned int> *LcgScheduler::getScheduledSoPduSizes(MacCid cid) const
+{
+    auto it = scheduledSoPduSizes_.find(cid);
+    return it != scheduledSoPduSizes_.end() ? &it->second : nullptr;
 }
 
 } //namespace simu5g
