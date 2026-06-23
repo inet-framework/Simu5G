@@ -11,7 +11,6 @@ simple TmRxEntity
     parameters:
         @dynamic(true);
         @display("i=block/layer");
-        bool isNR = default(false);
 
     gates:
         input in;       // PDUs from lower mux (MAC)

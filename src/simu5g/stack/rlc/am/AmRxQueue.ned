@@ -28,7 +28,6 @@ simple AmRxQueue
         @dynamic(true);
         @display("i=block/layer");
         string binderModule = default("binder");
-        bool isNR = default(false);                       // NR-leg marker (set by BearerManagement; not the wire format)
         bool soFraming = default(false);                  // wire format: LTE frag (false) vs NR SO (true)
         string upperMuxModule = default("^.upperMux");
         string macModule = default("^.^.mac");

@@ -265,8 +265,9 @@ void BearerManagement::setRlcEntityParams(cModule *entity, bool isNr)
 {
     if (entity->hasPar("macModule"))
         entity->par("macModule").setStringValue(isNr ? "^.nrMac" : "^.mac");
-    if (entity->hasPar("isNR"))
-        entity->par("isNR").setBoolValue(isNr);
+    // The RLC entity's wire format is selected by its own soFraming parameter (via the
+    // Nr* NED profile); the dead isNR parameter is gone. The NR-leg marker proper lives
+    // on the pdcpMux (pdcpMux.isNR, read by UpperMux/Ip2Nic/LteMacEnb), not here.
 }
 
 void BearerManagement::setEntityDisplayPosition(cModule *entity, bool isPdcpEntity, cModule *rlcMux, int bearerIndex)
