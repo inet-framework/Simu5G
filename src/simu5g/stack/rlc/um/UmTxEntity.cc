@@ -43,6 +43,7 @@ void UmTxEntity::initialize(int stage)
 {
     if (stage == inet::INITSTAGE_LOCAL) {
         soFraming_ = par("soFraming");
+        accurateRlc_ = par("accurateRlc");
 
         LteMacBase *mac = getModuleFromPar<LteMacBase>(par("macModule"), this);
         ownerNodeId_ = mac->getMacNodeId();
@@ -366,7 +367,7 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
         return;
     }
 
-    PendingSegmentUM segment = sduBuffer->getSegmentForGrant(size);
+    PendingSegmentUM segment = sduBuffer->getSegmentForGrant(size, accurateRlc_);
     if (!segment.isValid) {
         EV << NOW << " UmTxEntity::rlcPduMake - buffer empty, wasting grant (" << size << "B)" << endl;
         emit(wastedGrantedBytes, size);
@@ -386,20 +387,41 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
     if (segment.isLastSegment || segment.isFull)
         delete bufferedSdu; // it was previously dup'd into the SDU buffer
 
-    // compute SI (reusing the FramingInfo field; semantics per TS 38.322)
-    FramingInfo fi;  // 00 = full SDU
-    if (endFragment)
-        fi.firstIsFragment = true;  // 10 = last segment
-
+    // A whole SDU carried in a single PDU covers [0, totalLength-1] => complete (SI=00).
+    bool complete = (segment.start == 0 && segment.end == segment.totalLength - 1);
     int len = segment.end - segment.start + 1;
+
+    // FramingInfo encodes the SI field; toValue() = firstIsFragment*2 | lastIsFragment.
+    FramingInfo fi;
+    bool carrySn;
+    unsigned int lengthMainPacket;
+    if (accurateRlc_) {
+        // TS 38.322 6.2.3.4 SI: 00 complete / 01 first / 10 last / 11 middle.
+        // firstIsFragment <=> the Data field does not start at the SDU's first byte;
+        // lastIsFragment  <=> it does not end at the SDU's last byte.
+        fi.firstIsFragment = (segment.start > 0);
+        fi.lastIsFragment  = (segment.end < segment.totalLength - 1);
+        // A complete SDU carries no SN (TS 38.322 6.2.1.3); segments carry the SDU SN.
+        carrySn = !complete;
+        // Carry the true SDU length so the RX detects byte-coverage completion
+        // (TS 38.322 5.2.2.2.3). A complete SDU needs no reassembly.
+        lengthMainPacket = complete ? 0 : segment.totalLength;
+    }
+    else {
+        // legacy encoding (kept byte-identical for existing baselines)
+        if (endFragment)
+            fi.firstIsFragment = true;
+        carrySn = !segment.isFull;
+        lengthMainPacket = 0;
+    }
+
     rlcPdu->setChunkLength(inet::B(RLC_HEADER_UM + len));
     rlcPdu->setSnoMainPacket(sduSequenceNumber);
-    rlcPdu->setLengthMainPacket(0);
+    rlcPdu->setLengthMainPacket(lengthMainPacket);
     rlcPdu->setStartOffset(startOffset);
     rlcPdu->setEndOffset(endOffset);
     rlcPdu->setFramingInfo(fi);
-    // Full SDUs do not need a SN
-    if (!segment.isFull)
+    if (carrySn)
         rlcPdu->setPduSequenceNumber(segment.sn);
 
     if (flowControlInfo_)

@@ -47,6 +47,13 @@ class UmTxEntity : public RlcTxEntityBase
     // false = LTE FI/concatenation (TS 36.322); true = NR SI/SO byte-offset (TS 38.322)
     bool soFraming_ = false;
 
+    // When true, the NR-SO path follows TS 38.322 faithfully: spec SI encoding
+    // (00 complete / 01 first / 10 last / 11 middle), no SN on a complete SDU, and the
+    // true SDU length carried so the RX reassembles by byte coverage (not by the
+    // legacy whole-SDU-carry + early-deliver shortcut). Default off to preserve
+    // baselines. A later step extends it to the RAT-dependent header sizes.
+    bool accurateRlc_ = false;
+
     // --- LTE (FI/concatenation) state ---
     static simsignal_t rlcPduCreatedSignal_;
     struct FragmentInfo {

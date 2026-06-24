@@ -139,7 +139,7 @@ public:
      * @brief Forms a UMD PDU segment based on the MAC grant.
      * Implements logic from 5.2.2.1.1.
      */
-    PendingSegmentUM getSegmentForGrant(uint32_t grantSize);
+    PendingSegmentUM getSegmentForGrant(uint32_t grantSize, bool accurateRlc = false);
 
     bool hasData() const {
         return !txBuffer.empty();
