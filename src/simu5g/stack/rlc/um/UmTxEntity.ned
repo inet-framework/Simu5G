@@ -32,7 +32,7 @@ simple UmTxEntity
         @dynamic(true);
         @display("i=block/layer");
         bool soFraming = default(false);                 // wire format: LTE FI/concat (false) vs NR SI/SO (true)
-        bool accurateRlc = default(false);               // NR-SO: TS 38.322-faithful SI/reassembly (off = legacy)
+        bool accurateRlc = default(true);               // NR-SO: TS 38.322-faithful SI/reassembly + header sizes (default on; false = legacy flat-header)
         string macModule = default("^.^.mac");
         int queueSize @unit(B) = default(2MiB);          // RLC TX entity SDU queue size (LTE mode; 0: unlimited)
         int fragmentSize @unit(B) = default(30B);        // accepted for config-compat
