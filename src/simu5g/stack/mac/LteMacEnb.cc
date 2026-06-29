@@ -723,6 +723,7 @@ bool LteMacEnb::bufferizePacket(cPacket *cpkt)
         // the indication carries the authoritative soFraming flag (stamped by the RLC
         // TX), so keep the connection in sync for the DL scheduler's SO multiplexing.
         connInfo.flowInfo.setSoFraming(lteInfo->getSoFraming());
+        connInfo.flowInfo.setRlcSnFieldLength(lteInfo->getRlcSnFieldLength());
         // update the virtual buffer for this connection
         // build the virtual packet corresponding to this incoming packet
         // remove the tag since it's just a notification

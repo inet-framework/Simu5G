@@ -221,21 +221,22 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
                     while (!vQueue->isEmpty()) {
                         int macHdr = (firstSdu ? MAC_HEADER : 0);
                         // RLC header for this PDU: the exact segment-state header the RLC TX
-                        // will emit, so the carve and drain match byte-for-byte. Only the
-                        // front SDU can be a continuation. UM: complete=1B (no SN) if the
-                        // whole remaining SDU fits, else first=2B, continuation=4B. AM always
-                        // carries the SN, so complete/first=2B, continuation=4B (TS 38.322
-                        // 6.2.1.3/6.2.1.4).
+                        // will emit, so the carve and drain match byte-for-byte (sized for the
+                        // flow's SN field length). Only the front SDU can be a continuation.
+                        // UM: complete=1B (no SN) if the whole remaining SDU fits, else
+                        // first/continuation per nrUmHeaderBytes. AM always carries the SN
+                        // (nrAmHeaderBytes). TS 38.322 6.2.1.3/6.2.1.4.
+                        unsigned int snBits = connDesc.getRlcSnFieldLength();
                         unsigned int rlcHdr;
                         if (connDesc.getRlcType() == AM) {
-                            rlcHdr = nrAmHeaderBytes(soFrontIsContinuation[cid] ? NRUM_CONTINUATION : NRUM_FIRST);
+                            rlcHdr = nrAmHeaderBytes(soFrontIsContinuation[cid] ? NRUM_CONTINUATION : NRUM_FIRST, snBits);
                         }
                         else {
                             int remaining = vQueue->front().first;
                             NrUmSegState st = soFrontIsContinuation[cid] ? NRUM_CONTINUATION
                                             : (remaining + 1 <= budget - macHdr) ? NRUM_COMPLETE
                                             : NRUM_FIRST;
-                            rlcHdr = nrUmHeaderBytes(st);
+                            rlcHdr = nrUmHeaderBytes(st, snBits);
                         }
                         int hdr = (int)rlcHdr + macHdr;
                         if (budget <= hdr)
