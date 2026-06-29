@@ -76,7 +76,6 @@ void AmTxQueue::initialize(int stage)
 {
     if (stage == inet::INITSTAGE_LOCAL) {
         soFraming_ = par("soFraming");
-        accurateRlc_ = par("accurateRlc");
 
         if (soFraming_) {
             amWindowSize_ = par("AM_Window_Size");
@@ -799,17 +798,14 @@ void AmTxQueue::sendPdusNr(int pduSize)
         return;
     }
 
-    // accurateRlc: size the header from the front segment's continuation state before the
-    // carve, so it matches what sendSegment will stamp (and what the scheduler reserved).
-    // An empty buffer means a fresh SDU will be pulled below (start 0 -> first/complete, 2B).
-    int newDataSize = size;
-    if (accurateRlc_) {
-        uint32_t st;
-        unsigned int hdr = txBuffer_->peekNextSegmentStart(st)
-                         ? nrAmHeaderBytes((st > 0) ? NRUM_CONTINUATION : NRUM_FIRST)
-                         : nrAmHeaderBytes(NRUM_FIRST);
-        newDataSize = pduSize - (int)hdr;
-    }
+    // Size the header from the front segment's continuation state before the carve, so it
+    // matches what sendSegment will stamp (and what the scheduler reserved). An empty buffer
+    // means a fresh SDU will be pulled below (start 0 -> first/complete, 2B).
+    uint32_t st;
+    unsigned int newHdr = txBuffer_->peekNextSegmentStart(st)
+                        ? nrAmHeaderBytes((st > 0) ? NRUM_CONTINUATION : NRUM_FIRST)
+                        : nrAmHeaderBytes(NRUM_FIRST);
+    int newDataSize = pduSize - (int)newHdr;
 
     PendingSegment segment;
     segment.isValid = false;
@@ -877,9 +873,9 @@ void AmTxQueue::sendSegment(PendingSegment segment)
 
     rlcPdu->pushSdu(bufferedSdu->dup(), segmentSize);
     // TS 38.322 6.2.1.4 AM header: a non-first segment (start>0) carries the 16-bit SO (4B);
-    // a complete SDU or first segment carries SI+SN only (2B). accurateRlc selects this; the
-    // legacy path keeps the flat RLC_HEADER_AM. The carve budget above reserved the same size.
-    unsigned int hdr = accurateRlc_ ? nrAmHeaderBytes((segment.start > 0) ? NRUM_CONTINUATION : NRUM_FIRST) : RLC_HEADER_AM;
+    // a complete SDU or first segment carries SI+SN only (2B). The carve budget above
+    // reserved the same size, so the PDU exactly fills its requested grant slot.
+    unsigned int hdr = nrAmHeaderBytes((segment.start > 0) ? NRUM_CONTINUATION : NRUM_FIRST);
     rlcPdu->setFramingInfo(fi);
     rlcPdu->setPduSequenceNumber(pduSequenceNumber);
     rlcPdu->setChunkLength(inet::B(hdr + segmentSize));
@@ -956,7 +952,7 @@ bool AmTxQueue::sendRetransmission(int pduSize)
     }
 
     // TS 38.322 AM header from the finalized segment start; reserve it before re-carving.
-    int hdr = accurateRlc_ ? (int)nrAmHeaderBytes((start > 0) ? NRUM_CONTINUATION : NRUM_FIRST) : RLC_HEADER_AM;
+    int hdr = (int)nrAmHeaderBytes((start > 0) ? NRUM_CONTINUATION : NRUM_FIRST);
     int budget = pduSize - hdr;
     if (budget < 0)
         return false;
@@ -1056,10 +1052,6 @@ void AmTxQueue::sendNewDataNotificationNr(inet::Packet *pkt)
         t->setOriginalPacketLength(pkt->getByteLength());
         t->setPdcpSequenceNumber(0);
     }
-    // Carry the RLC entity's accurateRlc flag so the MAC scheduler (via connDesc) reserves
-    // the matching TS 38.322 AM header per PDU; the SDU's own FlowControlInfo doesn't have it.
-    if (newData->findTag<FlowControlInfo>())
-        newData->getTagForUpdate<FlowControlInfo>()->setAccurateRlc(accurateRlc_);
     newData->addTag<LteRlcNewDataTag>();
     send(newData, "out");
 }

@@ -27,7 +27,6 @@ simple AmTxQueue
         @dynamic(true);
         @display("i=block/layer");
         bool soFraming = default(false);                  // wire format: LTE frag (false) vs NR SO (true)
-        bool accurateRlc = default(true);                 // NR-SO: TS 38.322 per-segment AM header sizes (4B continuation / 2B else); false = legacy flat header
 
         // LTE (fragment / whole-PDU ARQ) parameters
         int fragmentSize @unit(B) = default(30B);         // Size of fragments

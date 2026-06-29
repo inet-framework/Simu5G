@@ -151,7 +151,7 @@ public:
      * @brief Forms a UMD PDU segment based on the MAC grant.
      * Implements logic from 5.2.2.1.1.
      */
-    PendingSegmentUM getSegmentForGrant(uint32_t grantSize, bool accurateRlc = false);
+    PendingSegmentUM getSegmentForGrant(uint32_t grantSize);
 
     // Peek the head SDU without consuming it: untransmitted byte count + the offset of
     // its next byte (0 => fresh/first piece, >0 => continuation). Lets the caller pick

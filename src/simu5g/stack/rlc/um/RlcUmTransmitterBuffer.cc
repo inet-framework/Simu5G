@@ -24,7 +24,7 @@ RlcUmTransmitterBuffer::RlcUmTransmitterBuffer(uint32_t snBits) {
 
 RlcUmTransmitterBuffer::~RlcUmTransmitterBuffer() {
 }
-PendingSegmentUM RlcUmTransmitterBuffer::getSegmentForGrant(uint32_t grantSize, bool accurateRlc) {
+PendingSegmentUM RlcUmTransmitterBuffer::getSegmentForGrant(uint32_t grantSize) {
     PendingSegmentUM seg;
     if (txBuffer.empty() || grantSize == 0) return seg;
 
@@ -36,7 +36,7 @@ PendingSegmentUM RlcUmTransmitterBuffer::getSegmentForGrant(uint32_t grantSize, 
         // only transmission) is a complete SDU. Per TS 38.322 it carries no SN and does
         // not advance TX_Next (which numbers segmented SDUs only).
         bool wholeInOnePdu = (seg.start == 0 && seg.end == currentSdu.totalLength - 1);
-        if (accurateRlc && wholeInOnePdu) {
+        if (wholeInOnePdu) {
             seg.ptr = currentSdu.sduPointer;
             seg.totalLength = currentSdu.totalLength;
             seg.isValid = true;

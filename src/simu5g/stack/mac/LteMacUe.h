@@ -36,9 +36,9 @@ class LteMacUe : public LteMacBase
     // one per carrier
     std::map<GHz, LteSchedulerUeUl *> lcgScheduler_;
 
-    // accurateRlc: per-cid continuation state of each SO connection's front SDU, SHARED
-    // across the per-carrier UL schedulers (they all drain the same RLC TX buffer), so a
-    // carrier sees segmentation done by another carrier and reserves the matching header.
+    // NR-SO: per-cid continuation state of each SO connection's front SDU, SHARED across
+    // the per-carrier UL schedulers (they all drain the same RLC TX buffer), so a carrier
+    // sees segmentation done by another carrier and reserves the matching header.
     std::map<MacCid, bool> soFrontIsContinuation_;
 
     // configured grant - one for each codeword
@@ -160,8 +160,8 @@ class LteMacUe : public LteMacBase
     LteMacUe();
     ~LteMacUe() override;
 
-    // accurateRlc: per-cid SO front-SDU continuation state, shared across the per-carrier
-    // UL schedulers so they agree with the single shared RLC TX buffer.
+    // NR-SO: per-cid front-SDU continuation state, shared across the per-carrier UL
+    // schedulers so they agree with the single shared RLC TX buffer.
     std::map<MacCid, bool>& getSoContinuationMap() { return soFrontIsContinuation_; }
 
     /*

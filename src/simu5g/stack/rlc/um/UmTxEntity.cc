@@ -43,7 +43,6 @@ void UmTxEntity::initialize(int stage)
 {
     if (stage == inet::INITSTAGE_LOCAL) {
         soFraming_ = par("soFraming");
-        accurateRlc_ = par("accurateRlc");
 
         LteMacBase *mac = getModuleFromPar<LteMacBase>(par("macModule"), this);
         ownerNodeId_ = mac->getMacNodeId();
@@ -72,10 +71,8 @@ void UmTxEntity::setFlowControlInfo(FlowControlInfo *info)
     // Record this flow's wire format on the (dup'd) flow info; it rides on every
     // packet tagged for the MAC, so the scheduler/MAC can multiplex multiple SO
     // PDUs into one grant (NR keeps one SDU/segment per PDU, no RLC concatenation).
-    if (flowControlInfo_) {
+    if (flowControlInfo_)
         flowControlInfo_->setSoFraming(soFraming_);
-        flowControlInfo_->setAccurateRlc(accurateRlc_);
-    }
 }
 
 void UmTxEntity::handleMessage(cMessage *msg)
@@ -129,7 +126,6 @@ void UmTxEntity::handleSdu(inet::Packet *pkt)
         // flow's wire format on it so the scheduler multiplexes multiple SO PDUs
         // per grant (NR keeps one SDU/segment per PDU, no RLC concatenation).
         pktDup->getTagForUpdate<FlowControlInfo>()->setSoFraming(soFraming_);
-        pktDup->getTagForUpdate<FlowControlInfo>()->setAccurateRlc(accurateRlc_);
         EV << "UmTxEntity::handleSdu - Sending new data indication to MAC\n";
         send(pktDup, "out");
     }
@@ -355,19 +351,17 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
     auto pkt = new inet::Packet("lteRlcFragment");
     auto rlcPdu = inet::makeShared<NrRlcUmDataPdu>();
 
-    // The MAC request is the PDU budget (header + payload). With accurateRlc the header
-    // is segment-state dependent (TS 38.322 6.2.1.3): peek the head SDU to choose it
-    // before carving so the payload fills the budget exactly, and so it matches the
-    // header the scheduler reserved for this same PDU (nrUmHeaderBytes, drain-synced).
+    // The MAC request is the PDU budget (header + payload). The header is segment-state
+    // dependent (TS 38.322 6.2.1.3): peek the head SDU to choose it before carving so the
+    // payload fills the budget exactly, and so it matches the header the scheduler reserved
+    // for this same PDU (nrUmHeaderBytes, drain-synced).
     unsigned int rlcHeader = RLC_HEADER_UM;
-    if (accurateRlc_) {
-        uint32_t remaining, nextByte;
-        if (sduBuffer->peekHead(remaining, nextByte)) {
-            NrUmSegState st = (nextByte > 0) ? NRUM_CONTINUATION
-                            : (remaining + 1 <= (uint32_t)pduLength) ? NRUM_COMPLETE
-                            : NRUM_FIRST;
-            rlcHeader = nrUmHeaderBytes(st);
-        }
+    uint32_t remaining, nextByte;
+    if (sduBuffer->peekHead(remaining, nextByte)) {
+        NrUmSegState st = (nextByte > 0) ? NRUM_CONTINUATION
+                        : (remaining + 1 <= (uint32_t)pduLength) ? NRUM_COMPLETE
+                        : NRUM_FIRST;
+        rlcHeader = nrUmHeaderBytes(st);
     }
     int size = pduLength - (int)rlcHeader;
 
@@ -383,7 +377,7 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
         return;
     }
 
-    PendingSegmentUM segment = sduBuffer->getSegmentForGrant(size, accurateRlc_);
+    PendingSegmentUM segment = sduBuffer->getSegmentForGrant(size);
     if (!segment.isValid) {
         EV << NOW << " UmTxEntity::rlcPduMake - buffer empty, wasting grant (" << size << "B)" << endl;
         emit(wastedGrantedBytes, size);
@@ -399,7 +393,6 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
     rlcPdu->pushSdu(bufferedSdu->dup(), sduLength);
     unsigned int startOffset = segment.start;
     unsigned int endOffset = segment.end;
-    bool endFragment = segment.isLastSegment;
     if (segment.isLastSegment || segment.isFull)
         delete bufferedSdu; // it was previously dup'd into the SDU buffer
 
@@ -408,28 +401,17 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
     int len = segment.end - segment.start + 1;
 
     // FramingInfo encodes the SI field; toValue() = firstIsFragment*2 | lastIsFragment.
+    // TS 38.322 6.2.3.4 SI: 00 complete / 01 first / 10 last / 11 middle.
+    // firstIsFragment <=> the Data field does not start at the SDU's first byte;
+    // lastIsFragment  <=> it does not end at the SDU's last byte.
     FramingInfo fi;
-    bool carrySn;
-    unsigned int lengthMainPacket;
-    if (accurateRlc_) {
-        // TS 38.322 6.2.3.4 SI: 00 complete / 01 first / 10 last / 11 middle.
-        // firstIsFragment <=> the Data field does not start at the SDU's first byte;
-        // lastIsFragment  <=> it does not end at the SDU's last byte.
-        fi.firstIsFragment = (segment.start > 0);
-        fi.lastIsFragment  = (segment.end < segment.totalLength - 1);
-        // A complete SDU carries no SN (TS 38.322 6.2.1.3); segments carry the SDU SN.
-        carrySn = !complete;
-        // Carry the true SDU length so the RX detects byte-coverage completion
-        // (TS 38.322 5.2.2.2.3). A complete SDU needs no reassembly.
-        lengthMainPacket = complete ? 0 : segment.totalLength;
-    }
-    else {
-        // legacy encoding (kept byte-identical for existing baselines)
-        if (endFragment)
-            fi.firstIsFragment = true;
-        carrySn = !segment.isFull;
-        lengthMainPacket = 0;
-    }
+    fi.firstIsFragment = (segment.start > 0);
+    fi.lastIsFragment  = (segment.end < segment.totalLength - 1);
+    // A complete SDU carries no SN (TS 38.322 6.2.1.3); segments carry the SDU SN.
+    bool carrySn = !complete;
+    // Carry the true SDU length so the RX detects byte-coverage completion
+    // (TS 38.322 5.2.2.2.3). A complete SDU needs no reassembly.
+    unsigned int lengthMainPacket = complete ? 0 : segment.totalLength;
 
     rlcPdu->setChunkLength(inet::B(rlcHeader + len));
     rlcPdu->setSnoMainPacket(sduSequenceNumber);

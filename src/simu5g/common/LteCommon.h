@@ -206,11 +206,11 @@ const unsigned int PDCP_HEADER_AM = 2;
 const unsigned int RLC_HEADER_UM = 2; // TODO
 const unsigned int RLC_HEADER_AM = 2; // TODO
 
-// NR-SO UM RLC header size (bytes) by segment state, used when accurateRlc is on so the
-// TX and the scheduler agree on the exact per-PDU header (TS 38.322 6.2.1.3). Assumes a
-// 12-bit SN (NR default): complete SDU = SI+R = 1B (no SN/SO); first segment = SI+SN =
-// 2B; continuation segment = SI+SN+SO(16b) = 4B. (A 6-bit SN would make the first/
-// continuation 1B/3B; not threaded yet, so 6-bit SN + accurateRlc is unsupported.)
+// NR-SO UM RLC header size (bytes) by segment state, so the TX and the scheduler agree on
+// the exact per-PDU header (TS 38.322 6.2.1.3). Assumes a 12-bit SN (NR default): complete
+// SDU = SI+R = 1B (no SN/SO); first segment = SI+SN = 2B; continuation segment =
+// SI+SN+SO(16b) = 4B. (A 6-bit SN would make the first/continuation 1B/3B; not threaded yet,
+// so a 6-bit NR-SO SN is unsupported.)
 enum NrUmSegState { NRUM_COMPLETE = 0, NRUM_FIRST = 1, NRUM_CONTINUATION = 2 };
 inline unsigned int nrUmHeaderBytes(NrUmSegState s)
 {

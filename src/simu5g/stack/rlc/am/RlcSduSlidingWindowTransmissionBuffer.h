@@ -182,8 +182,8 @@ class RlcSduSlidingWindowTransmissionBuffer : public omnetpp::cObject
 
     /**
      * @brief Peek the start offset of the segment the next getSegmentForGrant() would
-     * carve, without consuming it. Used under accurateRlc to size the PDU header before
-     * the carve (a non-zero start means a continuation segment that needs the SO field).
+     * carve, without consuming it. Used to size the NR-SO PDU header before the carve
+     * (a non-zero start means a continuation segment that needs the SO field).
      * @return true and sets outStart if a pending new-data segment exists.
      */
     bool peekNextSegmentStart(uint32_t &outStart) const;

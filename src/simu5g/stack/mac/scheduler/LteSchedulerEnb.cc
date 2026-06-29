@@ -410,26 +410,23 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
         // path below. (UL is handled by LcgScheduler.)
         bool soFraming = (dir == DL) && cwAllocatedBytes > 0 && mac_->getConnDesc(cid).getSoFraming();
         if (soFraming) {
-            bool accurate = mac_->getConnDesc(cid).getAccurateRlc();
             std::vector<unsigned int>& pduSizes = scheduledSoPduSizes_[cid];
             int budget = (int)cwAllocatedBytes - MAC_HEADER;  // one MAC header for the TB
             while (!conn->isEmpty()) {
                 unsigned int vPktSize = conn->front().first;
-                // RLC header for this PDU: flat, or (accurateRlc) the exact segment-state
-                // header the RLC TX will emit, so the carve and drain match byte-for-byte.
+                // RLC header for this PDU: the exact segment-state header the RLC TX will
+                // emit, so the carve and drain match byte-for-byte.
                 // UM: complete=1B (no SN) if the whole SDU fits, else first=2B / continuation=4B.
                 // AM always carries the SN: complete/first=2B, continuation=4B (TS 38.322).
-                unsigned int rlcHdr = RLC_HEADER_UM;
-                if (accurate) {
-                    if (mac_->getConnDesc(cid).getRlcType() == AM) {
-                        rlcHdr = nrAmHeaderBytes(soFrontIsContinuation_[cid] ? NRUM_CONTINUATION : NRUM_FIRST);
-                    }
-                    else {
-                        NrUmSegState st = soFrontIsContinuation_[cid] ? NRUM_CONTINUATION
-                                        : ((int)vPktSize + 1 <= budget) ? NRUM_COMPLETE
-                                        : NRUM_FIRST;
-                        rlcHdr = nrUmHeaderBytes(st);
-                    }
+                unsigned int rlcHdr;
+                if (mac_->getConnDesc(cid).getRlcType() == AM) {
+                    rlcHdr = nrAmHeaderBytes(soFrontIsContinuation_[cid] ? NRUM_CONTINUATION : NRUM_FIRST);
+                }
+                else {
+                    NrUmSegState st = soFrontIsContinuation_[cid] ? NRUM_CONTINUATION
+                                    : ((int)vPktSize + 1 <= budget) ? NRUM_COMPLETE
+                                    : NRUM_FIRST;
+                    rlcHdr = nrUmHeaderBytes(st);
                 }
                 if (budget <= (int)rlcHdr)
                     break;
@@ -439,8 +436,7 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
                 if ((int)vPktSize <= room) {
                     conn->popFront();
                     payload = vPktSize;
-                    if (accurate)
-                        soFrontIsContinuation_[cid] = false;
+                    soFrontIsContinuation_[cid] = false;
                 }
                 else {
                     PacketInfo newPktInfo = conn->popFront();
@@ -448,8 +444,7 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
                     conn->pushFront(newPktInfo);
                     payload = (unsigned int)room;
                     segmented = true;
-                    if (accurate)
-                        soFrontIsContinuation_[cid] = true;
+                    soFrontIsContinuation_[cid] = true;
                 }
                 // request size includes the RLC header (rlcPduMakeNr subtracts it back)
                 pduSizes.push_back(payload + rlcHdr);
@@ -458,7 +453,7 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
                 if (segmented)
                     break;  // grant exhausted by the segment
             }
-            if (accurate && conn->isEmpty())
+            if (conn->isEmpty())
                 soFrontIsContinuation_[cid] = false;  // buffer drained; next SDU is fresh
             if (pduSizes.empty())
                 scheduledSoPduSizes_.erase(cid);
