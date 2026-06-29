@@ -224,15 +224,21 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
                         // RLC header for this PDU: flat, or (accurateRlc) the exact
                         // segment-state header the RLC TX will emit, so the carve and
                         // drain match byte-for-byte. Only the front SDU can be a
-                        // continuation; complete vs first depends on whether the whole
-                        // remaining SDU fits with the 1-byte complete header.
+                        // continuation. UM: complete=1B (no SN) if the whole remaining SDU
+                        // fits, else first=2B, continuation=4B. AM always carries the SN, so
+                        // complete/first=2B and continuation=4B (TS 38.322 6.2.1.3/6.2.1.4).
                         unsigned int rlcHdr = RLC_HEADER_UM;
                         if (accurate) {
-                            int remaining = vQueue->front().first;
-                            NrUmSegState st = soFrontIsContinuation[cid] ? NRUM_CONTINUATION
-                                            : (remaining + 1 <= budget - macHdr) ? NRUM_COMPLETE
-                                            : NRUM_FIRST;
-                            rlcHdr = nrUmHeaderBytes(st);
+                            if (connDesc.getRlcType() == AM) {
+                                rlcHdr = nrAmHeaderBytes(soFrontIsContinuation[cid] ? NRUM_CONTINUATION : NRUM_FIRST);
+                            }
+                            else {
+                                int remaining = vQueue->front().first;
+                                NrUmSegState st = soFrontIsContinuation[cid] ? NRUM_CONTINUATION
+                                                : (remaining + 1 <= budget - macHdr) ? NRUM_COMPLETE
+                                                : NRUM_FIRST;
+                                rlcHdr = nrUmHeaderBytes(st);
+                            }
                         }
                         int hdr = (int)rlcHdr + macHdr;
                         if (budget <= hdr)

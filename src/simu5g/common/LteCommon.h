@@ -216,6 +216,14 @@ inline unsigned int nrUmHeaderBytes(NrUmSegState s)
 {
     return (s == NRUM_COMPLETE) ? 1u : (s == NRUM_FIRST) ? 2u : 4u;
 }
+
+// NR-SO AM RLC header size (bytes) by segment state (TS 38.322 6.2.1.4), 12-bit SN: an
+// AMD PDU always carries the SN, so complete and first segment = D/C+P+SI+SN = 2B, and a
+// continuation segment (not the first) adds the 16-bit SO => 4B. (18-bit SN would be 3B/5B.)
+inline unsigned int nrAmHeaderBytes(NrUmSegState s)
+{
+    return (s == NRUM_CONTINUATION) ? 4u : 2u;
+}
 const unsigned int MAC_HEADER = 2;
 const unsigned int MAXGRANT = 4294967295U;
 

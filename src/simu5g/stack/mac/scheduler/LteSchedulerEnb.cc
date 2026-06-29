@@ -417,12 +417,19 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
                 unsigned int vPktSize = conn->front().first;
                 // RLC header for this PDU: flat, or (accurateRlc) the exact segment-state
                 // header the RLC TX will emit, so the carve and drain match byte-for-byte.
+                // UM: complete=1B (no SN) if the whole SDU fits, else first=2B / continuation=4B.
+                // AM always carries the SN: complete/first=2B, continuation=4B (TS 38.322).
                 unsigned int rlcHdr = RLC_HEADER_UM;
                 if (accurate) {
-                    NrUmSegState st = soFrontIsContinuation_[cid] ? NRUM_CONTINUATION
-                                    : ((int)vPktSize + 1 <= budget) ? NRUM_COMPLETE
-                                    : NRUM_FIRST;
-                    rlcHdr = nrUmHeaderBytes(st);
+                    if (mac_->getConnDesc(cid).getRlcType() == AM) {
+                        rlcHdr = nrAmHeaderBytes(soFrontIsContinuation_[cid] ? NRUM_CONTINUATION : NRUM_FIRST);
+                    }
+                    else {
+                        NrUmSegState st = soFrontIsContinuation_[cid] ? NRUM_CONTINUATION
+                                        : ((int)vPktSize + 1 <= budget) ? NRUM_COMPLETE
+                                        : NRUM_FIRST;
+                        rlcHdr = nrUmHeaderBytes(st);
+                    }
                 }
                 if (budget <= (int)rlcHdr)
                     break;

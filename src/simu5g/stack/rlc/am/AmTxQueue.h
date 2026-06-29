@@ -47,6 +47,7 @@ class AmTxQueue : public RlcTxEntityBase
 
     // --- wire-format selector (profile-driven; see UmTxEntity) ---
     bool soFraming_ = false;
+    bool accurateRlc_ = false;  // NR-SO AM: TS 38.322 per-segment header sizes (4B continuation / 2B else)
 
     // Copy of the flow control info (shared by both modes).
     FlowControlInfo *lteInfo_ = nullptr;
@@ -154,7 +155,7 @@ class AmTxQueue : public RlcTxEntityBase
     void sendPdusNr(int size);
     void bufferControlPduNr(cPacket *pkt);
     void handleControlPacketNr(cPacket *pkt);
-    bool sendRetransmission(int size);
+    bool sendRetransmission(int pduSize);
     void reportBufferStatus();
     bool checkPolling();
     void sendSegment(PendingSegment segment);
