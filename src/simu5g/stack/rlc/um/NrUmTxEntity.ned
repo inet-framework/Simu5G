@@ -17,7 +17,7 @@ package simu5g.stack.rlc.um;
 
 //
 // NR profile of the generic UM TX entity (TS 38.322): same C++ class
-// (UmTxEntity) as the LTE entity, parametrized with isNR=true and the NR SN
+// (UmTxEntity) as the LTE entity, parametrized with soFraming=true and the NR SN
 // field length. Select via BearerManagement.rlcUmTxEntityModuleType. The NR
 // SO-segmentation statistics are declared here so they are recorded only for
 // NR-selected entities (LTE entities keep their original scalar set).

@@ -301,7 +301,7 @@ void AmRxQueue::enqueLte(Packet *pkt)
     int index = tsn - rxWindowDesc_.firstSeqNum_;
 
     if (index < 0) {
-        EV << NOW << " AmRxQueue::enque the received PDU with " << index << " was already buffered and discarded by MRW" << endl;
+        EV << NOW << " AmRxQueue::enque the received PDU with " << index << " is below the RX window (already received), discarding" << endl;
         delete pkt;
     }
     else if ((index >= rxWindowDesc_.windowSize_)) {
@@ -580,6 +580,9 @@ void AmRxQueue::sendStatusReportLte()
     auto pdu = makeShared<LteRlcAmPdu>();
     pdu->setAmType(ACK);
     pdu->setData(data);
+    // LTE (TS 36.322) simplification: the STATUS PDU is modeled at the flat RLC_HEADER_AM
+    // size and does not grow with the NACK count (unlike the NR path in sendStatusReportNr,
+    // which sizes ACK_SN + per-NACK/NACK_range/SO fields exactly).
     pdu->setChunkLength(B(RLC_HEADER_AM));
     *pktPdu->addTagIfAbsent<FlowControlInfo>() = *ackFlowControlInfo_;
     pktPdu->insertAtFront(pdu);

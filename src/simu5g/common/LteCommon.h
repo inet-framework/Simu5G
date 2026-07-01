@@ -203,8 +203,13 @@ const Rank NORANK = 1;
 const Tbs CQI2ITBSSIZE = 29;
 const unsigned int PDCP_HEADER_UM = 1;
 const unsigned int PDCP_HEADER_AM = 2;
-const unsigned int RLC_HEADER_UM = 2; // TODO
-const unsigned int RLC_HEADER_AM = 2; // TODO
+// Flat RLC header sizes used by the LTE TS 36.322 UM/AM path (and by the LTE AM STATUS
+// PDU, see AmRxQueue::sendStatusReportLte). These are fixed approximations: the LTE
+// header/STATUS size does not vary with the SN field length, the segmentation state, or
+// the NACK count. The NR TS 38.322 SO path instead sizes each PDU exactly via
+// nrUmHeaderBytes()/nrAmHeaderBytes() below; making LTE AM equally faithful is future work.
+const unsigned int RLC_HEADER_UM = 2;
+const unsigned int RLC_HEADER_AM = 2;
 
 // NR-SO RLC header size (bytes) by segment state, so the TX and the scheduler agree on the
 // exact per-PDU header. snBits is the SN field length carried by this flow (UM 6/12, AM
