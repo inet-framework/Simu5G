@@ -97,6 +97,10 @@ class LteSchedulerEnb : public cSimpleModule
     // PDU multiplexes them. Empty/absent for LTE-FI connections (one concatenated PDU).
     std::map<MacCid, std::vector<unsigned int>> scheduledSoPduSizes_;
 
+    // accurateRlc: per-DL-connection flag for whether the front SDU is a continuation,
+    // so the scheduler reserves the same segment-state header the RLC TX emits.
+    std::map<MacCid, bool> soFrontIsContinuation_;
+
     // Codeword list
     LteMacAllocatedCws allocatedCws_;
 

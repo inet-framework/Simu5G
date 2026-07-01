@@ -212,10 +212,29 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
                     // NR-SO: the RLC emits one SDU/segment per PDU (no concatenation),
                     // so fill the grant by multiplexing several PDUs into it. Record
                     // each PDU's payload size; the MAC issues one SDU request per entry.
+                    bool accurate = connDesc.getAccurateRlc();
+                    // Continuation state is shared across this UE's per-carrier schedulers
+                    // (they all drain the same RLC TX buffer), so a carrier reserves the
+                    // header matching segmentation another carrier already did this TTI.
+                    std::map<MacCid, bool>& soFrontIsContinuation = mac_->getSoContinuationMap();
                     std::vector<unsigned int>& pduSizes = scheduledSoPduSizes_[cid];
                     int budget = (int)availableBytes;
                     while (!vQueue->isEmpty()) {
-                        int hdr = RLC_HEADER_UM + (firstSdu ? MAC_HEADER : 0);
+                        int macHdr = (firstSdu ? MAC_HEADER : 0);
+                        // RLC header for this PDU: flat, or (accurateRlc) the exact
+                        // segment-state header the RLC TX will emit, so the carve and
+                        // drain match byte-for-byte. Only the front SDU can be a
+                        // continuation; complete vs first depends on whether the whole
+                        // remaining SDU fits with the 1-byte complete header.
+                        unsigned int rlcHdr = RLC_HEADER_UM;
+                        if (accurate) {
+                            int remaining = vQueue->front().first;
+                            NrUmSegState st = soFrontIsContinuation[cid] ? NRUM_CONTINUATION
+                                            : (remaining + 1 <= budget - macHdr) ? NRUM_COMPLETE
+                                            : NRUM_FIRST;
+                            rlcHdr = nrUmHeaderBytes(st);
+                        }
+                        int hdr = (int)rlcHdr + macHdr;
                         if (budget <= hdr)
                             break; // no room for another PDU (header + at least 1 payload byte)
                         int room = budget - hdr;
@@ -223,18 +242,22 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
                         unsigned int payload;
                         bool segmented = false;
                         if ((int)info.first <= room) {
-                            payload = info.first; // whole SDU fits in this PDU
+                            payload = info.first; // whole (remaining) SDU fits in this PDU
+                            if (accurate)
+                                soFrontIsContinuation[cid] = false; // SDU fully sent
                         }
                         else {
                             payload = (unsigned int)room; // segment; remainder stays queued
                             info.first -= room;
                             vQueue->pushFront(info);
                             segmented = true;
+                            if (accurate)
+                                soFrontIsContinuation[cid] = true; // remainder is a continuation
                         }
                         // The MAC request size includes the RLC header (rlcPduMakeNr
-                        // subtracts RLC_HEADER_UM before segmenting), so add it back
-                        // here; otherwise every SDU would be sliced short by 2 bytes.
-                        pduSizes.push_back(payload + RLC_HEADER_UM);
+                        // subtracts it before segmenting), so add it back here so the
+                        // RLC carves exactly this payload.
+                        pduSizes.push_back(payload + rlcHdr);
                         int pduBytes = hdr + (int)payload;
                         budget -= pduBytes;
                         elem->sentData_ += pduBytes;
@@ -246,6 +269,8 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
                     elem->occupancy_ = vQueue->getQueueOccupancy();
                     availableBytes = budget > 0 ? (unsigned int)budget : 0;
                     toServe = 0;
+                    if (accurate && vQueue->isEmpty())
+                        soFrontIsContinuation[cid] = false; // buffer drained; next SDU is fresh
                     if (pduSizes.empty())
                         scheduledSoPduSizes_.erase(cid);
                 }

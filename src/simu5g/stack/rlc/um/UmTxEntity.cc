@@ -72,8 +72,10 @@ void UmTxEntity::setFlowControlInfo(FlowControlInfo *info)
     // Record this flow's wire format on the (dup'd) flow info; it rides on every
     // packet tagged for the MAC, so the scheduler/MAC can multiplex multiple SO
     // PDUs into one grant (NR keeps one SDU/segment per PDU, no RLC concatenation).
-    if (flowControlInfo_)
+    if (flowControlInfo_) {
         flowControlInfo_->setSoFraming(soFraming_);
+        flowControlInfo_->setAccurateRlc(accurateRlc_);
+    }
 }
 
 void UmTxEntity::handleMessage(cMessage *msg)
@@ -127,6 +129,7 @@ void UmTxEntity::handleSdu(inet::Packet *pkt)
         // flow's wire format on it so the scheduler multiplexes multiple SO PDUs
         // per grant (NR keeps one SDU/segment per PDU, no RLC concatenation).
         pktDup->getTagForUpdate<FlowControlInfo>()->setSoFraming(soFraming_);
+        pktDup->getTagForUpdate<FlowControlInfo>()->setAccurateRlc(accurateRlc_);
         EV << "UmTxEntity::handleSdu - Sending new data indication to MAC\n";
         send(pktDup, "out");
     }
@@ -352,8 +355,21 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
     auto pkt = new inet::Packet("lteRlcFragment");
     auto rlcPdu = inet::makeShared<NrRlcUmDataPdu>();
 
-    // the request from MAC takes into account also the size of the RLC header
-    int size = pduLength - RLC_HEADER_UM;
+    // The MAC request is the PDU budget (header + payload). With accurateRlc the header
+    // is segment-state dependent (TS 38.322 6.2.1.3): peek the head SDU to choose it
+    // before carving so the payload fills the budget exactly, and so it matches the
+    // header the scheduler reserved for this same PDU (nrUmHeaderBytes, drain-synced).
+    unsigned int rlcHeader = RLC_HEADER_UM;
+    if (accurateRlc_) {
+        uint32_t remaining, nextByte;
+        if (sduBuffer->peekHead(remaining, nextByte)) {
+            NrUmSegState st = (nextByte > 0) ? NRUM_CONTINUATION
+                            : (remaining + 1 <= (uint32_t)pduLength) ? NRUM_COMPLETE
+                            : NRUM_FIRST;
+            rlcHeader = nrUmHeaderBytes(st);
+        }
+    }
+    int size = pduLength - (int)rlcHeader;
 
     if (size <= 0) {
         // send an empty (1-bit) message: not enough space to carry data
@@ -415,7 +431,7 @@ void UmTxEntity::rlcPduMakeNr(int pduLength)
         lengthMainPacket = 0;
     }
 
-    rlcPdu->setChunkLength(inet::B(RLC_HEADER_UM + len));
+    rlcPdu->setChunkLength(inet::B(rlcHeader + len));
     rlcPdu->setSnoMainPacket(sduSequenceNumber);
     rlcPdu->setLengthMainPacket(lengthMainPacket);
     rlcPdu->setStartOffset(startOffset);

@@ -437,8 +437,17 @@ void NrMacUe::macPduMake(MacCid cid)
                     if (connDescOut_.find(destCid) == connDescOut_.end())
                         throw cRuntimeError("Unable to find mac buffer for cid %s", destCid.str().c_str());
 
-                    if (connDescOut_[destCid].queue->isEmpty())
+                    if (connDescOut_[destCid].queue->isEmpty()) {
+                        // accurateRlc: per-carrier SO scheduling can over-count PDUs (the
+                        // RLC drained the data into fewer PDUs using the smaller real
+                        // segment-state headers), so a few requests find the buffer empty.
+                        // The data is not lost (it went out in the earlier PDUs or stays
+                        // buffered for the next TTI), so stop adding PDUs gracefully. For
+                        // LTE-FI the planned count is exact, so an empty buffer is a real bug.
+                        if (connDescOut_[destCid].flowInfo.getAccurateRlc())
+                            break;
                         throw cRuntimeError("Empty buffer for cid %s, while expected SDUs were %d", destCid.str().c_str(), sduPerCid);
+                    }
 
                     auto pkt = check_and_cast<Packet *>(connDescOut_[destCid].queue->popFront());
 

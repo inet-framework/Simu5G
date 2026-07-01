@@ -283,8 +283,10 @@ bool LteMacUe::bufferizePacket(cPacket *cpkt)
     // The bearer-setup FlowDescriptor predates the RLC entity, so it lacks the wire
     // format. The new-data indication carries the authoritative soFraming flag; keep
     // the connection in sync so the scheduler can multiplex SO PDUs per grant.
-    if (isNewDataInd)
+    if (isNewDataInd) {
         connInfo.flowInfo.setSoFraming(lteInfo->getSoFraming());
+        connInfo.flowInfo.setAccurateRlc(lteInfo->getAccurateRlc());
+    }
     LteMacQueue *queue = connInfo.queue;
     LteMacBuffer *vqueue = connInfo.buffer;
 

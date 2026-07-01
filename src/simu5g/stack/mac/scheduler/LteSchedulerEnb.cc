@@ -410,16 +410,30 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
         // path below. (UL is handled by LcgScheduler.)
         bool soFraming = (dir == DL) && cwAllocatedBytes > 0 && mac_->getConnDesc(cid).getSoFraming();
         if (soFraming) {
+            bool accurate = mac_->getConnDesc(cid).getAccurateRlc();
             std::vector<unsigned int>& pduSizes = scheduledSoPduSizes_[cid];
             int budget = (int)cwAllocatedBytes - MAC_HEADER;  // one MAC header for the TB
-            while (!conn->isEmpty() && budget > (int)RLC_HEADER_UM) {
-                int room = budget - RLC_HEADER_UM;
+            while (!conn->isEmpty()) {
                 unsigned int vPktSize = conn->front().first;
+                // RLC header for this PDU: flat, or (accurateRlc) the exact segment-state
+                // header the RLC TX will emit, so the carve and drain match byte-for-byte.
+                unsigned int rlcHdr = RLC_HEADER_UM;
+                if (accurate) {
+                    NrUmSegState st = soFrontIsContinuation_[cid] ? NRUM_CONTINUATION
+                                    : ((int)vPktSize + 1 <= budget) ? NRUM_COMPLETE
+                                    : NRUM_FIRST;
+                    rlcHdr = nrUmHeaderBytes(st);
+                }
+                if (budget <= (int)rlcHdr)
+                    break;
+                int room = budget - (int)rlcHdr;
                 unsigned int payload;
                 bool segmented = false;
                 if ((int)vPktSize <= room) {
                     conn->popFront();
                     payload = vPktSize;
+                    if (accurate)
+                        soFrontIsContinuation_[cid] = false;
                 }
                 else {
                     PacketInfo newPktInfo = conn->popFront();
@@ -427,14 +441,18 @@ unsigned int LteSchedulerEnb::scheduleGrant(MacCid cid, unsigned int bytes, bool
                     conn->pushFront(newPktInfo);
                     payload = (unsigned int)room;
                     segmented = true;
+                    if (accurate)
+                        soFrontIsContinuation_[cid] = true;
                 }
                 // request size includes the RLC header (rlcPduMakeNr subtracts it back)
-                pduSizes.push_back(payload + RLC_HEADER_UM);
-                budget -= RLC_HEADER_UM + (int)payload;
+                pduSizes.push_back(payload + rlcHdr);
+                budget -= (int)rlcHdr + (int)payload;
                 vQueueItemCounter++;
                 if (segmented)
                     break;  // grant exhausted by the segment
             }
+            if (accurate && conn->isEmpty())
+                soFrontIsContinuation_[cid] = false;  // buffer drained; next SDU is fresh
             if (pduSizes.empty())
                 scheduledSoPduSizes_.erase(cid);
         }
