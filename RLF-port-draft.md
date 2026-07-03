@@ -240,8 +240,15 @@ unchanged (the drop path is guarded by `releasedUes_.empty()`, so it is inert wi
 ## RRC re-establishment (reconnect), commit `4ee244f2a`
 
 The release-to-IDLE outcome above is now the default; an optional **RRC re-establishment**
-path lets the UE recover. Configurable via `Ip2Nic.rlfReestablishmentDelay` (default `0s` =
-release-to-IDLE, unchanged; a positive value models the re-establishment delay).
+path (TS 38.331 §5.3.7) lets the UE recover. It is modeled by its spec timers on `Ip2Nic`:
+`t311` (cell (re)selection; default `0s` = release-to-IDLE, unchanged) and `t301`
+(RRCReestablishmentRequest → Complete; default `0.1s`). The procedure runs in two phases:
+
+```
+RLF → release → T311 (cell selection) → [suitable cell selected]
+    → RRCReestablishmentRequest → T301 (request → complete)
+    → RRCReestablishmentComplete → bearer re-establishes on demand → traffic resumes
+```
 
 Making re-establishment actually *deliver* required both ends to rebuild fresh, SN-consistent
 entities — a one-sided (gNB) reset leaves the UE's stale RX entity discarding the re-established
@@ -259,13 +266,17 @@ delivery would not resume). So `handleRadioLinkFailure` now tears the link down 
   is gone; generalizes the pre-existing handover-only escape hatch) — needed because the
   symmetric teardown deletes the peer's HARQ while a feedback is in flight.
 
-**Validated** (same forced scenario, `rlfReestablishmentDelay=0.5s`): crash-free through repeated
-RLF→release→re-establish cycles, and **DL delivery resumes** — 85 UE DL deliveries, **67 of them
-after the first reconnect** — versus release-to-IDLE where DL stops permanently after RLF (18,
-then none). No collisions/asserts/segfaults; the clean (no-RLF) run is unchanged.
+**Validated** (forced scenario): with `t311=1s t301=0.1s` the procedure fires with correct
+timing — RLF at 0.429s, `RRCReestablishmentRequest` at 1.429s (+T311),
+`RRCReestablishmentComplete` at 1.529s (+T301) — crash-free, and **DL delivery resumes** after
+completion. With an earlier single-delay build, `0.5s` gave 85 UE DL deliveries (67 after the
+first reconnect) versus release-to-IDLE's 18 (then none). Default (`t311=0`) is release-to-IDLE;
+the clean (no-RLF) run is unchanged.
 
-**Remaining (future work):** the re-establishment is abstracted as a fixed delay + on-demand
-rebuild (no RRCReestablishmentRequest/Complete signaling, no cell (re)selection, no T310/T311
-timers); on a persistently bad channel it loops (RLF→reconnect→RLF), which is realistic but
-noisy. Tuning the delay to real T310+T311 and adding the signaling handshake would raise
-fidelity further.
+**Remaining (future work):** PDU-level RRC signaling is abstracted by the T311/T301 timers (as
+Simu5G models handover) rather than sending real `RRCReestablishment*` messages. A suitable cell
+is assumed available at T311 expiry (single-cell); **cell-availability-driven failure → RRC_IDLE**
+(T311 expiry with no suitable cell) is represented coarsely by `t311=0` (don't attempt) rather
+than modeled dynamically — a multi-cell, measurement-driven success/failure decision (kept
+consistent across both ends) is the next fidelity step. On a persistently bad channel the loop
+(RLF→re-establish→RLF) is realistic but noisy.
