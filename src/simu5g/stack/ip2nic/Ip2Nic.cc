@@ -25,7 +25,9 @@ Define_Module(Ip2Nic);
 
 Ip2Nic::~Ip2Nic()
 {
-    for (auto& [msg, ueId] : reestablishTimers_)
+    for (auto& [msg, ueId] : t311Timers_)
+        cancelAndDelete(msg);
+    for (auto& [msg, ueId] : t301Timers_)
         cancelAndDelete(msg);
 }
 
@@ -60,7 +62,8 @@ void Ip2Nic::initialize(int stage)
         hasD2DSupport_ = networkIf->par("d2dCapable").boolValue() || isNR_;
 
         hasSdap_ = par("hasSdap").boolValue();
-        rlfReestablishmentDelay_ = par("rlfReestablishmentDelay");
+        t311_ = par("t311");
+        t301_ = par("t301");
 
         conversationalRlc_ = aToRlcType(par("conversationalRlc"));
         interactiveRlc_ = aToRlcType(par("interactiveRlc"));
@@ -72,15 +75,31 @@ void Ip2Nic::initialize(int stage)
 void Ip2Nic::handleMessage(cMessage *msg)
 {
     if (msg->isSelfMessage()) {
-        // RRC re-establishment timer: un-release the peer so its bearer re-establishes on
-        // demand and DL/UL traffic resumes.
-        auto it = reestablishTimers_.find(msg);
-        if (it != reestablishTimers_.end()) {
-            MacNodeId ueId = it->second;
-            reestablishTimers_.erase(it);
+        // RRC re-establishment (TS 38.331 5.3.7), two phases:
+        auto t1 = t311Timers_.find(msg);
+        if (t1 != t311Timers_.end()) {
+            // T311 expiry: a suitable cell is assumed selected (single-cell). Send the
+            // RRCReestablishmentRequest and start T301 (request -> complete).
+            MacNodeId ueId = t1->second;
+            t311Timers_.erase(t1);
+            EV << NOW << " Ip2Nic - RRC re-establishment: T311 done for node " << ueId
+               << ", suitable cell selected; RRCReestablishmentRequest sent, T301 started ("
+               << t301_ << "s)" << endl;
+            cMessage *t301 = new cMessage("rrcT301");
+            t301Timers_[t301] = ueId;
+            scheduleAfter(t301_, t301);
+            delete msg;
+            return;
+        }
+        auto t3 = t301Timers_.find(msg);
+        if (t3 != t301Timers_.end()) {
+            // T301 expiry: RRCReestablishmentComplete -- un-release the peer so its bearer
+            // re-establishes on demand and DL/UL traffic resumes.
+            MacNodeId ueId = t3->second;
+            t301Timers_.erase(t3);
             releasedUes_.erase(ueId);
-            EV << NOW << " Ip2Nic - RRC re-establishment: node " << ueId
-               << " may re-attach; traffic resumes (bearer re-established on demand)" << endl;
+            EV << NOW << " Ip2Nic - RRC re-establishment complete for node " << ueId
+               << "; bearer re-establishes on demand, traffic resumes" << endl;
             delete msg;
             return;
         }
@@ -121,14 +140,15 @@ void Ip2Nic::releaseUe(MacNodeId ueId)
         else
             ++it;
     }
-    // RRC re-establishment: schedule un-release after the configured delay (if enabled),
-    // after which the bearer re-establishes on demand when traffic next flows.
-    if (rlfReestablishmentDelay_ > SIMTIME_ZERO) {
-        cMessage *timer = new cMessage("rlfReestablish");
-        reestablishTimers_[timer] = ueId;
-        scheduleAfter(rlfReestablishmentDelay_, timer);
-        EV << NOW << " Ip2Nic::releaseUe - RRC re-establishment for node " << ueId
-           << " scheduled in " << rlfReestablishmentDelay_ << "s" << endl;
+    // RRC re-establishment (TS 38.331 5.3.7): start the cell-(re)selection timer T311. When it
+    // fires a suitable cell is selected and the RRCReestablishmentRequest->Complete exchange
+    // (T301) runs. t311_ = 0 disables re-establishment (the peer stays released -> RRC_IDLE).
+    if (t311_ > SIMTIME_ZERO) {
+        cMessage *t311 = new cMessage("rrcT311");
+        t311Timers_[t311] = ueId;
+        scheduleAfter(t311_, t311);
+        EV << NOW << " Ip2Nic::releaseUe - RRC re-establishment: T311 (cell selection) started for node "
+           << ueId << " (" << t311_ << "s)" << endl;
     }
 }
 

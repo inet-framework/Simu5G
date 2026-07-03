@@ -28,10 +28,14 @@ simple Ip2Nic like INetworkLayer2CellularNic
         string interactiveRlc @enum(TM,UM,AM,UNKNOWN_RLC_TYPE) = default("UM");
         string backgroundRlc @enum(TM,UM,AM,UNKNOWN_RLC_TYPE) = default("UM");
         bool hasSdap = default(false);  // when true, SDAP handles DRB/RLC assignment; Ip2Nic skips traffic classification
-        // After a radio link failure the peer's context is released and its traffic dropped.
-        // 0s => release-to-IDLE (stay dropped). >0s => model RRC re-establishment: after this
-        // delay the peer is un-released and its bearer re-establishes on demand (traffic resumes).
-        double rlfReestablishmentDelay @unit(s) = default(0s);
+        // RRC re-establishment after a radio link failure (TS 38.331 5.3.7). The released peer's
+        // traffic is dropped until re-establishment completes. t311 = cell-(re)selection timer;
+        // when it expires a suitable cell is assumed selected (single-cell), the
+        // RRCReestablishmentRequest is sent and t301 (request -> complete) runs; on its expiry the
+        // bearer re-establishes on demand and traffic resumes. t311 = 0s disables re-establishment
+        // (release-to-IDLE). PDU-level RRC signaling is abstracted by these timers, as for handover.
+        double t311 @unit(s) = default(0s);     // RRC re-establishment cell-selection timer (0 => release-to-IDLE)
+        double t301 @unit(s) = default(0.1s);   // RRC re-establishment (request -> complete) timer
         @display("i=block/layer");
     gates:
         // connection to network layer
