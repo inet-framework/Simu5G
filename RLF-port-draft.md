@@ -215,23 +215,57 @@ gnb.cellularNic.rlc-am-tx-2049-1 [CRITICAL] Radio Link Failure
 ```
 Detection → notify → deferred self-message → teardown all work, on the correct (NR) leg.
 
-**Known limitation — teardown-only crashes under sustained traffic.** After the teardown, the
-gNB's VoIP app keeps generating DL packets for the (now-removed) UE bearer, and the next one
-hits `UpperMux::lookupTxEntity` → `ASSERT2("TX entity not found -- connection should have been
-established by Ip2Nic")` → segfault. Root cause: this mirrors `HandoverController::deleteOldBuffers`
-exactly, but handover is only safe because it is paired with **re-attachment to a new cell**, so
-the core stops routing DL traffic to the old node. A standalone RLF has no such redirection, so
-`Ip2Nic`/`UpperMux` still assume the bearer exists and do not re-establish it on demand.
+**Resolved — UE Context Release (option a), commit `c2b4e10a1`.** The first cut deleted the
+bearer's entities but nothing stopped traffic, so the gNB's app kept generating DL packets for
+the removed bearer and the next one hit `UpperMux::fromDataPort` →
+`ASSERT2("TX entity not found …")` → segfault. Root cause: this mirrors
+`HandoverController::deleteOldBuffers` exactly, but handover is only safe because it is paired
+with **re-attachment to a new cell**, so the core stops routing DL traffic to the old node. A
+standalone RLF has no such redirection.
 
-This confirms the draft's "teardown only, no re-establishment consumer" caveat is not merely
-cosmetic: to be crash-free, RLF must additionally either
-  (a) **stop/redirect DL traffic** for the failed UE (model RRC connection release —
-      deregister the UE so `Ip2Nic` drops its packets), or
-  (b) make `UpperMux::lookupTxEntity` / `Ip2Nic` **re-establish the bearer on demand** (fits the
-      upstream `72ebb2708` intent, whose commit message is about STATUS flowing "after a link is
-      re-established" — i.e. transient failure + recovery, not permanent teardown).
+The fix models the RRC **UE Context Release** consequence — after RLF the core path to the UE
+is torn down, so incoming data is discarded rather than delivered:
+- `Ip2Nic` gains `releasedUes_` + `releaseUe(nodeId)`. The gNB DL entry (`toStackBs`) and the
+  UE UL entry (`toStackUe`) drop a packet whose peer is released **before** establishing/
+  forwarding it, so nothing reaches a torn-down entity. `releaseUe` also forgets the peer's
+  `establishedConnections_` (clean re-establishment if it ever re-attaches).
+- `BearerManagement::handleRadioLinkFailure` calls `ip2nic->releaseUe(nodeId)` first (stop
+  traffic), then the MAC/RLC/PDCP teardown.
 
-Recommended next step: implement (a) as a small `binder_`-level UE deregistration in
-`handleRadioLinkFailure` (matching what a real RRC release would do), then re-validate. Until
-then, the RLF path is validated to *fire* correctly but should not be exercised to completion in
-a scenario with continuing DL traffic.
+**Re-validated** (same forced scenario, 10 s): the full sequence fires — RLC max-retx → RLF →
+teardown → `Ip2Nic::releaseUe` → **386 DL packets dropped** — and the run **completes cleanly
+(exit 0, 0 `ASSERT2`, 0 segfaults)**, versus the segfault before. A default-params run is
+unchanged (the drop path is guarded by `releasedUes_.empty()`, so it is inert with no RLF).
+
+## RRC re-establishment (reconnect), commit `4ee244f2a`
+
+The release-to-IDLE outcome above is now the default; an optional **RRC re-establishment**
+path lets the UE recover. Configurable via `Ip2Nic.rlfReestablishmentDelay` (default `0s` =
+release-to-IDLE, unchanged; a positive value models the re-establishment delay).
+
+Making re-establishment actually *deliver* required both ends to rebuild fresh, SN-consistent
+entities — a one-sided (gNB) reset leaves the UE's stale RX entity discarding the re-established
+SN-0 PDUs (confirmed empirically: an `AmRxQueue nrRlc-am-rx-1-1 already exists` collision, then
+delivery would not resume). So `handleRadioLinkFailure` now tears the link down **symmetrically**:
+- locally (`releaseLink`) and on the peer via `binder_->getRrcByNodeId(nodeId)` → the peer's
+  `BearerManagement::releaseLink` — mirroring handover's cross-node `deleteOldBuffers`;
+- `releaseLink` tears down **both legs** (LTE-FI + NR-SO) since a bearer/HARQ can live on either
+  and a gNB creates entities on the base leg regardless of the UE being NR (on a UE the deletes
+  are leg-agnostic — not nodeId-filtered);
+- `Ip2Nic::releaseUe` schedules a per-peer un-release self-message; on expiry the bearer
+  re-establishes on demand (the existing `establishUnidirectionalDataConnection` path) when
+  traffic next flows — both ends fresh ⇒ SNs re-sync ⇒ DL resumes;
+- `LteMacBase::fromPhy` drops a HARQ feedback for a torn-down TX buffer gracefully (the buffer
+  is gone; generalizes the pre-existing handover-only escape hatch) — needed because the
+  symmetric teardown deletes the peer's HARQ while a feedback is in flight.
+
+**Validated** (same forced scenario, `rlfReestablishmentDelay=0.5s`): crash-free through repeated
+RLF→release→re-establish cycles, and **DL delivery resumes** — 85 UE DL deliveries, **67 of them
+after the first reconnect** — versus release-to-IDLE where DL stops permanently after RLF (18,
+then none). No collisions/asserts/segfaults; the clean (no-RLF) run is unchanged.
+
+**Remaining (future work):** the re-establishment is abstracted as a fixed delay + on-demand
+rebuild (no RRCReestablishmentRequest/Complete signaling, no cell (re)selection, no T310/T311
+timers); on a persistently bad channel it loops (RLF→reconnect→RLF), which is realistic but
+noisy. Tuning the delay to real T310+T311 and adding the signaling handshake would raise
+fidelity further.
