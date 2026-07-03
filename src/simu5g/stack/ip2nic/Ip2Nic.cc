@@ -25,6 +25,8 @@ Define_Module(Ip2Nic);
 
 Ip2Nic::~Ip2Nic()
 {
+    for (auto& [msg, ueId] : reestablishTimers_)
+        cancelAndDelete(msg);
 }
 
 void Ip2Nic::initialize(int stage)
@@ -58,6 +60,7 @@ void Ip2Nic::initialize(int stage)
         hasD2DSupport_ = networkIf->par("d2dCapable").boolValue() || isNR_;
 
         hasSdap_ = par("hasSdap").boolValue();
+        rlfReestablishmentDelay_ = par("rlfReestablishmentDelay");
 
         conversationalRlc_ = aToRlcType(par("conversationalRlc"));
         interactiveRlc_ = aToRlcType(par("interactiveRlc"));
@@ -68,6 +71,21 @@ void Ip2Nic::initialize(int stage)
 
 void Ip2Nic::handleMessage(cMessage *msg)
 {
+    if (msg->isSelfMessage()) {
+        // RRC re-establishment timer: un-release the peer so its bearer re-establishes on
+        // demand and DL/UL traffic resumes.
+        auto it = reestablishTimers_.find(msg);
+        if (it != reestablishTimers_.end()) {
+            MacNodeId ueId = it->second;
+            reestablishTimers_.erase(it);
+            releasedUes_.erase(ueId);
+            EV << NOW << " Ip2Nic - RRC re-establishment: node " << ueId
+               << " may re-attach; traffic resumes (bearer re-established on demand)" << endl;
+            delete msg;
+            return;
+        }
+        throw cRuntimeError("Ip2Nic: unexpected self-message");
+    }
     if (msg->getArrivalGate()->isName("upperLayerIn")) {
         if (nodeType_ == NODEB)
             toStackBs(check_and_cast<Packet*>(msg));
@@ -102,6 +120,15 @@ void Ip2Nic::releaseUe(MacNodeId ueId)
             it = establishedConnections_.erase(it);
         else
             ++it;
+    }
+    // RRC re-establishment: schedule un-release after the configured delay (if enabled),
+    // after which the bearer re-establishes on demand when traffic next flows.
+    if (rlfReestablishmentDelay_ > SIMTIME_ZERO) {
+        cMessage *timer = new cMessage("rlfReestablish");
+        reestablishTimers_[timer] = ueId;
+        scheduleAfter(rlfReestablishmentDelay_, timer);
+        EV << NOW << " Ip2Nic::releaseUe - RRC re-establishment for node " << ueId
+           << " scheduled in " << rlfReestablishmentDelay_ << "s" << endl;
     }
 }
 

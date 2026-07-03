@@ -28,6 +28,10 @@ simple Ip2Nic like INetworkLayer2CellularNic
         string interactiveRlc @enum(TM,UM,AM,UNKNOWN_RLC_TYPE) = default("UM");
         string backgroundRlc @enum(TM,UM,AM,UNKNOWN_RLC_TYPE) = default("UM");
         bool hasSdap = default(false);  // when true, SDAP handles DRB/RLC assignment; Ip2Nic skips traffic classification
+        // After a radio link failure the peer's context is released and its traffic dropped.
+        // 0s => release-to-IDLE (stay dropped). >0s => model RRC re-establishment: after this
+        // delay the peer is un-released and its bearer re-establishes on demand (traffic resumes).
+        double rlfReestablishmentDelay @unit(s) = default(0s);
         @display("i=block/layer");
     gates:
         // connection to network layer

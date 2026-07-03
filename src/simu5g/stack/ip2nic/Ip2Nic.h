@@ -96,6 +96,11 @@ class Ip2Nic : public cSimpleModule
     // data is discarded rather than pushed at a torn-down entity.
     std::set<MacNodeId> releasedUes_;
 
+    // RRC re-establishment: after rlfReestablishmentDelay_ a released peer is un-released
+    // and its bearer re-establishes on demand (traffic resumes). 0 => release-to-IDLE.
+    simtime_t rlfReestablishmentDelay_;
+    std::map<cMessage*, MacNodeId> reestablishTimers_;  // pending re-establishment self-messages
+
     cGate *stackGateOut_ = nullptr;       // gate connecting Ip2Nic module to cellular stack
     cGate *ipGateOut_ = nullptr;          // gate connecting Ip2Nic module to network layer
 

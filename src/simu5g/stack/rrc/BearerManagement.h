@@ -32,6 +32,7 @@ class DcMux;
 class PdcpTxEntityBase;
 class PdcpRxEntityBase;
 class Registration;
+class Binder;
 
 /**
  * @brief RRC Bearer Management — creates and tears down PDCP, RLC and MAC
@@ -65,6 +66,7 @@ class BearerManagement : public cSimpleModule
     inet::ModuleRefByPar<RlcMux> nrRlcMuxModule;
     inet::ModuleRefByPar<LteMacBase> macModule;
     inet::ModuleRefByPar<LteMacBase> nrMacModule;
+    inet::ModuleRefByPar<Binder> binder_;   // to reach the peer's BearerManagement on RLF
 
     // Entity registries (CP owns the lifecycle of all entities)
     std::map<DrbKey, PdcpTxEntityBase *> pdcpTxEntities_;
@@ -97,6 +99,9 @@ class BearerManagement : public cSimpleModule
     // Schedule an RLC-detected radio link failure teardown for a peer node, deferred
     // to a safe execution context. nrStack selects the failing leg (LTE vs NR).
     void scheduleRadioLinkFailure(MacNodeId nodeId, bool nrStack);
+    // Release + tear down the link to a peer (both legs, MAC/RLC/PDCP + Ip2Nic drop). Public
+    // so the failing node can drive the symmetric teardown on the peer via the binder.
+    void releaseLink(MacNodeId peerId);
     virtual void createIncomingConnection(FlowControlInfo *lteInfo, bool withPdcp=true);
     virtual void createOutgoingConnection(FlowControlInfo *lteInfo, bool withPdcp=true);
     virtual RlcTxEntityBase *createRlcTxBuffer(DrbKey id, FlowControlInfo *lteInfo);

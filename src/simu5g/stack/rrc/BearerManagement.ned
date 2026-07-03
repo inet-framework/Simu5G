@@ -20,6 +20,7 @@ simple BearerManagement
     parameters:
         @display("i=block/control");
         @class(BearerManagement);
+        string binderModule = default("binder");   // to reach a peer's BearerManagement on RLF
 
         // PDCP entity parameters
         int headerCompressedSize @unit(B) = default(-1B);

@@ -14,6 +14,7 @@
 #include "simu5g/stack/rrc/Registration.h"
 #include "simu5g/stack/mac/LteMacBase.h"
 #include "simu5g/stack/ip2nic/Ip2Nic.h"
+#include "simu5g/common/binder/Binder.h"
 #include "simu5g/stack/rlc/RlcMux.h"
 #include "simu5g/stack/rlc/um/UmTxEntity.h"
 #include "simu5g/stack/pdcp/UpperMux.h"
@@ -57,6 +58,7 @@ void BearerManagement::initialize(int stage)
         nrRlcMuxModule.reference(this, "nrRlcMuxModule", false);
         macModule.reference(this, "macModule", true);
         nrMacModule.reference(this, "nrMacModule", false);
+        binder_.reference(this, "binderModule", true);
     }
 }
 
@@ -93,20 +95,38 @@ void BearerManagement::scheduleRadioLinkFailure(MacNodeId nodeId, bool nrStack)
 
 void BearerManagement::handleRadioLinkFailure(MacNodeId nodeId, bool nrStack)
 {
-    EV << NOW << " BearerManagement::handleRadioLinkFailure - tearing down node " << nodeId
+    EV << NOW << " BearerManagement::handleRadioLinkFailure - RLF for node " << nodeId
        << (nrStack ? " (NR)" : " (LTE)") << endl;
-    // UE Context Release (RRC): stop DL/UL traffic for this peer at Ip2Nic first, so no
-    // packet is pushed at a torn-down bearer (which would otherwise hit UpperMux's
-    // TX-entity assert). Models the core-network path being torn down after RLF.
+    // Release + tear down the link on BOTH ends, so if RRC re-establishment is enabled the
+    // bearer rebuilds fresh, SN-consistent entities on both sides. Reaching the peer via the
+    // binder mirrors handover's cross-node HandoverController::deleteOldBuffers.
+    releaseLink(nodeId);
+    MacNodeId myId = registration_->getLteNodeId();
+    if (cModule *peerRrc = binder_->getRrcByNodeId(nodeId)) {
+        if (auto *peerBm = dynamic_cast<BearerManagement *>(peerRrc->getSubmodule("bearerManagement")))
+            peerBm->releaseLink(myId);
+    }
+}
+
+void BearerManagement::releaseLink(MacNodeId peerId)
+{
+    Enter_Method_Silent("releaseLink()");
+    EV << NOW << " BearerManagement::releaseLink - releasing link to " << peerId << endl;
+    // UE Context Release: stop traffic at Ip2Nic first, so no packet is pushed at a torn-down
+    // bearer (which would otherwise hit UpperMux's TX-entity assert).
     if (auto *ip2nic = dynamic_cast<Ip2Nic *>(nicModule_->getSubmodule("ip2nic")))
-        ip2nic->releaseUe(nodeId);
-    // MAC/HARQ teardown on the affected stack.
-    LteMacBase *mac = nrStack ? (nrMacModule ? nrMacModule.get() : nullptr) : macModule.get();
-    if (mac)
-        mac->deleteQueuesRadioLinkFailure(nodeId);
-    // RLC entities on the affected stack, then the (stack-agnostic) PDCP entities.
-    deleteLocalRlcQueues(nodeId, nrStack);
-    deleteLocalPdcpEntities(nodeId);
+        ip2nic->releaseUe(peerId);
+    // Tear down BOTH legs' MAC/HARQ + RLC (leg-agnostic: a bearer may live on the LTE-FI or
+    // NR-SO leg, and on a gNB every entity is on the base leg regardless of the UE being NR),
+    // then the shared PDCP entities. On a UE these delete all local entities (not nodeId-
+    // filtered on the UE side), which is what RLF -- a link-level event -- requires.
+    if (macModule)
+        macModule->deleteQueuesRadioLinkFailure(peerId);
+    if (nrMacModule)
+        nrMacModule->deleteQueuesRadioLinkFailure(peerId);
+    deleteLocalRlcQueues(peerId, /*nrStack=*/false);
+    deleteLocalRlcQueues(peerId, /*nrStack=*/true);
+    deleteLocalPdcpEntities(peerId);
 }
 
 void BearerManagement::createIncomingConnection(FlowControlInfo *lteInfo, bool withPdcp)
