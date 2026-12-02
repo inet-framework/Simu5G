@@ -45,6 +45,10 @@ import simu5g.stack.IUeCellularNic;
 // carry it. The IP types ("IPv4", "IPv6", "IPv4v6") are carried by both core
 // networks; "Unstructured" and "Ethernet" need a 5G core.
 //
+// The UE does no IPv6 Duplicate Address Detection: the network makes the UE's
+// addresses on the session's link unique (TS 23.501 5.8.2.2.3, TS 23.401 5.3.1.2.2),
+// so its addresses are usable as soon as they are configured.
+//
 // An Unstructured session carries opaque payload, from an application attached to
 // the NIC directly (an ~UnstructuredApp in the unstructuredApp submodule vector, see
 // numUnstructuredApps) to the server the anchor UPF's N6 end of the session is
@@ -95,6 +99,8 @@ module LteUe extends StandardHost
         cellularNic.rrc.connectionControl.hasCollector = hasRniSupport;
 
         mobility.typename = default("StationaryMobility");
+
+        ipv6.neighbourDiscovery.dupAddrDetectTransmits = default(0);  // No Duplicate Address Detection (see the main comment)
 
         //# the link layer of an Ethernet session; otherwise only the eth[] interfaces of
         //# emulation mode have a link-layer protocol (EthernetEncapsulation)

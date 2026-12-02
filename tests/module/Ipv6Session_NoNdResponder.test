@@ -9,6 +9,7 @@ could leak onto the data network: the dispatcher knows no icmpv6 service.
 %inifile: omnetpp.ini
 [General]
 network = simu5g.test.moduletest.lib.NrSessionTestNetwork
+sim-time-limit = 3s   # the UE's first link-local packet is its Router Solicitation, delayed by up to 1 s (RFC 4861 section 6.3.7)
 
 *.ipv6Configurator.typename = "Ipv6NetworkConfigurator"
 *.ipv6Configurator.config = xml("<config><interface hosts='**' prefix='2001:db8:0:x::/64'/></config>")
