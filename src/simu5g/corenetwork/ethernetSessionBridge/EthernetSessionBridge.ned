@@ -33,11 +33,11 @@ import inet.linklayer.contract.IEthernetLayer;
 // The bridge is INET's layered BridgingLayer over its own interface table and
 // MAC table, so the session ports and dnEth get no IP configuration and no routes, and
 // the bridge floods among them only. A session port (~EthernetSessionPort) is created
-// when the session is established at the UPF and deleted when it is released, its MAC
-// table entries flushed first; ~EthernetSessionMux does both, on the calls of the node's
-// ~UserPlaneNodeControl, and connects the ports' lower sides to the node's GTP-U path:
-// uplink frames from ~GtpUser, downlink frames to the ~TrafficFlowFilter, each tagged
-// with its session (~SessionTag).
+// when the session is established at the UPF and deleted when it is released, which
+// takes its entries out of the MAC table; ~EthernetSessionMux does both, on the calls
+// of the node's ~UserPlaneNodeControl, and connects the ports' lower sides to the
+// node's GTP-U path: uplink frames from ~GtpUser, downlink frames to the
+// ~TrafficFlowFilter, each tagged with its session (~SessionTag).
 //
 // The frames carry their FCS inside the bridge; ~GtpUser rebuilds it where a frame leaves
 // the tunnel and strips it where one enters, after the traffic flow filter has classified
@@ -156,16 +156,15 @@ simple EthernetSessionPortal
 
 //
 // The bridge's entry point and multiplexer: creates an ~EthernetSessionPort per
-// Ethernet PDU session and deletes it at the session's release (flushing its MAC table
-// entries first), on the calls of the node's ~UserPlaneNodeControl; sends each uplink
-// frame of a session (arriving on sessionIn with its ~SessionTag) to the session's port,
-// and each frame a port sends down out on sessionOut, tagged with the port's session.
+// Ethernet PDU session and deletes it at the session's release, on the calls of the
+// node's ~UserPlaneNodeControl; sends each uplink frame of a session (arriving on
+// sessionIn with its ~SessionTag) to the session's port, and each frame a port sends
+// down out on sessionOut, tagged with the port's session.
 //
 simple EthernetSessionMux
 {
     parameters:
         string interfaceTableModule;  // The bridge's interface table, which the session ports are registered in
-        string macTableModule;  // The bridge's MAC table, flushed of a released session's port
         string portModuleType = default("simu5g.corenetwork.ethernetSessionBridge.EthernetSessionPort");  // The module type of the session ports
         string portDisplayString = default("");  // Display string of the session ports (their place in the bridge's layout)
         @display("i=block/join");

@@ -15,8 +15,6 @@
 #include <inet/common/ModuleAccess.h>
 #include <inet/common/ProtocolTag_m.h>
 #include <inet/linklayer/common/InterfaceTag_m.h>
-#include <inet/networklayer/ipv4/Ipv4InterfaceData.h>
-#include <inet/networklayer/ipv6/Ipv6InterfaceData.h>
 
 #include "simu5g/common/SessionTag_m.h"
 
@@ -31,13 +29,12 @@ Define_Module(EthernetSessionMux);
 void EthernetSessionPortal::initialize(int stage)
 {
     if (stage == INITSTAGE_LOCAL) {
-        // an Ethernet port of the bridge: its own MAC address, broadcast; not
-        // multicast, which keeps the node's IGMP off it (see EthernetSessionMux::addSessionPort())
+        // an Ethernet port of the bridge: its own MAC address, broadcast and multicast
         networkInterface_ = getContainingNicModule(this);
         networkInterface_->setProtocol(&Protocol::ethernetMac);
         networkInterface_->setMacAddress(MacAddress::generateAutoAddress());
         networkInterface_->setBroadcast(true);
-        networkInterface_->setMulticast(false);
+        networkInterface_->setMulticast(true);
         networkInterface_->setPointToPoint(false);
         networkInterface_->setMtu(1500);
     }
@@ -69,7 +66,6 @@ void EthernetSessionMux::initialize(int stage)
 {
     if (stage == INITSTAGE_LOCAL) {
         interfaceTable_.reference(this, "interfaceTableModule", true);
-        macTable_.reference(this, "macTableModule", true);
         // the uplink frames of the sessions reach the bridge as the ethernetmac service
         registerService(Protocol::ethernetMac, gate("sessionIn"), SP_REQUEST);
         WATCH(portOfGate_);
@@ -105,12 +101,6 @@ void EthernetSessionMux::addSessionPort(const SessionRef& session)
     module->callInitialize();
     auto *networkInterface = check_and_cast<NetworkInterface *>(module);
 
-    // The node's IP configurators prepare every interface created in the node, also one
-    // of this bridge's own interface table (INET: they subscribe to
-    // interfaceCreatedSignal on the node); a bridge port has no IP configuration
-    delete networkInterface->removeProtocolDataIfPresent<Ipv4InterfaceData>();
-    delete networkInterface->removeProtocolDataIfPresent<Ipv6InterfaceData>();
-
     ports_[session.lteNodeId] = Port{TunnelSession{session, ETHERNET}, networkInterface, portOut->getIndex()};
     portOfGate_[portOut->getIndex()] = session.lteNodeId;
     EV_INFO << "EthernetSessionMux: " << session << " has port " << networkInterface->getInterfaceName()
@@ -125,8 +115,6 @@ void EthernetSessionMux::removeSessionPort(const SessionRef& session)
         return;
     NetworkInterface *networkInterface = it->second.networkInterface;
     EV_INFO << "EthernetSessionMux: " << session << " is released, its port " << networkInterface->getInterfaceName() << " goes" << endl;
-    // the MAC table does not forget a deleted interface by itself (INET)
-    macTable_->removeForwardingInterface(networkInterface->getInterfaceId());
     portOfGate_.erase(it->second.gateIndex);
     ports_.erase(it);
     interfaceTable_->deleteInterface(networkInterface);   // deletes the module, which disconnects its gates

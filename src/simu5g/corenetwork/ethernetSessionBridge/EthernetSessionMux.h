@@ -16,7 +16,6 @@
 
 #include <inet/common/ModuleRefByPar.h>
 #include <inet/common/packet/Packet.h>
-#include <inet/linklayer/ethernet/contract/IMacForwardingTable.h>
 #include <inet/networklayer/common/NetworkInterface.h>
 #include <inet/networklayer/contract/IInterfaceTable.h>
 #include <inet/queueing/contract/IPassivePacketSink.h>
@@ -57,7 +56,6 @@ class EthernetSessionMux : public omnetpp::cSimpleModule
 {
   protected:
     inet::ModuleRefByPar<inet::IInterfaceTable> interfaceTable_;
-    inet::ModuleRefByPar<inet::IMacForwardingTable> macTable_;
 
     // A session's port, and the index of the mux gates its lower side is connected to
     struct Port {
@@ -78,8 +76,8 @@ class EthernetSessionMux : public omnetpp::cSimpleModule
     // The Ethernet PDU session is established at this UPF: its port is created
     virtual void addSessionPort(const SessionRef& session);
 
-    // The session is released: its port's MAC table entries are flushed and the port is
-    // deleted; nothing happens if the session has no port here
+    // The session is released: its port is deleted (the bridge's MAC table forgets what
+    // it learned on the port); nothing happens if the session has no port here
     virtual void removeSessionPort(const SessionRef& session);
 };
 
