@@ -66,10 +66,12 @@ import simu5g.stack.IUeCellularNic;
 // the NIC's MAC address. With ethernetMode = "bridge", the UE bridges (BridgingLayer)
 // the NIC and its eth[] interfaces, whose ethg[] gates connect the devices behind it
 // (numEthInterfaces); it forwards frames of every EtherType, also of one INET has no
-// protocol for. The QoS rules classify a frame by its headers (e.g. its 802.1Q
-// priority); a dscpAsQfi rule does not apply to a frame. The session is not supported
-// on a D2D-capable UE (hasD2D), and not with ROHC. Such a UE normally has no IP layer
-// (hasIpv4 = false): nothing configures IP over the session automatically.
+// protocol for. The QoS rules classify a frame by its headers (e.g. its 802.1Q priority,
+// or the IP header of a frame that carries IP); a dscpAsQfi rule does not apply to a
+// frame. The session is not supported on a D2D-capable UE (hasD2D), and not with ROHC. A
+// UE in host mode may run IP over the session (hasIpv4 = true), and so may the devices
+// behind a UE in bridge mode; the network's IP configurator configures them if its
+// configuration declares the Ethernet LAN of the sessions (see ~EthernetSessionBridge).
 //
 module LteUe extends StandardHost
 {

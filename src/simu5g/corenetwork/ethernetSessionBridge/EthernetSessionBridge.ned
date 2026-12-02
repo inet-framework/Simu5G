@@ -33,12 +33,25 @@ import inet.linklayer.contract.IEthernetLayer;
 //
 // The bridge is INET's layered BridgingLayer over its own interface table and
 // MAC table, so the session ports and dnEth get no IP configuration and no routes, and
-// the bridge floods among them only. A session port (~EthernetSessionPort) is created
-// when the session is established at the UPF and deleted when it is released, which
-// takes its entries out of the MAC table; ~EthernetSessionMux does both, on the calls
-// of the node's ~UserPlaneNodeControl, and connects the ports' lower sides to the
-// node's GTP-U path: uplink frames from ~GtpUser, downlink frames to the
-// ~TrafficFlowFilter, each tagged with its session (~SessionTag).
+// the bridge floods among them only. The hosts that run IP on the bridge's LAN (UEs in
+// host mode, the devices behind UEs in bridge mode, the hosts on N6) get their addresses
+// and routes from the network's IP configurator if its configuration declares that LAN,
+// which no wire shows, with a `<lan>` element. Its members are the cellular interfaces of
+// the UEs whose session is an Ethernet session, and the interface table of this bridge,
+// whose ports bring in the N6 LAN, e.g.:
+//
+// <pre>
+// <lan id='ethSessions'>
+//   <interface hosts='ue[*]' names='cellular'/>
+//   <interface hosts='upf' interfaceTableModule='ethBridge.interfaceTable'/>
+// </lan>
+// </pre>
+//
+// A session port (~EthernetSessionPort) is created when the session is established at the
+// UPF and deleted when it is released, which takes its entries out of the MAC table;
+// ~EthernetSessionMux does both, on the calls of the node's ~UserPlaneNodeControl, and
+// connects the ports' lower sides to the node's GTP-U path: uplink frames from ~GtpUser,
+// downlink frames to the ~TrafficFlowFilter, each tagged with its session (~SessionTag).
 //
 // The frames carry their FCS inside the bridge; ~GtpUser rebuilds it where a frame leaves
 // the tunnel and strips it where one enters, after the traffic flow filter has classified
