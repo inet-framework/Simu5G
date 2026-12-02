@@ -1,0 +1,198 @@
+%description:
+An Ethernet session carries its frames without their FCS (TS 23.501 5.6.10.2): the UE
+strips it on the uplink and the anchor UPF on the downlink, and the other end of the
+session rebuilds it. Inside the 5GS a frame is therefore an Ethernet frame without an
+FCS, and is labeled as one (INET's ethernetmacnofcs), because INET's packet dissection
+(packet printers, packet filters, PCAP recording) reads an ethernetmac frame as ending
+with an FCS: it would take the last 4 bytes of the payload for the FCS.
+
+The cellular NICs of the gNB and of ue[0] get an Ip2Nic that dissects every frame
+passing it with INET's PacketDissector, by the protocol the frame is labeled with, and
+counts the frames read with an FCS: at the gNB in both directions (inside the 5GS), at
+the UE the downlink frame before the UE rebuilds its FCS (inside the 5GS), and the
+uplink frame before the UE strips it (outside the 5GS: read with its FCS, which shows
+that the check finds an FCS where there is one). ue[0] and dnStation, a host on the
+UPF's N6 Ethernet LAN, send each other frames.
+
+%#--------------------------------------------------------------------------------------------------------------
+%file: test.ned
+import inet.node.ethernet.Eth1G;
+import inet.node.inet.StandardHost;
+import simu5g.stack.ip2nic.Ip2Nic;
+import simu5g.test.moduletest.lib.NrSessionTestNetwork;
+
+// Ip2Nic that dissects every frame passing it, by the protocol the frame is labeled
+// with, and prints at the end how many frames it read with an FCS
+simple Ip2NicFrameCheck extends Ip2Nic
+{
+    @class(Ip2NicFrameCheck);
+}
+
+network EthernetFrameTestNetwork extends NrSessionTestNetwork
+{
+    submodules:
+        dnStation: StandardHost {
+            @display("p=650,75");
+        }
+    connections:
+        upf.dnEthg <--> Eth1G <--> dnStation.ethg++;
+}
+
+%#--------------------------------------------------------------------------------------------------------------
+%file: Ip2NicFrameCheck.cc
+#include <iostream>
+
+#include <inet/common/ModuleAccess.h>
+#include <inet/common/packet/dissector/PacketDissector.h>
+#include <inet/common/packet/dissector/ProtocolDissectorRegistry.h>
+#include <inet/linklayer/ethernet/common/EthernetMacHeader_m.h>
+
+#include "simu5g/stack/ip2nic/Ip2Nic.h"
+
+using namespace omnetpp;
+using namespace inet;
+
+namespace EthernetSessionFrameWithoutFcs {   // the test's NED namespace (opp_test)
+
+// Finds the FCS among the chunks INET's packet dissection visits
+class FcsFinder : public PacketDissector::ICallback
+{
+  public:
+    bool foundFcs = false;
+
+  public:
+    virtual bool shouldDissectProtocolDataUnit(const Protocol *protocol) override { return true; }
+    virtual void startProtocolDataUnit(const Protocol *protocol) override {}
+    virtual void endProtocolDataUnit(const Protocol *protocol) override {}
+    virtual void markIncorrect() override {}
+    virtual void visitChunk(const Ptr<const Chunk>& chunk, const Protocol *protocol) override
+    {
+        if (dynamicPtrCast<const EthernetFcs>(chunk) != nullptr)
+            foundFcs = true;
+    }
+};
+
+class Ip2NicFrameCheck : public simu5g::Ip2Nic
+{
+  protected:
+    // the frames passing one place, and how INET's packet dissection read them
+    struct FrameCount {
+        int frames = 0;
+        int withFcs = 0;
+        int notDissectable = 0;
+        std::string firstError;   // of the dissection of a frame that is not dissectable
+    };
+    FrameCount ueUplink, ueDownlink, bsUplink, bsDownlink;
+
+  protected:
+    void count(FrameCount& frameCount, Packet *frame)
+    {
+        frameCount.frames++;
+        Packet *copy = frame->dup();
+        FcsFinder fcsFinder;
+        try {
+            PacketDissector(ProtocolDissectorRegistry::getInstance(), fcsFinder).dissectPacket(copy);
+            if (fcsFinder.foundFcs)
+                frameCount.withFcs++;
+        }
+        catch (cRuntimeError& e) {
+            if (frameCount.notDissectable++ == 0)
+                frameCount.firstError = e.what();
+        }
+        delete copy;
+    }
+
+    virtual void toStackUe(Packet *frame) override { count(ueUplink, frame); Ip2Nic::toStackUe(frame); }
+    virtual void toIpUe(Packet *frame) override { count(ueDownlink, frame); Ip2Nic::toIpUe(frame); }
+    virtual void toIpBs(Packet *frame) override { count(bsUplink, frame); Ip2Nic::toIpBs(frame); }
+    virtual void toStackBs(Packet *frame) override { count(bsDownlink, frame); Ip2Nic::toStackBs(frame); }
+
+    void print(const char *place, const FrameCount& frameCount)
+    {
+        std::cout << getContainingNode(this)->getFullName() << " " << place << ": " << frameCount.frames << " frames, "
+                  << frameCount.withFcs << " read with an FCS, " << frameCount.notDissectable << " not dissectable" << std::endl;
+        if (!frameCount.firstError.empty())
+            std::cout << "  the first error: " << frameCount.firstError << std::endl;
+    }
+
+    virtual void finish() override
+    {
+        Ip2Nic::finish();
+        if (nodeType_ == simu5g::UE) {
+            print("uplink, outside the 5GS", ueUplink);
+            print("downlink, inside the 5GS", ueDownlink);
+        }
+        else {
+            print("uplink, inside the 5GS", bsUplink);
+            print("downlink, inside the 5GS", bsDownlink);
+        }
+    }
+};
+
+Define_Module(Ip2NicFrameCheck);
+
+} // namespace EthernetSessionFrameWithoutFcs
+
+%#--------------------------------------------------------------------------------------------------------------
+%inifile: omnetpp.ini
+[General]
+network = EthernetFrameTestNetwork
+sim-time-limit = 2s
+
+# the serving cells (defaults.ini sets them for NrSessionTestNetwork by name)
+*.ue[*].servingNodeId = 0
+*.ue[*].nrServingNodeId = 1
+
+# the NICs that check the frames
+*.gnb.cellularNic.ip2nic.typename = "Ip2NicFrameCheck"
+*.ue[0].cellularNic.ip2nic.typename = "Ip2NicFrameCheck"
+
+# ue[0]: an Ethernet session, the UE an Ethernet host
+*.upf.hasEthernetBridge = true
+*.ue[*].sessionType = "Ethernet"
+*.ue[*].hasIpv4 = false
+*.ue[0].cellularNic.address = "02-00-00-00-0E-01"
+
+# dnStation: a raw Ethernet host
+*.dnStation.hasIpv4 = false
+*.dnStation.eth[*].typename = "LayeredEthernetInterface"
+*.dnStation.eth[0].address = "02-00-00-00-0D-01"
+*.dnStation.eth[*].bitrate = 1Gbps
+*.dnStation.ethernet.typename = "EthernetLayer"
+*.dnStation.ethernet.hasSocketSupport = true
+*.dnStation.llc.typename = ""
+
+# each sends the other a frame every 100 ms
+*.ue[0].numApps = 2
+*.dnStation.numApps = 2
+**.app[0].typename = "EthernetSourceApp"
+**.app[1].typename = "EthernetSinkApp"
+**.app[1].io.steal = true
+**.app[1].io.remoteAddress = ""  # from any sender
+*.ue[0].app[0].io.remoteAddress = "02-00-00-00-0D-01"
+*.ue[0].app[1].io.localAddress = "02-00-00-00-0E-01"
+*.dnStation.app[0].io.remoteAddress = "02-00-00-00-0E-01"
+*.dnStation.app[1].io.localAddress = "02-00-00-00-0D-01"
+*.ue[0].app[*].io.interface = "cellular"
+*.dnStation.app[*].io.interface = "eth0"
+**.app[0].source.productionInterval = 100ms
+**.app[0].source.initialProductionOffset = 0.1s
+**.app[0].source.packetLength = 100B
+
+include ../../lib/defaults.ini
+
+%#--------------------------------------------------------------------------------------------------------------
+%exitcode: 0
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+ue\[0\] uplink, outside the 5GS: ([1-9]\d*) frames, \1 read with an FCS, 0 not dissectable
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+ue\[0\] downlink, inside the 5GS: [1-9]\d* frames, 0 read with an FCS, 0 not dissectable
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+gnb uplink, inside the 5GS: [1-9]\d* frames, 0 read with an FCS, 0 not dissectable
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+gnb downlink, inside the 5GS: [1-9]\d* frames, 0 read with an FCS, 0 not dissectable
+%#--------------------------------------------------------------------------------------------------------------
