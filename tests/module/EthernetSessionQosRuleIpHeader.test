@@ -1,0 +1,154 @@
+%description:
+The QoS rules of an Ethernet PDU session classify a frame that carries IPv4 by the fields
+of its IP header and of the transport header above it: the addresses, the DSCP, the
+protocol and the ports (TS 23.501 5.7.6.3: the Ethernet Packet Filter Set includes the "IP
+Packet Filter Set, in the case that Ethertype indicates IPv4/IPv6 payload"). The uplink
+rules run at the UE (QosFlowClassifier), the downlink rules at the UPF
+(TrafficFlowFilter). ue[0], a UE in host mode that runs IPv4, and dnStation, a host on the
+UPF's N6 Ethernet LAN, each send one UDP datagram of each kind, and ue[0] pings dnStation
+once; the test checks the QFI each frame gets. The ARP frames carry no IP header, so no
+rule matches them.
+
+%#--------------------------------------------------------------------------------------------------------------
+%file: test.ned
+import inet.node.ethernet.Eth1G;
+import inet.node.inet.StandardHost;
+import simu5g.test.moduletest.lib.NrSessionTestNetwork;
+
+network EthernetQosRuleIpTestNetwork extends NrSessionTestNetwork
+{
+    submodules:
+        dnStation: StandardHost {
+            @display("p=650,75");
+        }
+    connections:
+        upf.dnEthg <--> Eth1G <--> dnStation.ethg++;
+}
+
+%#--------------------------------------------------------------------------------------------------------------
+%inifile: omnetpp.ini
+[General]
+network = EthernetQosRuleIpTestNetwork
+
+# the classifiers' log lines are the output the test checks
+cmdenv-express-mode = false
+cmdenv-event-banners = false
+cmdenv-log-prefix = ""
+*.ue[*].cellularNic.qosFlowClassifier.cmdenv-log-level = info
+*.upf.relay.trafficFlowFilter.cmdenv-log-level = info
+**.cmdenv-log-level = off
+
+# the serving cells (defaults.ini sets them for NrSessionTestNetwork by name)
+*.ue[*].servingNodeId = 0
+*.ue[*].nrServingNodeId = 1
+
+*.upf.hasEthernetBridge = true
+*.ue[0].sessionType = "Ethernet"
+*.ue[0].hasIpv4 = true
+**.eth[*].bitrate = 1Gbps
+
+# the LAN of the session, with the addresses the rules name
+*.configurator.config = xml("<config> \
+    <lan id='ethSessions'> \
+      <interface hosts='ue[*]' names='cellular'/> \
+      <interface hosts='upf' interfaceTableModule='ethBridge.interfaceTable'/> \
+    </lan> \
+    <interface hosts='ue[0]' names='cellular' address='10.1.1.1' netmask='255.255.255.0'/> \
+    <interface hosts='dnStation' address='10.1.1.2' netmask='255.255.255.0'/> \
+    <interface hosts='**' address='10.x.x.x' netmask='255.x.x.x'/> \
+    </config>")
+
+# the default QoS flow on DRB 1, every QFI the rules assign on DRB 2
+*.bearerConfigurator.staticDrbs = [
+    {coreNetwork: "5gc", ue: "ue[0]", drbId: 1, isDefault: true, lcg: 3, rlcMode: "UM"},
+    {coreNetwork: "5gc", ue: "ue[0]", drbId: 2, mappedQfis: [11, 12, 13, 21, 22, 23], lcg: 1, rlcMode: "UM"}
+    ]
+
+# uplink, classified at the UE
+*.bearerConfigurator.ulQfiRules = [
+    {ue: "ue[0]", filter: "expr(has(udp) && udp.destPort == 5000)", qfi: 11},
+    {ue: "ue[0]", filter: "expr(has(ipv4) && ipv4.dscp == 46)", qfi: 12},
+    {ue: "ue[0]", filter: "expr(has(ipv4) && ipv4.protocolId == 1 && ipv4.destAddress.str() == \"10.1.1.2\")", qfi: 13}
+    ]
+
+# downlink, classified at the UPF
+*.bearerConfigurator.dlQfiRules = [
+    {filter: "expr(has(ipv4) && ipv4.srcAddress.str() == \"10.1.1.2\" && has(udp) && udp.srcPort == 7000)", qfi: 21},
+    {filter: "expr(has(ipv4) && ipv4.dscp == 34)", qfi: 22},
+    {filter: "expr(has(ipv4) && ipv4.protocolId == 1)", qfi: 23}
+    ]
+
+# one datagram per source app; the datagram is named after its kind
+*.ue[0].numApps = 5
+*.ue[0].app[0].typename = "UdpBasicApp"
+*.ue[0].app[0].packetName = "ul-port5000"  # rule 1: the destination port
+*.ue[0].app[0].destPort = 5000
+*.ue[0].app[1].typename = "UdpBasicApp"
+*.ue[0].app[1].packetName = "ul-dscp46"    # rule 2: the DSCP
+*.ue[0].app[1].dscp = 46
+*.ue[0].app[2].typename = "PingApp"        # rule 3: the protocol (ICMP) and the destination address
+*.ue[0].app[2].destAddr = "dnStation"
+*.ue[0].app[2].count = 1
+*.ue[0].app[3].typename = "UdpBasicApp"
+*.ue[0].app[3].packetName = "ul-plain"     # no rule
+*.ue[0].app[4].typename = "UdpSink"
+*.ue[0].app[4].localPort = 6000
+
+*.dnStation.numApps = 5
+*.dnStation.app[0].typename = "UdpSink"
+*.dnStation.app[0].localPort = 5000
+*.dnStation.app[1].typename = "UdpSink"
+*.dnStation.app[1].localPort = 6000
+*.dnStation.app[2].typename = "UdpBasicApp"
+*.dnStation.app[2].packetName = "dl-port7000"  # rule 1: the source address and port
+*.dnStation.app[2].localPort = 7000
+*.dnStation.app[3].typename = "UdpBasicApp"
+*.dnStation.app[3].packetName = "dl-dscp34"    # rule 2: the DSCP
+*.dnStation.app[3].dscp = 34
+*.dnStation.app[4].typename = "UdpBasicApp"
+*.dnStation.app[4].packetName = "dl-plain"     # no rule: the default QoS flow
+
+# what the apps above do not set (the first matching line wins); the echo reply to
+# ue[0]'s ping is the downlink ICMP frame (rule 3)
+*.ue[0].app[*].destAddresses = "dnStation"
+*.ue[0].app[*].destPort = 6000
+*.ue[0].app[0..3].startTime = 0.1s + 10ms * ancestorIndex(0)
+*.dnStation.app[*].destAddresses = "ue[0]"
+*.dnStation.app[*].destPort = 6000
+*.dnStation.app[2..4].startTime = 0.3s + 10ms * ancestorIndex(0)
+**.app[*].messageLength = 100B
+**.app[*].sendInterval = 10s
+
+include ../../lib/defaults.ini
+
+%#--------------------------------------------------------------------------------------------------------------
+%contains: stdout
+QosFlowClassifier - ul-port5000-0 classified to QFI 11
+%#--------------------------------------------------------------------------------------------------------------
+%contains: stdout
+QosFlowClassifier - ul-dscp46-0 classified to QFI 12
+%#--------------------------------------------------------------------------------------------------------------
+%contains: stdout
+QosFlowClassifier - ping0 classified to QFI 13
+%#--------------------------------------------------------------------------------------------------------------
+%contains: stdout
+QosFlowClassifier - ul-plain-0 matches no rule, left unclassified
+%#--------------------------------------------------------------------------------------------------------------
+%contains: stdout
+QosFlowClassifier - arpREQ matches no rule, left unclassified
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+TrafficFlowFilter::handleSessionDownlink - dl-port7000-0 of the session of UE \d+, qfi=21
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+TrafficFlowFilter::handleSessionDownlink - dl-dscp34-0 of the session of UE \d+, qfi=22
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+TrafficFlowFilter::handleSessionDownlink - ping0-reply of the session of UE \d+, qfi=23
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+TrafficFlowFilter::handleSessionDownlink - dl-plain-0 of the session of UE \d+, qfi=0
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+TrafficFlowFilter::handleSessionDownlink - arpREPLY of the session of UE \d+, qfi=0
+%#--------------------------------------------------------------------------------------------------------------

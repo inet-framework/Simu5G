@@ -1,0 +1,103 @@
+%description:
+IPv6 runs over Ethernet PDU sessions, configured by INET's IPv6 configurator. The
+configurator's <lan> element declares the Ethernet LAN that the UEs' sessions and the UPF's
+Ethernet bridge form, which no wire shows. On that LAN are device, a host behind ue[0] (a
+UE in bridge mode), ue[1] (a UE in host mode, which runs IPv6 itself), and dnStation, a host
+on the UPF's N6 Ethernet LAN. device and ue[1] ping dnStation, and dnStation pings both;
+every ping is answered, so the three hosts share one prefix and Neighbor Discovery crosses
+the sessions and both bridges. The pings start after the Duplicate Address Detection of
+device and dnStation.
+
+%#--------------------------------------------------------------------------------------------------------------
+%file: test.ned
+import inet.node.ethernet.Eth1G;
+import inet.node.inet.StandardHost;
+import simu5g.test.moduletest.lib.NrSessionTestNetwork;
+
+network EthernetIpv6TestNetwork extends NrSessionTestNetwork
+{
+    submodules:
+        dnStation: StandardHost {
+            @display("p=650,75");
+        }
+        device: StandardHost {
+            @display("p=500,450");
+        }
+    connections:
+        upf.dnEthg <--> Eth1G <--> dnStation.ethg++;
+        device.ethg++ <--> Eth1G <--> ue[0].ethg++;
+}
+
+%#--------------------------------------------------------------------------------------------------------------
+%inifile: omnetpp.ini
+[General]
+network = EthernetIpv6TestNetwork
+sim-time-limit = 3s
+
+# the serving cells (defaults.ini sets them for NrSessionTestNetwork by name)
+*.ue[*].servingNodeId = 0
+*.ue[*].nrServingNodeId = 1
+
+*.upf.hasEthernetBridge = true
+*.numUe = 2
+*.ue[*].sessionType = "Ethernet"
+*.ue[0].ethernetMode = "bridge"
+*.ue[0].numEthInterfaces = 1
+*.ue[0].hasIpv4 = false
+*.ue[1].hasIpv4 = false
+*.ue[1].hasIpv6 = true
+*.dnStation.hasIpv4 = false
+*.dnStation.hasIpv6 = true
+*.device.hasIpv4 = false
+*.device.hasIpv6 = true
+**.eth[*].bitrate = 1Gbps
+
+*.ipv6Configurator.typename = "Ipv6NetworkConfigurator"
+**.ipv6.configurator.networkConfiguratorModule = "ipv6Configurator"
+*.ipv6Configurator.config = xml("<config> \
+    <lan id='ethSessions'> \
+      <interface hosts='ue[*]' names='cellular'/> \
+      <interface hosts='upf' interfaceTableModule='ethBridge.interfaceTable'/> \
+    </lan> \
+    <interface hosts='**' prefix='2001:db8:x:x::/64'/> \
+    </config>")
+
+**.app[*].typename = "PingApp"
+**.app[*].count = 10
+**.app[*].sendInterval = 50ms
+**.app[*].printPing = true   # the summary at the end is the output the test checks
+*.device.numApps = 1
+*.device.app[0].destAddr = "dnStation(ipv6)"
+*.device.app[0].startTime = 2s
+*.ue[1].numApps = 1
+*.ue[1].app[0].destAddr = "dnStation(ipv6)"
+*.ue[1].app[0].startTime = 2.01s
+*.dnStation.numApps = 2
+*.dnStation.app[0].destAddr = "device(ipv6)"
+*.dnStation.app[0].startTime = 2.02s
+*.dnStation.app[1].destAddr = "ue[1](ipv6)"
+*.dnStation.app[1].startTime = 2.03s
+
+include ../../lib/defaults.ini
+
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+EthernetIpv6TestNetwork\.device\.app\[0\]
+-+
+sent: 10   received: 10   loss rate \(%\): 0
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+EthernetIpv6TestNetwork\.ue\[1\]\.app\[0\]
+-+
+sent: 10   received: 10   loss rate \(%\): 0
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+EthernetIpv6TestNetwork\.dnStation\.app\[0\]
+-+
+sent: 10   received: 10   loss rate \(%\): 0
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+EthernetIpv6TestNetwork\.dnStation\.app\[1\]
+-+
+sent: 10   received: 10   loss rate \(%\): 0
+%#--------------------------------------------------------------------------------------------------------------
