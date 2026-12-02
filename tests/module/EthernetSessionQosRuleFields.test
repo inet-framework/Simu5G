@@ -49,7 +49,7 @@ cmdenv-log-prefix = ""
 *.numUe = 2
 *.ue[0].cellularNic.address = "02-00-00-00-0E-01"
 *.ue[1].cellularNic.address = "02-00-00-00-0E-02"
-*.ue[1].ieee8021q.vlanTagType = "s"
+*.ue[1].**.vlanTagType = "s"   # every module of the UE that handles VLAN tags: its 802.1Q layer and the tagger of its app
 
 # dnStation: a raw Ethernet host with 802.1Q, whose C-TAGs have DEI set
 *.dnStation.hasIpv4 = false
