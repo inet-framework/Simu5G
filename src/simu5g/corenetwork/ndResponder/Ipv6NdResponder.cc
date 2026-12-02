@@ -93,11 +93,11 @@ void Ipv6NdResponder::answerRouterSolicitation(const Ipv6Address& ueAddress, con
     ra->setReachableTime(0);   // unspecified
     ra->setRetransTimer(0);    // unspecified
 
-    // The session's /64, i.e. that of the UE's global address. The address is configured
-    // statically, so the prefix is advertised for information only: the UE is not to
-    // autoconfigure an address from it, nor to treat the prefix as on-link (the UPF is
-    // the only neighbor on the session's link). (INET's hosts do not accept a Router
-    // Advertisement without a prefix.)
+    // The session's /64, i.e. that of the UE's global address: "The Router Advertisement
+    // messages shall contain the IPv6 prefix" (TS 23.501 5.8.2.2.3). The address is
+    // configured statically, so the prefix is advertised for information only: the UE is
+    // not to autoconfigure an address from it, nor to treat the prefix as on-link (the
+    // UPF is the only neighbor on the session's link).
     Ipv6Address globalAddress;
     for (const auto& address : binder_->getAddresses(binder_->getMacNodeId(ueAddress)))
         if (address.getType() == L3Address::IPv6 && address.toIpv6().getScope() == Ipv6Address::GLOBAL) {
