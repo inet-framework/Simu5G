@@ -65,7 +65,8 @@ import simu5g.stack.IUeCellularNic;
 // applications (e.g. INET's EthernetSourceApp and EthernetSinkApp) send and receive with
 // the NIC's MAC address. With ethernetMode = "bridge", the UE bridges (BridgingLayer)
 // the NIC and its eth[] interfaces, whose ethg[] gates connect the devices behind it
-// (numEthInterfaces). The QoS rules classify a frame by its headers (e.g. its 802.1Q
+// (numEthInterfaces); it forwards frames of every EtherType, also of one INET has no
+// protocol for. The QoS rules classify a frame by its headers (e.g. its 802.1Q
 // priority); a dscpAsQfi rule does not apply to a frame. The session is not supported
 // on a D2D-capable UE (hasD2D), and not with ROHC. Such a UE normally has no IP layer
 // (hasIpv4 = false): nothing configures IP over the session automatically.
@@ -107,6 +108,8 @@ module LteUe extends StandardHost
         ethernet.typename = default(hasEthernetSession ? "EthernetLayer" : sizeof(ethg) > 0 ? "EthernetEncapsulation" : "");
         ethernet.hasSocketSupport = default(true);
         ethernet.*.promiscuous = default(ethernetMode == "bridge");
+        ethernet.*.acceptUnknownEtherTypes = default(ethernetMode == "bridge");
+        ieee8021q.**.acceptUnknownEtherTypes = default(ethernetMode == "bridge");
         ieee8021q.typename = default(hasEthernetSession ? "Ieee8021qProtocol" : "");
         bridging.typename = default(hasEthernetSession && ethernetMode == "bridge" ? "BridgingLayer" : "");
         bridging.macTableModule = default(absPath(".macTable"));

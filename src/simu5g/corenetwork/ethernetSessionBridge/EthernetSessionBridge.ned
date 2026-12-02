@@ -28,7 +28,8 @@ import inet.linklayer.contract.IEthernetLayer;
 // session's port; the bridge learns their source addresses, forwards known unicast to
 // the port of the destination (another session: switched locally, not via N6; or dnEth),
 // floods unknown unicast, broadcast and multicast to every port but the ingress, and
-// drops a frame whose destination is on its ingress port. Learning is per VLAN.
+// drops a frame whose destination is on its ingress port. Learning is per VLAN. Frames
+// of every EtherType are forwarded, also of one INET has no protocol for.
 //
 // The bridge is INET's layered BridgingLayer over its own interface table and
 // MAC table, so the session ports and dnEth get no IP configuration and no routes, and
@@ -55,6 +56,8 @@ module EthernetSessionBridge
         **.macTableModule = default(absPath(".macTable"));
         *.fcsMode = "declared";
         ethernet.*.promiscuous = true;
+        ethernet.*.acceptUnknownEtherTypes = true;
+        ieee8021q.**.acceptUnknownEtherTypes = true;
         ethernet.registerProtocol = true;
     gates:
         input sessionIn;       // uplink frames of the sessions, from ~GtpUser (the ethernetmac service, which the session mux registers)
