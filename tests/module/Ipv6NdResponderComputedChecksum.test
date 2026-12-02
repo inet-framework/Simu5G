@@ -1,0 +1,122 @@
+%description:
+The anchor's Neighbor Discovery responder sends its Router Advertisements past the IPv6
+layer of its node. In the "computed" checksum mode it therefore computes the ICMPv6
+checksum itself, over the pseudo-header of the IPv6 datagram and the message (RFC 4443
+section 2.3), as INET's IPv6 layer does for the messages that pass through it. INET's
+Neighbor Discovery does not check the checksum of what it receives, so the test checks
+every Router Advertisement that reaches the UE's IPv6 layer with Icmpv6::verifyChecksum(),
+against the addresses of its datagram.
+
+%#--------------------------------------------------------------------------------------------------------------
+%file: ChecksumCheck.ned
+
+import simu5g.test.moduletest.lib.NrSessionTestNetwork;
+
+// Checks the ICMPv6 checksum of every Router Advertisement that a node's IPv6 layer
+// receives, and prints the counts at the end of the simulation
+simple RouterAdvertisementChecksumCheck
+{
+    parameters:
+        string nodeModule;  // The node whose IPv6 layer is watched
+}
+
+network ComputedChecksumNetwork extends NrSessionTestNetwork
+{
+    submodules:
+        checksumCheck: RouterAdvertisementChecksumCheck;
+}
+
+%#--------------------------------------------------------------------------------------------------------------
+%file: ChecksumCheck.cc
+#include <iostream>
+
+#include <inet/common/Simsignals.h>
+#include <inet/common/packet/Packet.h>
+#include <inet/networklayer/common/L3AddressTag_m.h>
+#include <inet/networklayer/icmpv6/Icmpv6.h>
+#include <inet/networklayer/icmpv6/Icmpv6Header_m.h>
+#include <inet/networklayer/ipv6/Ipv6.h>
+#include <inet/networklayer/ipv6/Ipv6Header.h>
+
+using namespace omnetpp;
+using namespace inet;
+
+namespace Ipv6NdResponderComputedChecksum {   // the test's NED namespace (opp_test)
+
+class RouterAdvertisementChecksumCheck : public cSimpleModule, public cListener
+{
+  protected:
+    int numValid = 0;
+    int numInvalid = 0;
+
+  protected:
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    virtual void initialize(int stage) override
+    {
+        if (stage == INITSTAGE_LOCAL)
+            getModuleByPath(par("nodeModule"))->subscribe(packetReceivedFromLowerSignal, this);
+    }
+
+    virtual void receiveSignal(cComponent *source, simsignal_t signalID, cObject *obj, cObject *details) override
+    {
+        if (dynamic_cast<Ipv6 *>(source) == nullptr)
+            return;   // a layer below the IPv6 layer
+        auto packet = check_and_cast<Packet *>(obj);
+        const auto& ipv6Header = packet->peekAtFront<Ipv6Header>();
+        if (ipv6Header->getProtocolId() != IP_PROT_IPv6_ICMP)
+            return;
+        auto message = packet->dup();
+        message->popAtFront<Ipv6Header>();
+        if (message->peekAtFront<Icmpv6Header>()->getType() == ICMPv6_ROUTER_AD) {
+            auto addresses = message->addTagIfAbsent<L3AddressInd>();
+            addresses->setSrcAddress(ipv6Header->getSrcAddress());
+            addresses->setDestAddress(ipv6Header->getDestAddress());
+            (Icmpv6::verifyChecksum(message) ? numValid : numInvalid)++;
+        }
+        delete message;
+    }
+
+    virtual void finish() override
+    {
+        std::cout << "Router Advertisements with a valid checksum: " << numValid << ", with an invalid one: " << numInvalid << std::endl;
+    }
+};
+
+Define_Module(RouterAdvertisementChecksumCheck);
+
+} // namespace Ipv6NdResponderComputedChecksum
+
+%#--------------------------------------------------------------------------------------------------------------
+%inifile: omnetpp.ini
+[General]
+network = ComputedChecksumNetwork
+sim-time-limit = 5s   # the UE may test its link-local address first, then delays its Router Solicitation by up to 1 s (RFC 4861 section 6.3.7)
+
+*.ipv6Configurator.typename = "Ipv6NetworkConfigurator"
+*.ipv6Configurator.config = xml("<config><interface hosts='**' prefix='2001:db8:0:x::/64'/></config>")
+**.ipv6.configurator.networkConfiguratorModule = "ipv6Configurator"
+*.ue[*].hasIpv4 = false
+*.ue[*].hasIpv6 = true
+*.server.hasIpv4 = false
+*.server.hasIpv6 = true
+*.router.hasIpv4 = false
+*.router.hasIpv6 = true
+*.upf.hasNdResponder = true
+*.upf.ndResponder.checksumMode = "computed"
+*.ue[*].sessionType = "IPv6"
+
+# the serving cell, which defaults.ini sets for NrSessionTestNetwork by its name
+*.ue[*].servingNodeId = 0
+*.ue[*].nrServingNodeId = 1
+
+*.checksumCheck.nodeModule = "^.ue[0]"
+
+include ../../lib/defaults.ini
+
+%#--------------------------------------------------------------------------------------------------------------
+%exitcode: 0
+%#--------------------------------------------------------------------------------------------------------------
+%contains-regex: stdout
+Router Advertisements with a valid checksum: [1-9][0-9]*, with an invalid one: 0
+%#--------------------------------------------------------------------------------------------------------------
