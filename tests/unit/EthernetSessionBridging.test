@@ -46,7 +46,7 @@ class BridgeTestDriver : public cSimpleModule, public virtual queueing::IPassive
     size_t nextStep_ = 0;
     cMessage *timer_ = nullptr;
     EthernetSessionMux *mux_ = nullptr;
-    std::set<std::string> out_;   // the ports frames came out of since the last check ("s1", "n6", ...; "@vid" appended for tagged frames)
+    std::set<std::string> out_;   // the ports frames came out of since the last check ("s1", "n6", ...; "@vid" appended for tagged frames, "/EtherType" in hex for a frame that has an EtherType, not a length)
 
     void initialize() override;
     void handleMessage(cMessage *msg) override;
@@ -60,9 +60,9 @@ class BridgeTestDriver : public cSimpleModule, public virtual queueing::IPassive
     void pushPacketProgress(Packet *packet, const cGate *gate, bps datarate, b position, b extraProcessableLength) override { throw cRuntimeError("Not supported"); }
 
     static SessionRef ref(int n) { SessionRef r; r.lteNodeId = MacNodeId(1024 + n); r.id = SessionId(1); return r; }
-    Packet *makeFrame(const char *src, const char *dest, int vid);
-    void fromSession(int n, const char *src, const char *dest, int vid = -1);
-    void fromN6(const char *src, const char *dest, int vid = -1);
+    Packet *makeFrame(const char *src, const char *dest, int vid, int typeOrLength);
+    void fromSession(int n, const char *src, const char *dest, int vid = -1, int typeOrLength = 46);
+    void fromN6(const char *src, const char *dest, int vid = -1, int typeOrLength = 46);
     void check(const char *name, std::set<std::string> expected, bool expectedFailure = false);
     void buildCases();
 };
@@ -88,44 +88,54 @@ void BridgeTestDriver::handleMessage(cMessage *msg)
     auto frame = check_and_cast<Packet *>(msg);
     auto mac = frame->peekAtFront<EthernetMacHeader>();
     std::string vid;
-    if (mac->getTypeOrLength() == 0x8100)
-        vid = "@" + std::to_string(frame->peekDataAt<Ieee8021qTagEpdHeader>(mac->getChunkLength())->getVid());
+    int typeOrLength = mac->getTypeOrLength();
+    if (typeOrLength == 0x8100) {
+        auto tag = frame->peekDataAt<Ieee8021qTagEpdHeader>(mac->getChunkLength());
+        vid = "@" + std::to_string(tag->getVid());
+        typeOrLength = tag->getTypeOrLength();
+    }
+    std::string etherType;
+    if (isEth2Type(typeOrLength)) {
+        std::ostringstream os;
+        os << "/" << std::hex << typeOrLength;
+        etherType = os.str();
+    }
     if (msg->arrivedOn("fromBridge"))
-        out_.insert("s" + std::to_string(num(frame->getTag<SessionTag>()->getLteNodeId()) - 1024) + vid);
+        out_.insert("s" + std::to_string(num(frame->getTag<SessionTag>()->getLteNodeId()) - 1024) + vid + etherType);
     else
-        out_.insert("n6" + vid);
+        out_.insert("n6" + vid + etherType);
     delete frame;
 }
 
-Packet *BridgeTestDriver::makeFrame(const char *src, const char *dest, int vid)
+Packet *BridgeTestDriver::makeFrame(const char *src, const char *dest, int vid, int typeOrLength)
 {
     auto frame = new Packet("frame");
     frame->insertAtBack(makeShared<ByteCountChunk>(B(46)));
     if (vid >= 0) {
         auto tag = makeShared<Ieee8021qTagEpdHeader>();
         tag->setVid(vid);
-        tag->setTypeOrLength(46);
+        tag->setTypeOrLength(typeOrLength);
         frame->insertAtFront(tag);
     }
     auto mac = makeShared<EthernetMacHeader>();
     mac->setSrc(MacAddress(src));
     mac->setDest(MacAddress(dest));
-    mac->setTypeOrLength(vid >= 0 ? 0x8100 : 46);
+    mac->setTypeOrLength(vid >= 0 ? 0x8100 : typeOrLength);
     frame->insertAtFront(mac);
     insertDeclaredEthernetFcs(frame);   // labels it ethernetmac, too
     return frame;
 }
 
-void BridgeTestDriver::fromSession(int n, const char *src, const char *dest, int vid)
+void BridgeTestDriver::fromSession(int n, const char *src, const char *dest, int vid, int typeOrLength)
 {
-    auto frame = makeFrame(src, dest, vid);
+    auto frame = makeFrame(src, dest, vid, typeOrLength);
     attachSessionTag(frame, TunnelSession{ref(n), ETHERNET});
     send(frame, "toBridge");
 }
 
-void BridgeTestDriver::fromN6(const char *src, const char *dest, int vid)
+void BridgeTestDriver::fromN6(const char *src, const char *dest, int vid, int typeOrLength)
 {
-    send(makeFrame(src, dest, vid), "toN6");
+    send(makeFrame(src, dest, vid, typeOrLength), "toN6");
 }
 
 void BridgeTestDriver::check(const char *name, std::set<std::string> expected, bool expectedFailure)
@@ -216,6 +226,20 @@ void BridgeTestDriver::buildCases()
     at([=]() { check("ivl-known-in-its-vlan", {"s1@42"}); });
     at([=]() { fromN6(D, V, 81); });
     at([=]() { check("ivl-unknown-in-another-vlan", {"s1@81", "s2@81", "s3@81"}); });
+
+    // Not a sentence of the clause, which forwards by MAC address alone: a frame goes
+    // where its addresses send it whatever its EtherType, also one INET has no protocol
+    // for (0x88B5, IEEE Std 802 Local Experimental EtherType 1), and keeps its EtherType.
+    // B is known on s2 and A on s1 untagged, D on N6 untagged and in VLAN 42, V on s1 in
+    // VLAN 42 (see above).
+    at([=]() { fromSession(2, B, D, -1, 0x88B5); });
+    at([=]() { check("unknown-ethertype-uplink", {"n6/88b5"}); });
+    at([=]() { fromSession(1, V, D, 42, 0x88B5); });
+    at([=]() { check("unknown-ethertype-uplink-tagged", {"n6@42/88b5"}); });
+    at([=]() { fromN6(D, A, -1, 0x88B5); });
+    at([=]() { check("unknown-ethertype-downlink", {"s1/88b5"}); });
+    at([=]() { fromN6(D, V, 42, 0x88B5); });
+    at([=]() { check("unknown-ethertype-downlink-tagged", {"s1@42/88b5"}); });
 
     // "if the traffic is received with a VLAN ID, the above criteria apply only towards
     // the N6 interface or PDU session matching the same VLAN ID, unless the UPF is
@@ -349,6 +373,10 @@ PASS destination-on-ingress-n6-dropped
 PASS vlan-unknown-unicast-keeps-tag
 PASS ivl-known-in-its-vlan
 PASS ivl-unknown-in-another-vlan
+PASS unknown-ethertype-uplink
+PASS unknown-ethertype-uplink-tagged
+PASS unknown-ethertype-downlink
+PASS unknown-ethertype-downlink-tagged
 
 %contains-regex: stdout
 EXPECTED FAILURE vlan-scoped-flooding: .*
