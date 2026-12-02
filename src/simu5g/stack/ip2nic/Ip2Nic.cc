@@ -19,8 +19,6 @@
 #include "simu5g/common/LteControlInfoTags_m.h"
 #include "simu5g/common/SessionTag_m.h"
 #include "simu5g/common/UplinkUeTag_m.h"
-#include <inet/linklayer/ethernet/common/Ethernet.h>
-#include <inet/linklayer/ethernet/common/EthernetMacHeader_m.h>
 
 namespace simu5g {
 
@@ -186,7 +184,7 @@ void Ip2Nic::toStackUe(Packet *pkt)
     // An Ethernet frame enters the session without its FCS (TS 23.501 5.6.10.2: the UE
     // strips it on the uplink), after the QoS rules have seen the full frame
     if (sessionType_ == ETHERNET)
-        pkt->removeAtBack<EthernetFcs>(ETHER_FCS_BYTES);
+        removeEthernetFcs(pkt);
 
     // Drop UL packets if this UE released its link to the serving node after RLF.
     if (!releasedUes_.empty()) {
@@ -241,8 +239,8 @@ void Ip2Nic::toIpUe(Packet *pkt)
         insertDeclaredEthernetFcs(pkt);
 
     // the protocol the session's payload is of: on an IP session the IP version from
-    // the datagram itself, as on a real IPv4v6 session
-    prepareForIp(pkt, &sessionPayloadProtocol(sessionType_, pkt));
+    // the datagram itself, as on a real IPv4v6 session; an Ethernet frame has its FCS
+    prepareForIp(pkt, sessionType_ == ETHERNET ? &Protocol::ethernetMac : &sessionPayloadProtocol(sessionType_, pkt));
     EV << "Ip2Nic::toIpUe - message from stack: send to IP layer" << endl;
     send(pkt, ipGateOut_);
 }

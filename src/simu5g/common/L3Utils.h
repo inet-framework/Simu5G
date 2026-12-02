@@ -28,18 +28,26 @@ namespace simu5g {
 // does not start with an IP datagram.
 const inet::Protocol& ipProtocolOf(const inet::Packet *pkt);
 
-// The protocol of the payload of a session of the given type, which the packet is:
-// the IP version of the datagram on an IP session (see ipProtocolOf()), the
-// unstructured protocol on an Unstructured one, an Ethernet frame on an Ethernet one
+// The protocol of the payload of a session of the given type inside the 5GS, which the
+// packet is: the IP version of the datagram on an IP session (see ipProtocolOf()), the
+// unstructured protocol on an Unstructured one, an Ethernet frame without its FCS on
+// an Ethernet one (see removeEthernetFcs())
 const inet::Protocol& sessionPayloadProtocol(SessionType type, const inet::Packet *pkt);
 
-// Whether a payload protocol is that of a non-IP session: the unstructured protocol,
-// or an Ethernet frame (see sessionPayloadProtocol())
+// Whether a payload protocol is that of a non-IP session inside the 5GS: the
+// unstructured protocol, or an Ethernet frame without its FCS (see
+// sessionPayloadProtocol())
 bool isNonIpSessionPayload(const inet::Protocol *protocol);
 
+// Removes the FCS of an Ethernet frame, where the frame enters an Ethernet session: the
+// 5GS does not carry the FCS (TS 23.501 5.6.10.2), so the ends of the session strip it
+// (the UE on the uplink, the anchor UPF on the downlink). The frame is labeled as one
+// without its FCS (ethernetmacnofcs).
+void removeEthernetFcs(inet::Packet *frame);
+
 // Appends a declared-correct FCS to an Ethernet frame, where the frame leaves an
-// Ethernet session: the 5GS does not carry the FCS (TS 23.501 5.6.10.2), so the ends of
-// the session rebuild it (the UE on the downlink, the anchor UPF on the uplink)
+// Ethernet session: the ends of the session rebuild the FCS (the UE on the downlink, the
+// anchor UPF on the uplink). The frame is labeled as one with its FCS (ethernetmac).
 void insertDeclaredEthernetFcs(inet::Packet *frame);
 
 // The IP header at the front of the packet, of either family

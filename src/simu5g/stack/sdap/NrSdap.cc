@@ -115,7 +115,7 @@ const inet::Protocol *NrSdap::getUpperProtocol(const DrbDesc *ctx, inet::Packet 
             return protocol;
         }
         case ETHERNET:
-            return &inet::Protocol::ethernetMac;
+            return &inet::Protocol::ethernetMacNoFcs;   // the 5GS does not carry the FCS (TS 23.501 5.6.10.2)
         case UNSTRUCTURED:
             return &LteProtocol::unstructured;
         default:

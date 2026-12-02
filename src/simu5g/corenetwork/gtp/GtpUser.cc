@@ -21,8 +21,6 @@
 #include <inet/common/packet/printer/PacketPrinter.h>
 #include <inet/common/socket/SocketTag_m.h>
 #include <inet/linklayer/common/InterfaceTag_m.h>
-#include <inet/linklayer/ethernet/common/Ethernet.h>
-#include <inet/linklayer/ethernet/common/EthernetMacHeader_m.h>
 #include <inet/networklayer/common/L3Tools.h>
 #include <inet/networklayer/ipv4/Ipv4Header_m.h>
 #include <inet/networklayer/ipv6/Ipv6Header.h>
@@ -295,7 +293,7 @@ void GtpUser::tunnelDatagram(Packet *datagram)
             ASSERT(tft == TFT_PDU_SESSION && dlTunnel != nullptr);
             // an Ethernet frame enters the session without its FCS (TS 23.501 5.6.10.2)
             if (ethernetFrame)
-                datagram->removeAtBack<EthernetFcs>(ETHER_FCS_BYTES);
+                removeEthernetFcs(datagram);
             EV << "GtpUser::tunnelDatagram - tunneling to " << *dlTunnel << endl;
             tunnelPeerAddress = dlTunnel->address;
             teid = dlTunnel->teid;

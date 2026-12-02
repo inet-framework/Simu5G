@@ -12,6 +12,7 @@
 #include "simu5g/common/L3Utils.h"
 #include "simu5g/common/LteCommon.h"
 
+#include <inet/common/ProtocolTag_m.h>
 #include <inet/common/packet/chunk/BytesChunk.h>
 #include <inet/linklayer/ethernet/common/Ethernet.h>
 #include <inet/linklayer/ethernet/common/EthernetMacHeader_m.h>
@@ -51,7 +52,7 @@ const Protocol& sessionPayloadProtocol(SessionType type, const Packet *pkt)
         case UNSTRUCTURED:
             return LteProtocol::unstructured;
         case ETHERNET:
-            return Protocol::ethernetMac;
+            return Protocol::ethernetMacNoFcs;
         default:
             throw cRuntimeError("Packet '%s' belongs to a session of unknown type %d", pkt->getName(), (int)type);
     }
@@ -59,7 +60,13 @@ const Protocol& sessionPayloadProtocol(SessionType type, const Packet *pkt)
 
 bool isNonIpSessionPayload(const Protocol *protocol)
 {
-    return protocol == &LteProtocol::unstructured || protocol == &Protocol::ethernetMac;
+    return protocol == &LteProtocol::unstructured || protocol == &Protocol::ethernetMacNoFcs;
+}
+
+void removeEthernetFcs(Packet *frame)
+{
+    frame->removeAtBack<EthernetFcs>(ETHER_FCS_BYTES);
+    frame->addTagIfAbsent<PacketProtocolTag>()->setProtocol(&Protocol::ethernetMacNoFcs);
 }
 
 void insertDeclaredEthernetFcs(Packet *frame)
@@ -68,6 +75,7 @@ void insertDeclaredEthernetFcs(Packet *frame)
     fcs->setFcsMode(FCS_DECLARED_CORRECT);
     fcs->setFcs(computeEthernetFcs(frame, FCS_DECLARED_CORRECT));
     frame->insertAtBack(fcs);
+    frame->addTagIfAbsent<PacketProtocolTag>()->setProtocol(&Protocol::ethernetMac);
 }
 
 Ptr<const NetworkHeaderBase> peekIpHeader(const Packet *pkt)

@@ -70,10 +70,11 @@ void HandoverPacketHolderUe::fromIpUe(Packet *datagram)
     datagram->removeTagIfPresent<InterfaceReq>();
 
     // the UE's uplink user-plane entry: an IP session's datagram is parsed for the
-    // modules after it; the payload of another session is carried as is
+    // modules after it; the payload of another session is carried as is (an Ethernet
+    // frame with its FCS, which Ip2Nic strips)
     if (isIpSessionType(sessionType_))
         attachIpHeaderFields(datagram);
-    else if (datagram->getTag<PacketProtocolTag>()->getProtocol() != &sessionPayloadProtocol(sessionType_, datagram))
+    else if (datagram->getTag<PacketProtocolTag>()->getProtocol() != (sessionType_ == ETHERNET ? &Protocol::ethernetMac : &sessionPayloadProtocol(sessionType_, datagram)))
         throw cRuntimeError("HandoverPacketHolderUe: a packet of protocol %s is sent on a \"%s\" session",
                 datagram->getTag<PacketProtocolTag>()->getProtocol()->getName(), sessionTypeToA(sessionType_).c_str());
 

@@ -22,7 +22,6 @@ EXPECTED FAILURE until that is modeled.
 
 #include <functional>
 #include <sstream>
-#include <inet/common/ProtocolTag_m.h>
 #include <inet/common/packet/chunk/ByteCountChunk.h>
 #include <inet/linklayer/common/InterfaceTag_m.h>
 #include <inet/linklayer/ethernet/common/EthernetMacHeader_m.h>
@@ -113,8 +112,7 @@ Packet *BridgeTestDriver::makeFrame(const char *src, const char *dest, int vid)
     mac->setDest(MacAddress(dest));
     mac->setTypeOrLength(vid >= 0 ? 0x8100 : 46);
     frame->insertAtFront(mac);
-    insertDeclaredEthernetFcs(frame);
-    frame->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ethernetMac);
+    insertDeclaredEthernetFcs(frame);   // labels it ethernetmac, too
     return frame;
 }
 
