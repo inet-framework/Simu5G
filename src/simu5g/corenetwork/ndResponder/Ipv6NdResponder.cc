@@ -136,6 +136,8 @@ void Ipv6NdResponder::sendToUe(const char *name, const Ptr<Icmpv6Header>& icmpMe
 {
     auto packet = new Packet(name);
     Icmpv6::insertChecksum(checksumMode_, icmpMessage, packet);
+    if (checksumMode_ == CHECKSUM_COMPUTED)   // the datagram does not pass the node's IPv6 layer, which would compute it
+        Icmpv6::insertComputedChecksum(linkLocalAddress_, ueAddress, icmpMessage, packet);
     packet->insertAtFront(icmpMessage);
 
     auto ipv6Header = makeShared<Ipv6Header>();
