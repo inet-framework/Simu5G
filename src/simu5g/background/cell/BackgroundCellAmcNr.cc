@@ -25,11 +25,11 @@ BackgroundCellAmcNr::BackgroundCellAmcNr(Binder *binder) : BackgroundCellAmc(bin
 unsigned int BackgroundCellAmcNr::computeBitsPerRbBackground(Cqi cqi, const Direction dir, GHz carrierFrequency)
 {
     // DEBUG
-    EV << NOW << " BackgroundCellAmcNr::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << " carrierFrequency: " << carrierFrequency << endl;
+    EV << "BackgroundCellAmcNr::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << " carrierFrequency: " << carrierFrequency << endl;
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (cqi == 0) {
-        EV << NOW << " BackgroundCellAmcNr::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
+        EV << "BackgroundCellAmcNr::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
         return 0;
     }
 
@@ -57,7 +57,7 @@ unsigned int BackgroundCellAmcNr::computeBitsPerRbBackground(Cqi cqi, const Dire
 
     unsigned int tbs = computeTbsFromNinfo(floor(nInfo), coderate);
 
-    EV << NOW << " BackgroundCellAmcNr::computeBitsPerRbBackground Available space: " << tbs << "\n";
+    EV << "BackgroundCellAmcNr::computeBitsPerRbBackground Available space: " << tbs << "\n";
     return tbs;
 }
 

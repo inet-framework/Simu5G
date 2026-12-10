@@ -18,14 +18,14 @@ using namespace inet;
 
 const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction dir, GHz carrierFrequency)
 {
-    EV << NOW << " AmcPilot" << getName() << "::computeTxParams for UE " << id << ", direction " << dirToA(dir) << endl;
+    EV << "AmcPilot" << getName() << "::computeTxParams for UE " << id << ", direction " << dirToA(dir) << endl;
 
     if (dir != DL && dir != UL)
         throw omnetpp::cRuntimeError("AmcPilotAuto::computeTxParams called with unsupported direction %d", (int)dir);
 
     // Check if user transmission parameters have been already allocated
     if (amc_->existTxParams(id, dir, carrierFrequency)) {
-        EV << NOW << " AmcPilot" << getName() << "::computeTxParams The information for this user has already been assigned \n";
+        EV << "AmcPilot" << getName() << "::computeTxParams The information for this user has already been assigned \n";
         return amc_->getTxParams(id, dir, carrierFrequency);
     }
 
@@ -73,7 +73,7 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
                 Band cellWiseBand = amc_->getCellInfo()->getCellwiseBand(carrierFrequency, b);
                 bandSet.insert(cellWiseBand);
             }
-            EV << NOW << " AmcPilotAuto::computeTxParams - no UsableBand available for this user." << endl;
+            EV << "AmcPilotAuto::computeTxParams - no UsableBand available for this user." << endl;
         }
         else {
             // TODO Add MIN and MEAN cqi computation methods
@@ -89,7 +89,7 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
                 Band cellWiseBand = amc_->getCellInfo()->getCellwiseBand(carrierFrequency, currBand);
                 bandSet.insert(cellWiseBand);
             }
-            EV << NOW << " AmcPilotAuto::computeTxParams - UsableBand of size " << usableB->size() << " available for this user" << endl;
+            EV << "AmcPilotAuto::computeTxParams - UsableBand of size " << usableB->size() << " available for this user" << endl;
         }
     }
     else if (mode_ == MIN_CQI) {
@@ -109,7 +109,7 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
                 Band cellWiseBand = amc_->getCellInfo()->getCellwiseBand(carrierFrequency, b);
                 bandSet.insert(cellWiseBand);
             }
-            EV << NOW << " AmcPilotAuto::computeTxParams - no UsableBand available for this user." << endl;
+            EV << "AmcPilotAuto::computeTxParams - no UsableBand available for this user." << endl;
         }
         else {
             chosenBand = (*usableB)[0];
@@ -125,7 +125,7 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
                 bandSet.insert(cellWiseBand);
             }
 
-            EV << NOW << " AmcPilotAuto::computeTxParams - UsableBand of size " << usableB->size() << " available for this user" << endl;
+            EV << "AmcPilotAuto::computeTxParams - UsableBand of size " << usableB->size() << " available for this user" << endl;
         }
     }
     else if (mode_ == ROBUST_CQI) {
@@ -187,7 +187,7 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
     info.writeAntennas(antennas);
 
     // DEBUG
-    EV << NOW << " AmcPilot" << getName() << "::computeTxParams NEW values assigned! - CQI =" << chosenCqi << "\n";
+    EV << "AmcPilot" << getName() << "::computeTxParams NEW values assigned! - CQI =" << chosenCqi << "\n";
     info.print("AmcPilotAuto::computeTxParams");
 
     return amc_->setTxParams(id, dir, info, carrierFrequency);
@@ -195,7 +195,7 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
 
 std::vector<Cqi> AmcPilotAuto::getMultiBandCqi(MacNodeId id, const Direction dir, GHz carrierFrequency)
 {
-    EV << NOW << " AmcPilot" << getName() << "::getMultiBandCqi for UE " << id << ", direction " << dirToA(dir) << endl;
+    EV << "AmcPilot" << getName() << "::getMultiBandCqi for UE " << id << ", direction " << dirToA(dir) << endl;
 
     // TODO make it configurable from NED
     // default transmission mode
@@ -214,7 +214,7 @@ std::vector<Cqi> AmcPilotAuto::getMultiBandCqi(MacNodeId id, const Direction dir
 
 void AmcPilotAuto::setUsableBands(MacNodeId id, UsableBands usableBands)
 {
-    EV << NOW << " AmcPilotAuto::setUsableBands - setting usable bands: for node " << id << " [";
+    EV << "AmcPilotAuto::setUsableBands - setting usable bands: for node " << id << " [";
     for (unsigned short usableBand : usableBands) {
         EV << usableBand << ",";
     }
@@ -229,7 +229,7 @@ void AmcPilotAuto::setUsableBands(MacNodeId id, UsableBands usableBands)
 
 UsableBands *AmcPilotAuto::getUsableBands(MacNodeId id)
 {
-    EV << NOW << " AmcPilotAuto::getUsableBands - getting usable bands for node " << id;
+    EV << "AmcPilotAuto::getUsableBands - getting usable bands for node " << id;
 
     bool found = false;
     UsableBandsList::iterator it = usableBandsList_.find(id);

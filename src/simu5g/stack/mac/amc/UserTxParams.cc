@@ -19,15 +19,15 @@ using namespace omnetpp;
 
 void UserTxParams::print(const char *s) const {
     try {
-        EV << NOW << " " << s << " --------------------------\n";
-        EV << NOW << " " << s << "           UserTxParams\n";
-        EV << NOW << " " << s << " --------------------------\n";
-        EV << NOW << " " << s << " TxMode: " << txModeToA(txMode) << "\n";
-        EV << NOW << " " << s << " RI: " << ri << "\n";
+        EV << s << " --------------------------\n";
+        EV << s << "           UserTxParams\n";
+        EV << s << " --------------------------\n";
+        EV << s << " TxMode: " << txModeToA(txMode) << "\n";
+        EV << s << " RI: " << ri << "\n";
 
         //*** CQIs *********************************************
         {
-            EV << NOW << " " << s << " CQI = {";
+            EV << s << " CQI = {";
             const char *sep = "";
             for (const auto& item : cqiVector) {
                 EV << sep << item;
@@ -39,7 +39,7 @@ void UserTxParams::print(const char *s) const {
 
         //*** Bands ********************************************
         {
-            EV << NOW << " " << s << " Bands = {";
+            EV << s << " Bands = {";
             const char *sep = "";
             for (const auto& item : allowedBands_) {
                 EV << sep << item;
@@ -49,7 +49,7 @@ void UserTxParams::print(const char *s) const {
         }
         //******************************************************
 
-        EV << NOW << " " << s << " --------------------------\n";
+        EV << s << " --------------------------\n";
     }
     catch (std::exception& e) {
         throw cRuntimeError("Exception in UserTxParams::print(): %s", e.what());

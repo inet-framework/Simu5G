@@ -31,7 +31,7 @@ void PdcpUplinkRelay::handlePacketFromLowerLayer(inet::Packet *pkt)
     pkt->trim();
 
     MacNodeId masterId = binder_->getMasterNodeOrSelf(nodeId_);
-    EV << NOW << " PdcpUplinkRelay::handlePacketFromLowerLayer - forwarding packet " << pkt->getName()
+    EV << "PdcpUplinkRelay::handlePacketFromLowerLayer - forwarding packet " << pkt->getName()
        << " to master node " << masterId << " via X2 (DC bypass)" << endl;
 
     // Translate sourceId from NR UE ID to LTE UE ID so the master's

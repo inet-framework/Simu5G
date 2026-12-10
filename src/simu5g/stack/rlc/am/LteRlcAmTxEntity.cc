@@ -146,7 +146,7 @@ void LteRlcAmTxEntity::handleMessage(cMessage *msg)
 void LteRlcAmTxEntity::enque(Packet *sdu)
 {
     Enter_Method("LteRlcAmTxEntity::enque()");
-    EV << NOW << " LteRlcAmTxEntity::enque() - inserting new SDU " << sdu << endl;
+    EV << "LteRlcAmTxEntity::enque() - inserting new SDU " << sdu << endl;
 
     delete lteInfo_;
     lteInfo_ = sdu->getTag<FlowControlInfo>()->dup();
@@ -169,11 +169,11 @@ void LteRlcAmTxEntity::enque(Packet *sdu)
 void LteRlcAmTxEntity::sendPdus(int pduSize)
 {
     Enter_Method("LteRlcAmTxEntity::sendPdus()");
-    EV << NOW << " LteRlcAmTxEntity::sendPdus() - PDU with size " << pduSize << " requested from MAC" << endl;
+    EV << "LteRlcAmTxEntity::sendPdus() - PDU with size " << pduSize << " requested from MAC" << endl;
     emit(requestedPduSizeSignal_, pduSize);
 
     if (radioLinkFailureDetected_) {
-        EV << NOW << " LteRlcAmTxEntity::sendPdus() RLF detected, stopping" << endl;
+        EV << "LteRlcAmTxEntity::sendPdus() RLF detected, stopping" << endl;
         sendEmptyPdu();
         return;
     }
@@ -183,7 +183,7 @@ void LteRlcAmTxEntity::sendPdus(int pduSize)
         auto *pktControl = check_and_cast<inet::Packet *>(controlBuffer_.front());
         controlBuffer_.pop_front();
 
-        EV << NOW << " LteRlcAmTxEntity::sendPdus() - sending STATUS PDU of "
+        EV << "LteRlcAmTxEntity::sendPdus() - sending STATUS PDU of "
            << pktControl->getByteLength() << " bytes to lower layer" << endl;
         sendPduToMac(pktControl);
         reportBufferStatus();
@@ -196,7 +196,7 @@ void LteRlcAmTxEntity::sendPdus(int pduSize)
     }
 
     if (sduQueue_.empty()) {
-        EV << NOW << " LteRlcAmTxEntity::sendPdus() buffer empty, wasting grant" << endl;
+        EV << "LteRlcAmTxEntity::sendPdus() buffer empty, wasting grant" << endl;
         emit(wastedGrantedBytesSignal_, std::max(pduSize - (int)RLC_HEADER_AM, 0));
         sendEmptyPdu();
         return;
@@ -205,7 +205,7 @@ void LteRlcAmTxEntity::sendPdus(int pduSize)
     if (windowFull()) {
         // No new SN can be assigned until the window advances; the SDUs wait.
         // Buffer status is re-reported when a STATUS advances the window.
-        EV << NOW << " LteRlcAmTxEntity::sendPdus() TX window stalled, cannot send new data" << endl;
+        EV << "LteRlcAmTxEntity::sendPdus() TX window stalled, cannot send new data" << endl;
         emit(txWindowFullSignal_, 1);
         sendEmptyPdu();
         return;

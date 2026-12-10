@@ -62,7 +62,7 @@ unsigned int NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions(GHz carrierF
 
             // TODO handle the codewords join case (size of(cw0+cw1) < currentTBS && currentLayers ==1)
 
-            EV << NOW << " NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions D2D TX UE: " << senderId << " - RX UE: " << destId << endl;
+            EV << "NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions D2D TX UE: " << senderId << " - RX UE: " << destId << endl;
 
             // get the number of HARQ processes
             unsigned int maxProcesses = currHarq->getProcesses();
@@ -75,12 +75,12 @@ unsigned int NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions(GHz carrierF
                     break;
 
                 for (Codeword cw = 0; (cw < MAX_CODEWORDS) && (codewords > 0); ++cw) {
-                    EV << NOW << " NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions process " << process << endl;
-                    EV << NOW << " NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions ------- CODEWORD " << cw << endl;
+                    EV << "NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions process " << process << endl;
+                    EV << "NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions ------- CODEWORD " << cw << endl;
 
                     // skip processes which are not in RTX status
                     if (currProc->getUnitStatus(cw) != TXHARQ_PDU_BUFFERED) {
-                        EV << NOW << " NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions D2D UE: " << senderId << " detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
+                        EV << "NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions D2D UE: " << senderId << " detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
                         continue;
                     }
 
@@ -95,7 +95,7 @@ unsigned int NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions(GHz carrierF
                         mac_->signalProcessForRtx(senderId, carrierFrequency, D2D, false);
                     }
                 }
-                EV << NOW << " NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions - D2D UE: " << senderId << " allocated bytes : " << allocatedBytes << endl;
+                EV << "NrSchedulerGnbUlD2D::scheduleAdditionalRetransmissions - D2D UE: " << senderId << " allocated bytes : " << allocatedBytes << endl;
             }
             totalAllocatedBytes += allocatedBytes;
             ++it_d2d;

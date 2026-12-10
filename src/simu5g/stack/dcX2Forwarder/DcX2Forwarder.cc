@@ -101,7 +101,7 @@ void DcX2Forwarder::forwardDataToTargetNode(inet::Packet *pkt, MacNodeId targetN
     auto dcMsg = inet::makeShared<X2DualConnectivityDataMsg>();
     pkt->insertAtFront(dcMsg);
 
-    EV << NOW << " DcX2Forwarder::forwardDataToTargetNode - Send packet to node " << targetNode << endl;
+    EV << "DcX2Forwarder::forwardDataToTargetNode - Send packet to node " << targetNode << endl;
 
     // send to X2 Manager
     send(pkt, x2ManagerOutGate_);
@@ -109,7 +109,7 @@ void DcX2Forwarder::forwardDataToTargetNode(inet::Packet *pkt, MacNodeId targetN
 
 void DcX2Forwarder::receiveDataFromSourceNode(inet::Packet *pkt, MacNodeId sourceNode)
 {
-    EV << NOW << " DcX2Forwarder::receiveDataFromSourceNode - Received packet from node " << sourceNode << endl;
+    EV << "DcX2Forwarder::receiveDataFromSourceNode - Received packet from node " << sourceNode << endl;
 
     // Add tag with source node information
     auto tag = pkt->addTagIfAbsent<X2SourceNodeInd>();

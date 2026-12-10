@@ -35,7 +35,7 @@ void LteMacUeD2D::purgeRxHarqBuffers()
                 purged += rxBuffer->purgeCorruptedPdus();
         }
     }
-    EV << NOW << " LteMacUeD2D::purgeRxHarqBuffers Purged " << purged << " PDUs" << endl;
+    EV << "LteMacUeD2D::purgeRxHarqBuffers Purged " << purged << " PDUs" << endl;
 }
 
 } //namespace

@@ -31,7 +31,7 @@ void LteCompManagerProportional::initialize(int stage)
 
 void LteCompManagerProportional::provisionalSchedule()
 {
-    EV << NOW << " LteCompManagerProportional::provisionalSchedule - Start " << endl;
+    EV << "LteCompManagerProportional::provisionalSchedule - Start " << endl;
 
     // TODO check if correct
     GHz primaryCarrierFrequency = mac_->getCellInfo()->getCarriers().front();
@@ -52,7 +52,7 @@ void LteCompManagerProportional::provisionalSchedule()
         Band band = 0;
         bytesPerBlock = mac_->getAmc()->computeBytesOnNRbs(ueId, band, cw,
                 blocks, dir, primaryCarrierFrequency); // The index of the band is useless
-        EV << NOW << " LteCompManagerProportional::provisionalSchedule - For the node: " << ueId << " available: " << bytesPerBlock << " bytes in one block" << endl;
+        EV << "LteCompManagerProportional::provisionalSchedule - For the node: " << ueId << " available: " << bytesPerBlock << " bytes in one block" << endl;
 
         // Compute the number of blocks required to satisfy the UE's buffer
         unsigned int reqBlocks;
@@ -60,17 +60,17 @@ void LteCompManagerProportional::provisionalSchedule()
             reqBlocks = 0;
         else
             reqBlocks = (queueLength + bytesPerBlock - 1) / bytesPerBlock;
-        EV << NOW << " LteCompManagerProportional::provisionalSchedule - For the node: " << ueId << " required: " << reqBlocks << " blocks" << endl;
+        EV << "LteCompManagerProportional::provisionalSchedule - For the node: " << ueId << " required: " << reqBlocks << " blocks" << endl;
 
         provisionedBlocks_ += reqBlocks;
     }
 
-    EV << NOW << " LteCompManagerProportional::provisionalSchedule - End " << endl;
+    EV << "LteCompManagerProportional::provisionalSchedule - End " << endl;
 }
 
 void LteCompManagerProportional::doCoordination()
 {
-    EV << NOW << " LteCompManagerProportional::doCoordination - Start " << endl;
+    EV << "LteCompManagerProportional::doCoordination - Start " << endl;
 
     partitioning_.clear();
     offset_.clear();
@@ -105,7 +105,7 @@ void LteCompManagerProportional::doCoordination()
         offset_.push_back(partitioning_[i]);
     }
 
-    EV << NOW << " LteCompManagerProportional::doCoordination - End " << endl;
+    EV << "LteCompManagerProportional::doCoordination - End " << endl;
 }
 
 X2CompProportionalRequestIE *LteCompManagerProportional::buildClientRequest()

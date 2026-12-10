@@ -177,7 +177,7 @@ void LteCompManagerBase::sendClientRequest(X2CompRequestIE *requestIe)
     compMsg->setSourceId(nodeId_);
     compMsg->pushIe(requestIe);
 
-    EV << NOW << " LteCompManagerBase::sendCompRequest - Send CoMP request (len: " << compMsg->getByteLength() << " B)" << endl;
+    EV << "LteCompManagerBase::sendCompRequest - Send CoMP request (len: " << compMsg->getByteLength() << " B)" << endl;
 
     if (nodeType_ == COMP_CLIENT_COORDINATOR) {
         handleClientRequest(compMsg);

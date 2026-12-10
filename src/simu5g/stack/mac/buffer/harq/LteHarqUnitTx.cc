@@ -73,7 +73,7 @@ void LteHarqUnitTx::insertPdu(Packet *pkt)
 
 void LteHarqUnitTx::markSelected()
 {
-    EV << NOW << " LteHarqUnitTx::markSelected trying to select buffer "
+    EV << "LteHarqUnitTx::markSelected trying to select buffer "
        << (unsigned int)acid_ << " codeword " << cw_ << " for transmission " << endl;
 
     if (!(this->isReady()))
@@ -123,7 +123,7 @@ bool LteHarqUnitTx::pduFeedback(HarqAcknowledgment a)
         sample = 1;
         if (transmissions_ == (maxHarqRtx_ + 1)) {
             // discard
-            EV << NOW << " LteHarqUnitTx::pduFeedback H-ARQ process  " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
+            EV << "LteHarqUnitTx::pduFeedback H-ARQ process  " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
                << pdu_->getId() << " discarded (max retransmissions reached) : " << maxHarqRtx_ << endl;
 
             // @author Alessandro Noferi
@@ -138,7 +138,7 @@ bool LteHarqUnitTx::pduFeedback(HarqAcknowledgment a)
             // pdu_ ready for next transmission
             macOwner_->takeObj(pdu_);
             status_ = TXHARQ_PDU_BUFFERED;
-            EV << NOW << " LteHarqUnitTx::pduFeedback H-ARQ process  " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
+            EV << "LteHarqUnitTx::pduFeedback H-ARQ process  " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
                << pdu_->getId() << " set for RTX " << endl;
 
             if (macOwner_->getNodeType() == NODEB) {

@@ -1195,7 +1195,7 @@ bool StochasticChannelModel::computeUplinkInterference(IRadioEndpoint *radio, Ma
     auto addInterference = [&] (const InterfererInfo& interferer, unsigned int band, double att) {
         const MacNodeId ueId = interferer.nodeId;
 
-        EV << NOW << " StochasticChannelModel::computeUplinkInterference - Interference from UE: " << ueId << "(dir " << dirToA(interferer.dir) << ") on band[" << band << "]" << endl;
+        EV << "StochasticChannelModel::computeUplinkInterference - Interference from UE: " << ueId << "(dir " << dirToA(interferer.dir) << ") on band[" << band << "]" << endl;
 
         // get rx power from this UE
         double rxPwr = interferer.txPwr - cableLossOf(eNbId) + interferer.txAntennaGain + antennaGainOf(eNbId);
@@ -1249,7 +1249,7 @@ bool StochasticChannelModel::computeUplinkInterference(IRadioEndpoint *radio, Ma
     }
 
     // Debug Output
-    EV << NOW << " StochasticChannelModel::computeUplinkInterference - Final Band Interference Status: " << endl;
+    EV << "StochasticChannelModel::computeUplinkInterference - Final Band Interference Status: " << endl;
     for (unsigned int i = 0; i < numBands_; i++)
         EV << "\t band " << i << " int[" << (*interference)[i] << "]" << endl;
 
@@ -1409,7 +1409,7 @@ bool StochasticChannelModel::computeD2DInterference(MacNodeId eNbId, MacNodeId s
     auto addInterference = [&] (const InterfererInfo& interferer, unsigned int band, double att) {
         const MacNodeId ueId = interferer.nodeId;
 
-        EV << NOW << " StochasticChannelModel::computeD2DInterference - Interference from UE: " << ueId << "(dir " << dirToA(interferer.dir) << ") on band[" << band << "]" << endl;
+        EV << "StochasticChannelModel::computeD2DInterference - Interference from UE: " << ueId << "(dir " << dirToA(interferer.dir) << ") on band[" << band << "]" << endl;
 
         // get tx power from this UE
         double rxPwr = interferer.txPwr - cableLossOf(destId) + interferer.txAntennaGain + antennaGainOf(destId);
@@ -1445,7 +1445,7 @@ bool StochasticChannelModel::computeD2DInterference(MacNodeId eNbId, MacNodeId s
     }
 
     // Debug Output
-    EV << NOW << " StochasticChannelModel::computeD2DInterference - Final Band Interference Status: " << endl;
+    EV << "StochasticChannelModel::computeD2DInterference - Final Band Interference Status: " << endl;
     for (unsigned int i = 0; i < numBands_; i++)
         EV << "\t band " << i << " int[" << (*interference)[i] << "]" << endl;
 

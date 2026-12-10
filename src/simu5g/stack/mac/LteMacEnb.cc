@@ -315,7 +315,7 @@ LteMacEnb::GrantBlocks LteMacEnb::grantBlocksOf(MacNodeId nodeId, const std::map
 
 void LteMacEnb::sendGrants(std::map<GHz, LteMacScheduleList> *scheduleList)
 {
-    EV << NOW << "LteMacEnb::sendGrants " << endl;
+    EV << "LteMacEnb::sendGrants " << endl;
 
     for (auto& [carrierFreq, carrierScheduleList] : *scheduleList) {
         PerUeGrantBlocks perUeGrants = foldScheduleEntries(carrierScheduleList);
@@ -330,7 +330,7 @@ void LteMacEnb::sendGrants(std::map<GHz, LteMacScheduleList> *scheduleList)
             if (granted.totalBlocks == 0)
                 continue; // avoiding transmission of 0 grant (0 grant should not be created)
 
-            EV << NOW << " LteMacEnb::sendGrants Node[" << getMacNodeId() << "] - "
+            EV << "LteMacEnb::sendGrants Node[" << getMacNodeId() << "] - "
                << granted.totalBlocks << " blocks to grant for user " << nodeId << " on "
                << granted.codewords << " codewords, carrier[" << carrierFreq << "]" << endl;
 
@@ -375,7 +375,7 @@ void LteMacEnb::sendGrants(std::map<GHz, LteMacScheduleList> *scheduleList)
                 }
 
                 grant->setGrantedCwBytes(cw, grantedBytes);
-                EV << NOW << " LteMacEnb::sendGrants - granting " << grantedBytes << " on cw " << cw << endl;
+                EV << "LteMacEnb::sendGrants - granting " << grantedBytes << " on cw " << cw << endl;
             }
             RbMap map;
 
@@ -408,7 +408,7 @@ void LteMacEnb::macHandleRac(cPacket *pktAux)
     auto racPkt = pkt->peekAtFront<LteRac>();
     int preamble = racPkt->getPreambleIndex();
 
-    EV << NOW << "LteMacEnb::macHandleRac - buffering RAC from UE "
+    EV << "LteMacEnb::macHandleRac - buffering RAC from UE "
        << pkt->getTag<UserControlInfo>()->getSourceId()
        << " preamble=" << preamble << endl;
 
@@ -420,14 +420,14 @@ void LteMacEnb::resolveRacCollisions()
     if (pendingRacRequests_.empty())
         return;
 
-    EV << NOW << "LteMacEnb::resolveRacCollisions - resolving "
+    EV << "LteMacEnb::resolveRacCollisions - resolving "
        << pendingRacRequests_.size() << " preamble groups" << endl;
 
     for (auto& [preamble, pkts] : pendingRacRequests_) {
         bool collision = (pkts.size() > 1);
 
         if (collision) {
-            EV << NOW << "LteMacEnb::resolveRacCollisions - COLLISION on preamble "
+            EV << "LteMacEnb::resolveRacCollisions - COLLISION on preamble "
                << preamble << " (" << pkts.size() << " UEs)" << endl;
         }
 
@@ -438,7 +438,7 @@ void LteMacEnb::resolveRacCollisions()
             // a UE this cell no longer serves (it has left it, e.g. by a
             // handover, since sending the request) gets no response
             if (binder_->getServingNode(ueId) != nodeId_) {
-                EV << NOW << "LteMacEnb::resolveRacCollisions - UE " << ueId
+                EV << "LteMacEnb::resolveRacCollisions - UE " << ueId
                    << " is no longer served by this cell, RAC dropped" << endl;
                 delete pkt;
                 continue;
@@ -448,14 +448,14 @@ void LteMacEnb::resolveRacCollisions()
             if (collision) {
                 // preamble collision: RAC fails
                 racPkt->setSuccess(false);
-                EV << NOW << "LteMacEnb::resolveRacCollisions - UE " << ueId
+                EV << "LteMacEnb::resolveRacCollisions - UE " << ueId
                    << " RAC FAILED (preamble collision)" << endl;
             }
             else {
                 // unique preamble: RAC succeeds
                 racPkt->setSuccess(true);
                 enbSchedulerUl_->signalRac(ueId, uinfo->getCarrierFrequency());
-                EV << NOW << "LteMacEnb::resolveRacCollisions - UE " << ueId
+                EV << "LteMacEnb::resolveRacCollisions - UE " << ueId
                    << " RAC SUCCESS" << endl;
             }
 
@@ -1057,7 +1057,7 @@ int LteMacEnb::getActiveUesNumber(Direction dir)
 
 void LteMacEnb::clearBsrBuffers(MacNodeId ueId)
 {
-    EV << NOW << "LteMacEnb::clearBsrBuffers - Clear BSR buffers of UE " << ueId << endl;
+    EV << "LteMacEnb::clearBsrBuffers - Clear BSR buffers of UE " << ueId << endl;
     ulBacklog_.clearForNode(ueId);
 }
 

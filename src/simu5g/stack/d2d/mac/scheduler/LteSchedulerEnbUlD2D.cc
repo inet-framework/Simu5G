@@ -71,7 +71,7 @@ unsigned int LteSchedulerEnbUlD2D::scheduleAdditionalRetransmissions(GHz carrier
                 continue;
             }
 
-            EV << NOW << " LteSchedulerEnbUlD2D::scheduleAdditionalRetransmissions - D2D UE: " << senderId << " Acid: " << (unsigned int)currentAcid << endl;
+            EV << "LteSchedulerEnbUlD2D::scheduleAdditionalRetransmissions - D2D UE: " << senderId << " Acid: " << (unsigned int)currentAcid << endl;
 
             const UserTxParams& txParams = mac_->getAmc()->computeTxParams(senderId, dir, carrierFrequency);
             unsigned int codewords = txParams.getLayers().size();
@@ -86,7 +86,7 @@ unsigned int LteSchedulerEnbUlD2D::scheduleAdditionalRetransmissions(GHz carrier
                     mac_->signalProcessForRtx(senderId, carrierFrequency, D2D, false);
                 }
             }
-            EV << NOW << " LteSchedulerEnbUlD2D::scheduleAdditionalRetransmissions - D2D UE: " << senderId << " allocated bytes : " << allocatedBytes << endl;
+            EV << "LteSchedulerEnbUlD2D::scheduleAdditionalRetransmissions - D2D UE: " << senderId << " allocated bytes : " << allocatedBytes << endl;
             totalAllocatedBytes += allocatedBytes;
             ++it_d2d;
         }

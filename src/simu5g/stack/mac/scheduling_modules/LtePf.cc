@@ -19,8 +19,8 @@ using namespace omnetpp;
 
 void LtePf::prepareSchedule()
 {
-    EV << NOW << "LtePf::execSchedule ############### eNodeB " << eNbScheduler_->mac_->getMacNodeId() << " ###############" << endl;
-    EV << NOW << "LtePf::execSchedule Direction: " << ((direction_ == DL) ? " DL " : " UL ") << endl;
+    EV << "LtePf::execSchedule ############### eNodeB " << eNbScheduler_->mac_->getMacNodeId() << " ###############" << endl;
+    EV << "LtePf::execSchedule Direction: " << ((direction_ == DL) ? " DL " : " UL ") << endl;
 
     // Clear structures
     grantedBytes_.clear();
@@ -84,7 +84,7 @@ void LtePf::prepareSchedule()
         ScoreDesc desc(cid, s);
         score.push(desc);
 
-        EV << NOW << "LtePf::execSchedule CID " << cid << "- Score = " << s << endl;
+        EV << "LtePf::execSchedule CID " << cid << "- Score = " << s << endl;
     }
 
     // Schedule the connections in score order.
@@ -93,9 +93,9 @@ void LtePf::prepareSchedule()
         ScoreDesc current = score.top();
         MacCid cid = current.x_; // The CID
 
-        EV << NOW << "LtePf::execSchedule @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@" << endl;
-        EV << NOW << "LtePf::execSchedule CID: " << cid;
-        EV << NOW << "LtePf::execSchedule Score: " << current.score_ << endl;
+        EV << "LtePf::execSchedule @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@" << endl;
+        EV << "LtePf::execSchedule CID: " << cid;
+        EV << "LtePf::execSchedule Score: " << current.score_ << endl;
 
         // Grant data to that connection.
         bool terminate = false;
@@ -106,11 +106,11 @@ void LtePf::prepareSchedule()
 
         grantedBytes_[cid] += granted;
 
-        EV << NOW << "LtePf::execSchedule Granted: " << granted << " bytes" << endl;
+        EV << "LtePf::execSchedule Granted: " << granted << " bytes" << endl;
 
         // Exit immediately if the terminate flag is set.
         if (terminate) {
-            EV << NOW << "LtePf::execSchedule TERMINATE " << endl;
+            EV << "LtePf::execSchedule TERMINATE " << endl;
             break;
         }
 
@@ -119,12 +119,12 @@ void LtePf::prepareSchedule()
             score.pop();
 
             if (!eligible)
-                EV << NOW << "LtePf::execSchedule NOT ELIGIBLE " << endl;
+                EV << "LtePf::execSchedule NOT ELIGIBLE " << endl;
         }
 
         // Set the connection as inactive if indicated by the grant ().
         if (!active) {
-            EV << NOW << "LtePf::execSchedule NOT ACTIVE" << endl;
+            EV << "LtePf::execSchedule NOT ACTIVE" << endl;
             activeConnectionTempSet_.erase(current.x_);
             carrierActiveConnectionSet_.erase(current.x_);
         }
@@ -136,9 +136,9 @@ void LtePf::commitSchedule()
     unsigned int total = eNbScheduler_->resourceBlocks_;
 
     for (const auto& [cid, granted] : grantedBytes_) {
-        EV << NOW << " LtePf::storeSchedule @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@" << endl;
-        EV << NOW << " LtePf::storeSchedule CID: " << cid << endl;
-        EV << NOW << " LtePf::storeSchedule Direction: " << ((direction_ == DL) ? "DL" : "UL") << endl;
+        EV << "LtePf::storeSchedule @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@" << endl;
+        EV << "LtePf::storeSchedule CID: " << cid << endl;
+        EV << "LtePf::storeSchedule Direction: " << ((direction_ == DL) ? "DL" : "UL") << endl;
 
         // Computing the short term rate
         double shortTermRate;
@@ -148,13 +148,13 @@ void LtePf::commitSchedule()
         else
             shortTermRate = 0.0;
 
-        EV << NOW << " LtePf::storeSchedule Short Term Rate " << shortTermRate << endl;
+        EV << "LtePf::storeSchedule Short Term Rate " << shortTermRate << endl;
 
         // Updating the long term rate
         double& longTermRate = pfRate_[cid];
         longTermRate = (1.0 - pfAlpha_) * longTermRate + pfAlpha_ * shortTermRate;
 
-        EV << NOW << "LtePf::storeSchedule Long Term Rate = " << longTermRate;
+        EV << "LtePf::storeSchedule Long Term Rate = " << longTermRate;
     }
 
     *activeConnectionSet_ = activeConnectionTempSet_;

@@ -78,7 +78,7 @@ void LtePdcpTxEntity::handlePacketFromUpperLayer(Packet *pkt)
 {
     emit(receivedPacketFromUpperLayerSignal_, pkt);
 
-    EV << NOW << " LtePdcpTxEntity::handlePacketFromUpperLayer - processing packet " << pkt->getName() << " from IP layer" << endl;
+    EV << "LtePdcpTxEntity::handlePacketFromUpperLayer - processing packet " << pkt->getName() << " from IP layer" << endl;
 
     // perform PDCP operations
     compressHeader(pkt); // header compression
@@ -95,7 +95,7 @@ void LtePdcpTxEntity::handlePacketFromUpperLayer(Packet *pkt)
 
     EV << "LtePdcpTxEntity::handlePacketFromUpperLayer: Packet size=" << pkt->getByteLength() << "B\n";
 
-    EV << NOW << " LtePdcpTxEntity::handlePacketFromUpperLayer: sending PDCP PDU to the RLC layer" << endl;
+    EV << "LtePdcpTxEntity::handlePacketFromUpperLayer: sending PDCP PDU to the RLC layer" << endl;
     deliverPdcpPdu(pkt);
 }
 

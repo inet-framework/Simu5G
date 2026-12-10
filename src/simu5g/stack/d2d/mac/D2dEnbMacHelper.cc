@@ -110,7 +110,7 @@ void D2dEnbMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
         // get the outgoing connection corresponding to the DL connection for the RX endpoint of the D2D flow
         for (const auto& [cid, connInfo] : mac_->getOutgoingConnectionInfoMap()) {
             if (cid.getNodeId() == nodeId) {
-                EV << NOW << " D2dEnbMacHelper::macHandleD2DModeSwitch - send signal for TX entity to upper layers in the eNB (cid=" << cid << ")" << endl;
+                EV << "D2dEnbMacHelper::macHandleD2DModeSwitch - send signal for TX entity to upper layers in the eNB (cid=" << cid << ")" << endl;
 
                 auto pktTx = pkt->dup();
                 pktTx->removeTagIfPresent<UserControlInfo>();
@@ -160,7 +160,7 @@ void D2dEnbMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
                 pktRx->removeTagIfPresent<UserControlInfo>();
                 auto switchPktRx = pktRx->removeAtFront<D2DModeSwitchNotification>();
 
-                EV << NOW << " D2dEnbMacHelper::macHandleD2DModeSwitch - send signal for RX entity to upper layers in the eNB (cid=" << cid << ")" << endl;
+                EV << "D2dEnbMacHelper::macHandleD2DModeSwitch - send signal for RX entity to upper layers in the eNB (cid=" << cid << ")" << endl;
 
                 switchPktRx->setTxSide(false);
                 if (oldMode == IM)

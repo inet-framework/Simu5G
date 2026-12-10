@@ -115,7 +115,7 @@ class RlcUmTxEntityD2D : public Base, public ID2dRlcUmTxEntity
     {
         if (holdingDownstreamInPackets_) {
             // do not store in the TX buffer and do not signal the MAC layer
-            EV << NOW << " RlcUmTxEntityD2D::interceptSdu - storing new SDU into the holding buffer" << endl;
+            EV << "RlcUmTxEntityD2D::interceptSdu - storing new SDU into the holding buffer" << endl;
             sduHoldingQueue_.insert(pkt);
             return true;
         }
@@ -150,7 +150,7 @@ class RlcUmTxEntityD2D : public Base, public ID2dRlcUmTxEntity
 
     void resumeDownstreamInPackets() override
     {
-        EV << NOW << " RlcUmTxEntityD2D::resumeDownstreamInPackets - resume buffering incoming downstream packets of the RLC entity associated with the new mode" << endl;
+        EV << "RlcUmTxEntityD2D::resumeDownstreamInPackets - resume buffering incoming downstream packets of the RLC entity associated with the new mode" << endl;
 
         holdingDownstreamInPackets_ = false;
 
@@ -173,30 +173,30 @@ class RlcUmTxEntityD2D : public Base, public ID2dRlcUmTxEntity
 
         if (oldConnection) {
             if (getNodeTypeById(this->ownerNodeId_) == NODEB) {
-                EV << NOW << " RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - nothing to do on DL leg of IM flow" << endl;
+                EV << "RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - nothing to do on DL leg of IM flow" << endl;
                 return;
             }
 
             if (clearBuffer) {
-                EV << NOW << " RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - clear TX buffer of the RLC entity associated with the old mode" << endl;
+                EV << "RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - clear TX buffer of the RLC entity associated with the old mode" << endl;
                 this->clearQueue();
             }
             else if (!this->isTxBufferEmpty()) {
-                EV << NOW << " RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - check when the TX buffer of the old mode becomes empty" << endl;
+                EV << "RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - check when the TX buffer of the old mode becomes empty" << endl;
                 notifyEmptyBuffer_ = true;
             }
             else {
-                EV << NOW << " RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - TX buffer of the old mode is already empty" << endl;
+                EV << "RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - TX buffer of the old mode is already empty" << endl;
             }
         }
         else {
-            EV << NOW << " RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - reset numbering of the RLC TX entity corresponding to the new mode" << endl;
+            EV << "RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - reset numbering of the RLC TX entity corresponding to the new mode" << endl;
             resetTxNumbering();
 
             if (!clearBuffer && d2dModeController_ && this->flowControlInfo_ &&
                     d2dModeController_->isEmptyingTxBuffer(this->flowControlInfo_->getD2dRxPeerId())) {
                 // the old-mode entity is still draining: hold incoming SDUs until it finishes
-                EV << NOW << " RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - halt incoming downstream connections of the new mode" << endl;
+                EV << "RlcUmTxEntityD2D::rlcHandleD2DModeSwitch - halt incoming downstream connections of the new mode" << endl;
                 startHoldingDownstreamInPackets();
             }
         }
@@ -278,17 +278,17 @@ class RlcUmRxEntityD2D : public Base, public ID2dRlcUmRxEntity
 
         if (oldConnection) {
             if (getNodeTypeById(this->ownerNodeId_) == UE && oldMode == IM) {
-                EV << NOW << " RlcUmRxEntityD2D::rlcHandleD2DModeSwitch - nothing to do on DL leg of IM flow" << endl;
+                EV << "RlcUmRxEntityD2D::rlcHandleD2DModeSwitch - nothing to do on DL leg of IM flow" << endl;
                 return;
             }
 
             if (clearBuffer) {
-                EV << NOW << " RlcUmRxEntityD2D::rlcHandleD2DModeSwitch - clear RX buffer of the RLC entity associated with the old mode" << endl;
+                EV << "RlcUmRxEntityD2D::rlcHandleD2DModeSwitch - clear RX buffer of the RLC entity associated with the old mode" << endl;
                 discardRxBufferForModeSwitch();
             }
         }
         else {
-            EV << NOW << " RlcUmRxEntityD2D::rlcHandleD2DModeSwitch - handle numbering of the RLC entity associated with the newly selected mode" << endl;
+            EV << "RlcUmRxEntityD2D::rlcHandleD2DModeSwitch - handle numbering of the RLC entity associated with the newly selected mode" << endl;
             resetRxNumbering();
         }
     }

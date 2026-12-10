@@ -134,9 +134,9 @@ unsigned int NrAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks,
         return 0;
 
     // DEBUG
-    EV << NOW << " NrAmc::computeBitsOnNRbs Node: " << id << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Band: " << b << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Direction: " << dirToA(dir) << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Node: " << id << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Band: " << b << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Direction: " << dirToA(dir) << "\n";
 
     unsigned int numRe = getResourceElements(blocks, getSymbolsPerSlot(carrierFrequency, dir));
 
@@ -148,7 +148,7 @@ unsigned int NrAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks,
     for (Codeword cw = 0; cw < codewords; ++cw) {
         // if CQI == 0 the UE is out of range, thus bits=0
         if (info.readCqiVector().at(cw) == 0) {
-            EV << NOW << " NrAmc::computeBitsOnNRbs - CQI equal to zero on cw " << cw << ", return no blocks available" << endl;
+            EV << "NrAmc::computeBitsOnNRbs - CQI equal to zero on cw " << cw << ", return no blocks available" << endl;
             continue;
         }
 
@@ -157,8 +157,8 @@ unsigned int NrAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks,
     }
 
     // DEBUG
-    EV << NOW << " NrAmc::computeBitsOnNRbs Resource Blocks: " << blocks << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Available space: " << bits << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Resource Blocks: " << blocks << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Available space: " << bits << "\n";
 
     return bits;
 }
@@ -169,10 +169,10 @@ unsigned int NrAmc::computeBitsOnNRbs(MacNodeId id, Band b, Codeword cw, unsigne
         return 0;
 
     // DEBUG
-    EV << NOW << " NrAmc::computeBitsOnNRbs Node: " << id << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Band: " << b << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Codeword: " << cw << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Direction: " << dirToA(dir) << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Node: " << id << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Band: " << b << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Codeword: " << cw << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Direction: " << dirToA(dir) << "\n";
 
     unsigned int numRe = getResourceElements(blocks, getSymbolsPerSlot(carrierFrequency, dir));
 
@@ -181,15 +181,15 @@ unsigned int NrAmc::computeBitsOnNRbs(MacNodeId id, Band b, Codeword cw, unsigne
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (info.readCqiVector().at(cw) == 0) {
-        EV << NOW << " NrAmc::computeBitsOnNRbs - CQI equal to zero, return no blocks available" << endl;
+        EV << "NrAmc::computeBitsOnNRbs - CQI equal to zero, return no blocks available" << endl;
         return 0;
     }
 
     unsigned int tbs = computeCodewordTbs(&info, cw, dir, numRe);
 
     // DEBUG
-    EV << NOW << " NrAmc::computeBitsOnNRbs Resource Blocks: " << blocks << "\n";
-    EV << NOW << " NrAmc::computeBitsOnNRbs Available space: " << tbs << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Resource Blocks: " << blocks << "\n";
+    EV << "NrAmc::computeBitsOnNRbs Available space: " << tbs << "\n";
 
     return tbs;
 }
@@ -197,11 +197,11 @@ unsigned int NrAmc::computeBitsOnNRbs(MacNodeId id, Band b, Codeword cw, unsigne
 unsigned int NrAmc::computeBitsPerRbBackground(Cqi cqi, const Direction dir, GHz carrierFrequency)
 {
     // DEBUG
-    EV << NOW << " NrAmc::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << " carrierFrequency: " << carrierFrequency << endl;
+    EV << "NrAmc::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << " carrierFrequency: " << carrierFrequency << endl;
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (cqi == 0) {
-        EV << NOW << " NrAmc::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
+        EV << "NrAmc::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
         return 0;
     }
 
@@ -229,7 +229,7 @@ unsigned int NrAmc::computeBitsPerRbBackground(Cqi cqi, const Direction dir, GHz
 
     unsigned int tbs = computeTbsFromNinfo(floor(nInfo), coderate);
 
-    EV << NOW << " NrAmc::computeBitsPerRbBackground Available space: " << tbs << "\n";
+    EV << "NrAmc::computeBitsPerRbBackground Available space: " << tbs << "\n";
 
     return tbs;
 }

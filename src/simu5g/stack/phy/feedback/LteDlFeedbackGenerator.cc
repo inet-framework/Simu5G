@@ -94,18 +94,18 @@ void LteDlFeedbackGenerator::handleMessage(cMessage *msg)
     FbTimerType type = (FbTimerType)tmsg->getTimerId();
 
     if (type == PERIODIC_SENSING) {
-        EV << NOW << " Periodic Sensing" << endl;
+        EV << "Periodic Sensing" << endl;
         tPeriodicSensing_->handle();
         tPeriodicSensing_->start(fbPeriod_);
         sensing(PERIODIC);
     }
     else if (type == PERIODIC_TX) {
-        EV << NOW << " Periodic Tx" << endl;
+        EV << "Periodic Tx" << endl;
         tPeriodicTx_->handle();
         sendFeedback(periodicFeedback, PERIODIC);
     }
     else if (type == APERIODIC_TX) {
-        EV << NOW << " Aperiodic Tx" << endl;
+        EV << "Aperiodic Tx" << endl;
         tAperiodicTx_->handle();
         sendFeedback(aperiodicFeedback, APERIODIC);
     }
@@ -138,7 +138,7 @@ void LteDlFeedbackGenerator::sensing(FbPeriodicity per)
          * (an APERIODIC tx is scheduled).
          * Ignore this PERIODIC request.
          */
-        EV << NOW << " Aperiodic before Periodic in the same TTI: ignore Periodic" << endl;
+        EV << "Aperiodic before Periodic in the same TTI: ignore Periodic" << endl;
         return;
     }
 
@@ -146,7 +146,7 @@ void LteDlFeedbackGenerator::sensing(FbPeriodicity per)
         /* An APERIODIC tx is already scheduled:
          * ignore this request.
          */
-        EV << NOW << " Aperiodic overlapping: ignore second Aperiodic" << endl;
+        EV << "Aperiodic overlapping: ignore second Aperiodic" << endl;
         return;
     }
 
@@ -156,7 +156,7 @@ void LteDlFeedbackGenerator::sensing(FbPeriodicity per)
         /* In this TTI a PERIODIC sensing has been done.
          * Deschedule the PERIODIC tx and continue with APERIODIC.
          */
-        EV << NOW << " Periodic before Aperiodic in the same TTI: remove Periodic" << endl;
+        EV << "Periodic before Aperiodic in the same TTI: remove Periodic" << endl;
         tPeriodicTx_->stop();
     }
 
@@ -182,7 +182,7 @@ LteDlFeedbackGenerator::~LteDlFeedbackGenerator()
 void LteDlFeedbackGenerator::aperiodicRequest()
 {
     Enter_Method("aperiodicRequest()");
-    EV << NOW << " Aperiodic request" << endl;
+    EV << "Aperiodic request" << endl;
     sensing(APERIODIC);
 }
 
@@ -219,7 +219,7 @@ void LteDlFeedbackGenerator::handleHandover(MacCellId newEnbId)
     masterId_ = newEnbId;
     if (masterId_ != NODEID_NONE) {
         initCellInfo();
-        EV << NOW << " LteDlFeedbackGenerator::handleHandover - Master ID updated to " << masterId_ << endl;
+        EV << "LteDlFeedbackGenerator::handleHandover - Master ID updated to " << masterId_ << endl;
         if (tPeriodicSensing_->idle())                                         // resume feedback
             tPeriodicSensing_->start(0);
     }

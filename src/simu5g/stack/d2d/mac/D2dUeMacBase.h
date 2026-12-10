@@ -327,7 +327,7 @@ void D2dUeMacBase<Base>::handleMessage(cMessage *msg)
 template<class Base>
 void D2dUeMacBase<Base>::macHandleGrant(cPacket *pktAux)
 {
-    EV << NOW << " D2dUeMacBase::macHandleGrant - UE [" << this->nodeId_ << "] - Grant received " << endl;
+    EV << "D2dUeMacBase::macHandleGrant - UE [" << this->nodeId_ << "] - Grant received " << endl;
 
     // extract grant
     auto pkt = check_and_cast<inet::Packet *>(pktAux);
@@ -335,7 +335,7 @@ void D2dUeMacBase<Base>::macHandleGrant(cPacket *pktAux)
 
     auto userInfo = pkt->getTag<UserControlInfo>();
     GHz carrierFrequency = userInfo->getCarrierFrequency();
-    EV << NOW << " D2dUeMacBase::macHandleGrant - Direction: " << dirToA(grant->getDirection()) << " Carrier: " << carrierFrequency << endl;
+    EV << "D2dUeMacBase::macHandleGrant - Direction: " << dirToA(grant->getDirection()) << " Carrier: " << carrierFrequency << endl;
 
     // delete old grant
     if (this->schedulingGrant_.find(carrierFrequency) != this->schedulingGrant_.end() && this->schedulingGrant_[carrierFrequency] != nullptr) {
@@ -349,7 +349,7 @@ void D2dUeMacBase<Base>::macHandleGrant(cPacket *pktAux)
         this->expirationCounter_[carrierFrequency] = grant->getExpiration();
     }
 
-    EV << NOW << " Node " << this->nodeId_ << " received grant of blocks " << grant->getTotalGrantedBlocks()
+    EV << "Node " << this->nodeId_ << " received grant of blocks " << grant->getTotalGrantedBlocks()
        << ", bytes " << grant->getGrantedCwBytes(0) << " Direction: " << dirToA(grant->getDirection()) << endl;
 
     // clearing pending RAC requests
@@ -362,7 +362,7 @@ void D2dUeMacBase<Base>::macHandleGrant(cPacket *pktAux)
 template<class Base>
 void D2dUeMacBase<Base>::checkRAC()
 {
-    EV << NOW << " D2dUeMacBase::checkRAC , Ue  " << this->nodeId_ << ", racTimer : " << this->racBackoffTimer_ << " maxRacTryOuts : " << this->maxRacTryouts_
+    EV << "D2dUeMacBase::checkRAC , Ue  " << this->nodeId_ << ", racTimer : " << this->racBackoffTimer_ << " maxRacTryOuts : " << this->maxRacTryouts_
        << ", raRespTimer:" << this->raRespTimer_ << endl;
 
     if (this->racBackoffTimer_ > 0) {
@@ -373,26 +373,26 @@ void D2dUeMacBase<Base>::checkRAC()
     if (this->raRespTimer_ > 0) {
         // decrease RAC response timer
         this->raRespTimer_--;
-        EV << NOW << " D2dUeMacBase::checkRAC - waiting for previous RAC requests to complete (timer=" << this->raRespTimer_ << ")" << endl;
+        EV << "D2dUeMacBase::checkRAC - waiting for previous RAC requests to complete (timer=" << this->raRespTimer_ << ")" << endl;
         return;
     }
 
     if (this->bsrRtxTimer_ > 0) {
         // decrease BSR timer
         this->bsrRtxTimer_--;
-        EV << NOW << " D2dUeMacBase::checkRAC - waiting for a grant, BSR rtx timer has not expired yet (timer=" << this->bsrRtxTimer_ << ")" << endl;
+        EV << "D2dUeMacBase::checkRAC - waiting for a grant, BSR rtx timer has not expired yet (timer=" << this->bsrRtxTimer_ << ")" << endl;
 
         return;
     }
 
     // Avoids double requests within the same TTI window
     if (this->racRequested_) {
-        EV << NOW << " D2dUeMacBase::checkRAC - double RAC request" << endl;
+        EV << "D2dUeMacBase::checkRAC - double RAC request" << endl;
         this->racRequested_ = false;
         return;
     }
     if (d2dUeHelper_.getRacD2DMulticastRequested()) {
-        EV << NOW << " D2dUeMacBase::checkRAC - double RAC request" << endl;
+        EV << "D2dUeMacBase::checkRAC - double RAC request" << endl;
         d2dUeHelper_.setRacD2DMulticastRequested(false);
         return;
     }
@@ -411,7 +411,7 @@ void D2dUeMacBase<Base>::checkRAC()
     }
 
     if (!trigger && !triggerD2DMulticast) {
-        EV << NOW << " D2dUeMacBase::checkRAC , Ue " << this->nodeId_ << ", RAC aborted, no data in queues " << endl;
+        EV << "D2dUeMacBase::checkRAC , Ue " << this->nodeId_ << ", RAC aborted, no data in queues " << endl;
     }
 
     this->racRequested_ = trigger;
@@ -434,7 +434,7 @@ void D2dUeMacBase<Base>::checkRAC()
         pkt->insertAtFront(racReq);
         this->sendLowerPackets(pkt);
 
-        EV << NOW << " Ue  " << this->nodeId_ << " cell " << this->cellId_ << ", RAC request sent to PHY (preamble="
+        EV << "Ue  " << this->nodeId_ << " cell " << this->cellId_ << ", RAC request sent to PHY (preamble="
            << racReq->getPreambleIndex() << ")" << endl;
 
         // wait at least  "raRespWinStart_" TTIs before another RAC request
@@ -464,7 +464,7 @@ void D2dUeMacBase<Base>::macHandleRac(cPacket *pktAux)
     else {
         // RAC has failed
         if (++this->currentRacTry_ >= this->maxRacTryouts_) {
-            EV << NOW << " Ue " << this->nodeId_ << ", RAC reached max attempts : " << this->currentRacTry_ << endl;
+            EV << "Ue " << this->nodeId_ << ", RAC reached max attempts : " << this->currentRacTry_ << endl;
             // no more RAC allowed
             //! TODO flush all buffers here
             //reset RAC counter
@@ -475,7 +475,7 @@ void D2dUeMacBase<Base>::macHandleRac(cPacket *pktAux)
         else {
             // recompute backoff timer
             this->racBackoffTimer_ = this->uniform(this->minRacBackoff_, this->maxRacBackoff_);
-            EV << NOW << " Ue " << this->nodeId_ << " RAC attempt failed, backoff extracted : " << this->racBackoffTimer_ << endl;
+            EV << "Ue " << this->nodeId_ << " RAC attempt failed, backoff extracted : " << this->racBackoffTimer_ << endl;
         }
     }
     delete pkt;

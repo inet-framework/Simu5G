@@ -358,7 +358,7 @@ const LteSummaryFeedback& LteAmc::getFeedback(MacNodeId id, Remote antenna, TxMo
 {
     MacNodeId nh = getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::getFeedback detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::getFeedback detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     if (dir != DL && dir != UL)
@@ -381,7 +381,7 @@ bool LteAmc::existTxParams(MacNodeId id, const Direction dir, GHz carrierFrequen
 
     MacNodeId nh = getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::existTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::existTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     std::map<GHz, std::vector<UserTxParams>> *txParams = (dir == DL) ? &dlTxParams_ : &ulTxParams_;
@@ -400,7 +400,7 @@ const UserTxParams& LteAmc::setTxParams(MacNodeId id, const Direction dir, UserT
 
     MacNodeId nh = getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::setTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::setTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     info.setValid(true);
@@ -412,7 +412,7 @@ const UserTxParams& LteAmc::setTxParams(MacNodeId id, const Direction dir, UserT
      */
 
     // DEBUG
-    EV << NOW << " LteAmc::setTxParams DAS antenna set for user " << id << " is \t";
+    EV << "LteAmc::setTxParams DAS antenna set for user " << id << " is \t";
     for (auto it : info.readAntennaSet()) {
         EV << "[" << dasToA(it) << "]\t";
     }
@@ -433,21 +433,21 @@ const UserTxParams& LteAmc::setTxParams(MacNodeId id, const Direction dir, UserT
 const UserTxParams& LteAmc::computeTxParams(MacNodeId id, const Direction dir, GHz carrierFrequency)
 {
     // DEBUG
-    EV << NOW << " LteAmc::computeTxParams --------------::[ START ]::--------------\n";
-    EV << NOW << " LteAmc::computeTxParams CellId: " << cellId_ << "\n";
-    EV << NOW << " LteAmc::computeTxParams NodeId: " << id << "\n";
-    EV << NOW << " LteAmc::computeTxParams Direction: " << dirToA(dir) << "\n";
-    EV << NOW << " LteAmc::computeTxParams - - - - - - - - - - - - - - - - - - - - -\n";
-    EV << NOW << " LteAmc::computeTxParams RB allocation type: " << allocationTypeToA(allocationType_) << "\n";
-    EV << NOW << " LteAmc::computeTxParams - - - - - - - - - - - - - - - - - - - - -\n";
+    EV << "LteAmc::computeTxParams --------------::[ START ]::--------------\n";
+    EV << "LteAmc::computeTxParams CellId: " << cellId_ << "\n";
+    EV << "LteAmc::computeTxParams NodeId: " << id << "\n";
+    EV << "LteAmc::computeTxParams Direction: " << dirToA(dir) << "\n";
+    EV << "LteAmc::computeTxParams - - - - - - - - - - - - - - - - - - - - -\n";
+    EV << "LteAmc::computeTxParams RB allocation type: " << allocationTypeToA(allocationType_) << "\n";
+    EV << "LteAmc::computeTxParams - - - - - - - - - - - - - - - - - - - - -\n";
 
     MacNodeId nh = getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::computeTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::computeTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     const UserTxParams& info = pilot_->computeTxParams(id, dir, carrierFrequency);
-    EV << NOW << " LteAmc::computeTxParams --------------::[  END  ]::--------------\n";
+    EV << "LteAmc::computeTxParams --------------::[  END  ]::--------------\n";
 
     return info;
 }
@@ -465,9 +465,9 @@ unsigned int LteAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks
         return 0;
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bits Node: " << id << "\n";
-    EV << NOW << " LteAmc::blocks2bits Band: " << b << "\n";
-    EV << NOW << " LteAmc::blocks2bits Direction: " << dirToA(dir) << "\n";
+    EV << "LteAmc::blocks2bits Node: " << id << "\n";
+    EV << "LteAmc::blocks2bits Band: " << b << "\n";
+    EV << "LteAmc::blocks2bits Direction: " << dirToA(dir) << "\n";
 
     // Acquiring current user scheduling information
     const UserTxParams& info = computeTxParams(id, dir, carrierFrequency);
@@ -479,7 +479,7 @@ unsigned int LteAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks
     for (Codeword cw = 0; cw < codewords; ++cw) {
         // if CQI == 0 the UE is out of range, thus bits=0
         if (info.readCqiVector().at(cw) == 0) {
-            EV << NOW << " LteAmc::blocks2bits - CQI equal to zero on cw " << cw << ", return no blocks available" << endl;
+            EV << "LteAmc::blocks2bits - CQI equal to zero on cw " << cw << ", return no blocks available" << endl;
             continue;
         }
 
@@ -488,19 +488,19 @@ unsigned int LteAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks
         unsigned int i = (mod == _QPSK ? 0 : (mod == _16QAM ? 9 : (mod == _64QAM ? 15 : 0)));
 
         // DEBUG
-        EV << NOW << " LteAmc::blocks2bits ---::[ Codeword = " << cw << "\n";
-        EV << NOW << " LteAmc::blocks2bits Modulation: " << modToA(mod) << "\n";
-        EV << NOW << " LteAmc::blocks2bits iTbs: " << iTbs << "\n";
-        EV << NOW << " LteAmc::blocks2bits i: " << i << "\n";
-        EV << NOW << " LteAmc::blocks2bits CQI: " << info.readCqiVector().at(cw) << "\n";
+        EV << "LteAmc::blocks2bits ---::[ Codeword = " << cw << "\n";
+        EV << "LteAmc::blocks2bits Modulation: " << modToA(mod) << "\n";
+        EV << "LteAmc::blocks2bits iTbs: " << iTbs << "\n";
+        EV << "LteAmc::blocks2bits i: " << i << "\n";
+        EV << "LteAmc::blocks2bits CQI: " << info.readCqiVector().at(cw) << "\n";
 
         const unsigned int *tbsVect = itbs2tbs(mod, info.readTxMode(), layers.at(cw), iTbs - i);
         bits += tbsVect[blocks - 1];
     }
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bits Resource Blocks: " << blocks << "\n";
-    EV << NOW << " LteAmc::blocks2bits Available space: " << bits << "\n";
+    EV << "LteAmc::blocks2bits Resource Blocks: " << blocks << "\n";
+    EV << "LteAmc::blocks2bits Available space: " << bits << "\n";
 
     return bits;
 }
@@ -514,17 +514,17 @@ unsigned int LteAmc::computeBitsOnNRbs(MacNodeId id, Band b, Codeword cw, unsign
         return 0;
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bits Node: " << id << "\n";
-    EV << NOW << " LteAmc::blocks2bits Band: " << b << "\n";
-    EV << NOW << " LteAmc::blocks2bits Codeword: " << cw << "\n";
-    EV << NOW << " LteAmc::blocks2bits Direction: " << dirToA(dir) << "\n";
+    EV << "LteAmc::blocks2bits Node: " << id << "\n";
+    EV << "LteAmc::blocks2bits Band: " << b << "\n";
+    EV << "LteAmc::blocks2bits Codeword: " << cw << "\n";
+    EV << "LteAmc::blocks2bits Direction: " << dirToA(dir) << "\n";
 
     // Acquiring current user scheduling information
     UserTxParams info = computeTxParams(id, dir, carrierFrequency);
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (info.readCqiVector().at(cw) == 0) {
-        EV << NOW << " LteAmc::blocks2bits - CQI equal to zero, return no blocks available" << endl;
+        EV << "LteAmc::blocks2bits - CQI equal to zero, return no blocks available" << endl;
         return 0;
     }
     unsigned char layers = info.getLayers().at(cw);
@@ -534,60 +534,60 @@ unsigned int LteAmc::computeBitsOnNRbs(MacNodeId id, Band b, Codeword cw, unsign
     unsigned int i = (mod == _QPSK ? 0 : (mod == _16QAM ? 9 : (mod == _64QAM ? 15 : 0)));
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bits Modulation: " << modToA(mod) << "\n";
-    EV << NOW << " LteAmc::blocks2bits iTbs: " << iTbs << "\n";
-    EV << NOW << " LteAmc::blocks2bits i: " << i << "\n";
+    EV << "LteAmc::blocks2bits Modulation: " << modToA(mod) << "\n";
+    EV << "LteAmc::blocks2bits iTbs: " << iTbs << "\n";
+    EV << "LteAmc::blocks2bits i: " << i << "\n";
 
     const unsigned int *tbsVect = itbs2tbs(mod, info.readTxMode(), layers, iTbs - i);
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bits Resource Blocks: " << blocks << "\n";
-    EV << NOW << " LteAmc::blocks2bits Available space: " << tbsVect[blocks - 1] << "\n";
+    EV << "LteAmc::blocks2bits Resource Blocks: " << blocks << "\n";
+    EV << "LteAmc::blocks2bits Available space: " << tbsVect[blocks - 1] << "\n";
 
     return tbsVect[blocks - 1];
 }
 
 unsigned int LteAmc::computeBytesOnNRbs(MacNodeId id, Band b, unsigned int blocks, const Direction dir, GHz carrierFrequency)
 {
-    EV << NOW << " LteAmc::blocks2bytes Node " << id << ", Band " << b << ", direction " << dirToA(dir) << ", blocks " << blocks << "\n";
+    EV << "LteAmc::blocks2bytes Node " << id << ", Band " << b << ", direction " << dirToA(dir) << ", blocks " << blocks << "\n";
 
     unsigned int bits = computeBitsOnNRbs(id, b, blocks, dir, carrierFrequency);
     unsigned int bytes = bits / 8;
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bytes Resource Blocks: " << blocks << "\n";
-    EV << NOW << " LteAmc::blocks2bytes Available space: " << bits << "\n";
-    EV << NOW << " LteAmc::blocks2bytes Available space: " << bytes << "\n";
+    EV << "LteAmc::blocks2bytes Resource Blocks: " << blocks << "\n";
+    EV << "LteAmc::blocks2bytes Available space: " << bits << "\n";
+    EV << "LteAmc::blocks2bytes Available space: " << bytes << "\n";
 
     return bytes;
 }
 
 unsigned int LteAmc::computeBytesOnNRbs(MacNodeId id, Band b, Codeword cw, unsigned int blocks, const Direction dir, GHz carrierFrequency)
 {
-    EV << NOW << " LteAmc::blocks2bytes Node " << id << ", Band " << b << ", Codeword " << cw << ", direction " << dirToA(dir) << ", blocks " << blocks << "\n";
+    EV << "LteAmc::blocks2bytes Node " << id << ", Band " << b << ", Codeword " << cw << ", direction " << dirToA(dir) << ", blocks " << blocks << "\n";
 
     unsigned int bits = computeBitsOnNRbs(id, b, cw, blocks, dir, carrierFrequency);
     unsigned int bytes = bits / 8;
 
     // DEBUG
-    EV << NOW << " LteAmc::blocks2bytes Resource Blocks: " << blocks << "\n";
-    EV << NOW << " LteAmc::blocks2bytes Available space: " << bits << "\n";
-    EV << NOW << " LteAmc::blocks2bytes Available space: " << bytes << "\n";
+    EV << "LteAmc::blocks2bytes Resource Blocks: " << blocks << "\n";
+    EV << "LteAmc::blocks2bytes Available space: " << bits << "\n";
+    EV << "LteAmc::blocks2bytes Available space: " << bytes << "\n";
 
     return bytes;
 }
 
 unsigned int LteAmc::computeBytesOnNRbs_MB(MacNodeId id, Band b, unsigned int blocks, const Direction dir, GHz carrierFrequency)
 {
-    EV << NOW << " LteAmc::computeBytesOnNRbs_MB Node " << id << ", Band " << b << ", direction " << dirToA(dir) << ", blocks " << blocks << "\n";
+    EV << "LteAmc::computeBytesOnNRbs_MB Node " << id << ", Band " << b << ", direction " << dirToA(dir) << ", blocks " << blocks << "\n";
 
     unsigned int bits = computeBitsOnNRbs_MB(id, b, blocks, dir, carrierFrequency);
     unsigned int bytes = bits / 8;
 
     // DEBUG
-    EV << NOW << " LteAmc::computeBytesOnNRbs_MB Resource Blocks: " << blocks << "\n";
-    EV << NOW << " LteAmc::computeBytesOnNRbs_MB Available space: " << bits << "\n";
-    EV << NOW << " LteAmc::computeBytesOnNRbs_MB Available space: " << bytes << "\n";
+    EV << "LteAmc::computeBytesOnNRbs_MB Resource Blocks: " << blocks << "\n";
+    EV << "LteAmc::computeBytesOnNRbs_MB Available space: " << bits << "\n";
+    EV << "LteAmc::computeBytesOnNRbs_MB Available space: " << bytes << "\n";
 
     return bytes;
 }
@@ -601,9 +601,9 @@ unsigned int LteAmc::computeBitsOnNRbs_MB(MacNodeId id, Band b, unsigned int blo
         return 0;
 
     // DEBUG
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB Node: " << id << "\n";
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB Band: " << b << "\n";
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB Direction: " << dirToA(dir) << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB Node: " << id << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB Band: " << b << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB Direction: " << dirToA(dir) << "\n";
 
     Cqi cqi = readMultiBandCqi(id, dir, carrierFrequency)[b];
 
@@ -614,7 +614,7 @@ unsigned int LteAmc::computeBitsOnNRbs_MB(MacNodeId id, Band b, unsigned int blo
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (cqi == 0) {
-        EV << NOW << " LteAmc::computeBitsOnNRbs_MB - CQI equal to zero, return no blocks available" << endl;
+        EV << "LteAmc::computeBitsOnNRbs_MB - CQI equal to zero, return no blocks available" << endl;
         return 0;
     }
 
@@ -623,15 +623,15 @@ unsigned int LteAmc::computeBitsOnNRbs_MB(MacNodeId id, Band b, unsigned int blo
     unsigned int i = (mod == _QPSK ? 0 : (mod == _16QAM ? 9 : (mod == _64QAM ? 15 : 0)));
 
     // DEBUG
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB Modulation: " << modToA(mod) << "\n";
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB iTbs: " << iTbs << "\n";
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB i: " << i << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB Modulation: " << modToA(mod) << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB iTbs: " << iTbs << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB i: " << i << "\n";
 
     const unsigned int *tbsVect = itbs2tbs(mod, TRANSMIT_DIVERSITY, layers[0], iTbs - i);
 
     // DEBUG
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB Resource Blocks: " << blocks << "\n";
-    EV << NOW << " LteAmc::computeBitsOnNRbs_MB Available space: " << tbsVect[blocks - 1] << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB Resource Blocks: " << blocks << "\n";
+    EV << "LteAmc::computeBitsOnNRbs_MB Available space: " << tbsVect[blocks - 1] << "\n";
 
     return tbsVect[blocks - 1];
 }
@@ -639,11 +639,11 @@ unsigned int LteAmc::computeBitsOnNRbs_MB(MacNodeId id, Band b, unsigned int blo
 unsigned int LteAmc::computeBitsPerRbBackground(Cqi cqi, const Direction dir, GHz carrierFrequency)
 {
     // DEBUG
-    EV << NOW << " LteAmc::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << endl;
+    EV << "LteAmc::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << endl;
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (cqi == 0) {
-        EV << NOW << " LteAmc::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
+        EV << "LteAmc::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
         return 0;
     }
 
@@ -651,13 +651,13 @@ unsigned int LteAmc::computeBitsPerRbBackground(Cqi cqi, const Direction dir, GH
     LteMod mod = cqiTable[cqi].mod_;
     unsigned int i = (mod == _QPSK ? 0 : (mod == _16QAM ? 9 : (mod == _64QAM ? 15 : 0)));
 
-    EV << NOW << " LteAmc::computeBitsPerRbBackground Modulation: " << modToA(mod) << " - iTbs: " << iTbs << " i: " << i << endl;
+    EV << "LteAmc::computeBitsPerRbBackground Modulation: " << modToA(mod) << " - iTbs: " << iTbs << " i: " << i << endl;
 
     unsigned char layers = 1;
     const unsigned int *tbsVect = itbs2tbs(mod, TRANSMIT_DIVERSITY, layers, iTbs - i);
     unsigned int blocks = 1;
 
-    EV << NOW << " LteAmc::computeBitsPerRbBackground Available space: " << tbsVect[blocks - 1] << "\n";
+    EV << "LteAmc::computeBitsPerRbBackground Available space: " << tbsVect[blocks - 1] << "\n";
     return tbsVect[blocks - 1];
 }
 
@@ -723,7 +723,7 @@ const UserTxParams& LteAmc::getTxParams(MacNodeId id, const Direction dir, GHz c
 
     MacNodeId nh = getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::getTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::getTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     if (dir == DL)

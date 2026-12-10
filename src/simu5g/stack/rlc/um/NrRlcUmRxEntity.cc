@@ -84,7 +84,7 @@ void NrRlcUmRxEntity::enque(cPacket *pktAux)
 {
     auto pktPdu = check_and_cast<Packet *>(pktAux);
 
-    EV << NOW << " NrRlcUmRxEntity::enque - buffering new PDU" << endl;
+    EV << "NrRlcUmRxEntity::enque - buffering new PDU" << endl;
 
     // Per-PDU delay and throughput, as seen on the air interface (before reassembly).
     totalPduRcvdBytes_ += pktPdu->getByteLength();
@@ -113,7 +113,7 @@ void NrRlcUmRxEntity::enque(cPacket *pktAux)
             recentCompleteSduQueue_.pop_front();
         }
         if (recentCompleteSduSet_.find(sno) != recentCompleteSduSet_.end()) {
-            EV << NOW << " NrRlcUmRxEntity::enqueNr - discarding duplicate complete SDU (snoMainPacket " << sno << ")" << endl;
+            EV << "NrRlcUmRxEntity::enqueNr - discarding duplicate complete SDU (snoMainPacket " << sno << ")" << endl;
             delete pktSdu;
         }
         else {
@@ -172,7 +172,7 @@ void NrRlcUmRxEntity::toPdcpNr(Packet *pktAux)
 
     emit(sentPacketToUpperLayerSignal_, pktAux);
 
-    EV << NOW << " NrRlcUmRxEntity::toPdcp - deliver SDU of " << pktAux->getByteLength() << " bytes to upper layer" << endl;
+    EV << "NrRlcUmRxEntity::toPdcp - deliver SDU of " << pktAux->getByteLength() << " bytes to upper layer" << endl;
     send(pktAux, "out");
 }
 

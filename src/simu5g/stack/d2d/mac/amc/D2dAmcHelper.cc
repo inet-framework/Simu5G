@@ -88,7 +88,7 @@ const LteSummaryFeedback& D2dAmcHelper::getFeedbackD2D(MacNodeId id, Remote ante
     MacNodeId nh = amc_->getServingNodeOrSelf(id);
 
     if (id != nh)
-        EV << NOW << " LteAmc::getFeedbackD2D detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::getFeedbackD2D detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     // The per-carrier history is created lazily, as LteAmc::getHistory() does for UL/DL:
@@ -145,7 +145,7 @@ bool D2dAmcHelper::existTxParamsD2D(MacNodeId id, GHz carrierFrequency)
 {
     MacNodeId nh = amc_->getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::existTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::existTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     if (d2dTxParams_.find(carrierFrequency) == d2dTxParams_.end())
@@ -158,7 +158,7 @@ const UserTxParams& D2dAmcHelper::setTxParamsD2D(MacNodeId id, UserTxParams& inf
 {
     MacNodeId nh = amc_->getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::setTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::setTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     info.setValid(true);
@@ -170,7 +170,7 @@ const UserTxParams& D2dAmcHelper::setTxParamsD2D(MacNodeId id, UserTxParams& inf
      */
 
     // DEBUG
-    EV << NOW << " LteAmc::setTxParams DAS antenna set for user " << id << " is \t";
+    EV << "LteAmc::setTxParams DAS antenna set for user " << id << " is \t";
     for (auto it : info.readAntennaSet()) {
         EV << "[" << dasToA(it) << "]\t";
     }
@@ -189,7 +189,7 @@ const UserTxParams& D2dAmcHelper::getTxParamsD2D(MacNodeId id, GHz carrierFreque
 {
     MacNodeId nh = amc_->getServingNodeOrSelf(id);
     if (id != nh)
-        EV << NOW << " LteAmc::getTxParams detected " << nh << " as next hop for " << id << "\n";
+        EV << "LteAmc::getTxParams detected " << nh << " as next hop for " << id << "\n";
     id = nh;
 
     return d2dTxParams_[carrierFrequency].at(d2dNodeIndex_.at(id));

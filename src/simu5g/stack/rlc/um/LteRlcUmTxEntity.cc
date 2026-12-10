@@ -42,7 +42,7 @@ bool LteRlcUmTxEntity::storeSdu(inet::Packet *pkt)
 
 bool LteRlcUmTxEntity::enque(cPacket *pkt)
 {
-    EV << NOW << " LteRlcUmTxEntity::enque - buffering new SDU  " << endl;
+    EV << "LteRlcUmTxEntity::enque - buffering new SDU  " << endl;
     if (queueSize_ == 0 || queueLength_ + pkt->getByteLength() < queueSize_) {
         // Buffer the SDU in the TX buffer
         sduQueue_.insert(pkt);
@@ -57,7 +57,7 @@ bool LteRlcUmTxEntity::enque(cPacket *pkt)
 
 void LteRlcUmTxEntity::rlcPduMake(int pduLength)
 {
-    EV << NOW << " LteRlcUmTxEntity::rlcPduMake - PDU with size " << pduLength << " requested from MAC" << endl;
+    EV << "LteRlcUmTxEntity::rlcPduMake - PDU with size " << pduLength << " requested from MAC" << endl;
 
     // create the RLC PDU
     auto pkt = new inet::Packet("lteRlcFragment");
@@ -84,11 +84,11 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
             sduLength = fragmentInfo->size;
         }
 
-        EV << NOW << " LteRlcUmTxEntity::rlcPduMake - Next data chunk from the queue, sduSno[" << sduSequenceNumber
+        EV << "LteRlcUmTxEntity::rlcPduMake - Next data chunk from the queue, sduSno[" << sduSequenceNumber
            << "], length[" << sduLength << "]" << endl;
 
         if (pduLength >= sduLength) {
-            EV << NOW << " LteRlcUmTxEntity::rlcPduMake - Add " << sduLength << " bytes to the new SDU, sduSno[" << sduSequenceNumber << "]" << endl;
+            EV << "LteRlcUmTxEntity::rlcPduMake - Add " << sduLength << " bytes to the new SDU, sduSno[" << sduSequenceNumber << "]" << endl;
 
             // add the whole SDU
             if (fragmentInfo) {
@@ -104,15 +104,15 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
             rlcPdu->pushSdu(pkt, sduLength);
             pkt = nullptr;
 
-            EV << NOW << " LteRlcUmTxEntity::rlcPduMake - Pop data chunk from the queue, sduSno[" << sduSequenceNumber << "]" << endl;
+            EV << "LteRlcUmTxEntity::rlcPduMake - Pop data chunk from the queue, sduSno[" << sduSequenceNumber << "]" << endl;
 
             // now, the first SDU in the buffer is not a fragment
             firstIsFragment_ = false;
 
-            EV << NOW << " LteRlcUmTxEntity::rlcPduMake - The new SDU has length " << len << ", left space is " << pduLength << endl;
+            EV << "LteRlcUmTxEntity::rlcPduMake - The new SDU has length " << len << ", left space is " << pduLength << endl;
         }
         else {
-            EV << NOW << " LteRlcUmTxEntity::rlcPduMake - Add " << pduLength << " bytes to the new SDU, sduSno[" << sduSequenceNumber << "]" << endl;
+            EV << "LteRlcUmTxEntity::rlcPduMake - Add " << pduLength << " bytes to the new SDU, sduSno[" << sduSequenceNumber << "]" << endl;
 
             // add partial SDU
             len += pduLength;
@@ -135,20 +135,20 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
             // update SDU in the buffer
             int newLength = sduLength - pduLength;
 
-            EV << NOW << " LteRlcUmTxEntity::rlcPduMake - Data chunk in the queue is now " << newLength << " bytes, sduSno[" << sduSequenceNumber << "]" << endl;
+            EV << "LteRlcUmTxEntity::rlcPduMake - Data chunk in the queue is now " << newLength << " bytes, sduSno[" << sduSequenceNumber << "]" << endl;
 
             pduLength = 0;
 
             // now, the first SDU in the buffer is a fragment
             firstIsFragment_ = true;
 
-            EV << NOW << " LteRlcUmTxEntity::rlcPduMake - The new SDU has length " << len << ", left space is " << pduLength << endl;
+            EV << "LteRlcUmTxEntity::rlcPduMake - The new SDU has length " << len << ", left space is " << pduLength << endl;
         }
     }
 
     if (len == 0) {
         // send an empty (1-bit) message to notify the MAC that there is not enough space
-        EV << NOW << " LteRlcUmTxEntity::rlcPduMake - cannot send PDU with data, pdulength requested by MAC (" << pduLength << "B) is too small." << std::endl;
+        EV << "LteRlcUmTxEntity::rlcPduMake - cannot send PDU with data, pdulength requested by MAC (" << pduLength << "B) is too small." << std::endl;
         pkt->setName("lteRlcFragment (empty)");
         rlcPdu->setChunkLength(inet::b(1)); // send only a bit, minimum size
     }
@@ -179,13 +179,13 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
              */
             if (sduQueue_.isEmpty()) {
                 if (burstStatus_ == ACTIVE) {
-                    EV << NOW << " LteRlcUmTxEntity::burstStatus - ACTIVE -> INACTIVE" << endl;
+                    EV << "LteRlcUmTxEntity::burstStatus - ACTIVE -> INACTIVE" << endl;
                     RlcPduSignalInfo info(drbKey, rlcPdu.get(), STOP);
                     emit(rlcPduCreatedSignal_, &info);
                     burstStatus_ = INACTIVE;
                 }
                 else {
-                    EV << NOW << " LteRlcUmTxEntity::burstStatus - " << burstStatus_ << endl;
+                    EV << "LteRlcUmTxEntity::burstStatus - " << burstStatus_ << endl;
                     RlcPduSignalInfo info(drbKey, rlcPdu.get(), burstStatus_);
                     emit(rlcPduCreatedSignal_, &info);
                 }
@@ -193,12 +193,12 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
             else {
                 if (burstStatus_ == INACTIVE) {
                     burstStatus_ = ACTIVE;
-                    EV << NOW << " LteRlcUmTxEntity::burstStatus - INACTIVE -> ACTIVE" << endl;
+                    EV << "LteRlcUmTxEntity::burstStatus - INACTIVE -> ACTIVE" << endl;
                     RlcPduSignalInfo info(drbKey, rlcPdu.get(), START);
                     emit(rlcPduCreatedSignal_, &info);
                 }
                 else {
-                    EV << NOW << " LteRlcUmTxEntity::burstStatus - burstStatus: " << burstStatus_ << endl;
+                    EV << "LteRlcUmTxEntity::burstStatus - burstStatus: " << burstStatus_ << endl;
                     RlcPduSignalInfo info(drbKey, rlcPdu.get(), burstStatus_);
                     emit(rlcPduCreatedSignal_, &info);
                 }
@@ -209,7 +209,7 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
     // send to MAC layer
     pkt->insertAtFront(rlcPdu);
     pkt->addTagIfAbsent<inet::PacketProtocolTag>()->setProtocol(&LteProtocol::rlc);
-    EV << NOW << " LteRlcUmTxEntity::rlcPduMake - send PDU " << rlcPdu->getPduSequenceNumber() << " with size " << pkt->getByteLength() << " bytes to lower layer" << endl;
+    EV << "LteRlcUmTxEntity::rlcPduMake - send PDU " << rlcPdu->getPduSequenceNumber() << " with size " << pkt->getByteLength() << " bytes to lower layer" << endl;
     send(pkt, "out");
 
     // signal the hook that a PDU has been built (used to notify the D2D mode
@@ -219,7 +219,7 @@ void LteRlcUmTxEntity::rlcPduMake(int pduLength)
 
 void LteRlcUmTxEntity::removeDataFromQueue()
 {
-    EV << NOW << " LteRlcUmTxEntity::removeDataFromQueue - removed SDU " << endl;
+    EV << "LteRlcUmTxEntity::removeDataFromQueue - removed SDU " << endl;
     cPacket *pkt = sduQueue_.back();
     cPacket *retPkt = sduQueue_.remove(pkt);
     queueLength_ -= retPkt->getByteLength();

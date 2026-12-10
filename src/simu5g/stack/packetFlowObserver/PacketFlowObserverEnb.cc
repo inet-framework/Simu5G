@@ -71,14 +71,14 @@ void PacketFlowObserverEnb::initDrbId(DrbKey drbKey, MacNodeId nodeId)
     newDesc.burstState_ = false;
 
     connectionMap_[drbKey] = newDesc;
-    EV_FATAL << NOW << " node id " << nodeId << " " << pfmType << "::initDrbId - initialized drbKey " << drbKey << endl;
+    EV_FATAL << "node id " << nodeId << " " << pfmType << "::initDrbId - initialized drbKey " << drbKey << endl;
 }
 
 void PacketFlowObserverEnb::clearDrbId(DrbKey drbKey)
 {
     if (connectionMap_.find(drbKey) == connectionMap_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::clearDrbId - DRB ID " << drbKey << " not present." << endl;
+        EV_FATAL << pfmType << "::clearDrbId - DRB ID " << drbKey << " not present." << endl;
         return;
     }
     else {
@@ -91,13 +91,13 @@ void PacketFlowObserverEnb::clearDrbId(DrbKey drbKey)
         connectionMap_[drbKey].burstState_ = false;
     }
 
-    EV_FATAL << NOW << " node id " << connectionMap_[drbKey].nodeId_ << " " << pfmType << "::clearDrbId - cleared data structures for drbKey " << drbKey << endl;
+    EV_FATAL << "node id " << connectionMap_[drbKey].nodeId_ << " " << pfmType << "::clearDrbId - cleared data structures for drbKey " << drbKey << endl;
 }
 
 void PacketFlowObserverEnb::clearAllDrbIds()
 {
     connectionMap_.clear();
-    EV_FATAL << NOW << " " << pfmType << "::clearAllDrbIds - cleared data structures for all drbIds " << endl;
+    EV_FATAL << pfmType << "::clearAllDrbIds - cleared data structures for all drbIds " << endl;
 }
 
 void PacketFlowObserverEnb::initPdcpStatus(StatusDescriptor *desc, unsigned int pdcp, unsigned int sduHeaderSize, simtime_t arrivalTime)
@@ -165,7 +165,7 @@ void PacketFlowObserverEnb::insertPdcpSdu(inet::Packet *pdcpPkt)
     StatusDescriptor *desc = &cit->second;
 
     initPdcpStatus(desc, pdcpSno, sduSize, entryTime);
-    EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertPdcpSdu - PDCP status for PDCP PDU SN " << pdcpSno << " added. DRB ID " << drbKey << endl;
+    EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertPdcpSdu - PDCP status for PDCP PDU SN " << pdcpSno << " added. DRB ID " << drbKey << endl;
 
     // add user to delay time map if not already present since many DRB IDs can belong to one nodeId (UE)
     // consider to add at run time in case it is needed
@@ -220,7 +220,7 @@ void PacketFlowObserverEnb::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *r
 
     // get the descriptor for this connection
     StatusDescriptor *desc = &cit->second;
-    EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu - DRB ID " << drbKey << endl;
+    EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu - DRB ID " << drbKey << endl;
 
     unsigned int rlcSno = rlcPdu->getPduSequenceNumber();
 
@@ -238,7 +238,7 @@ void PacketFlowObserverEnb::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *r
         newBurst.burstSize = 0;
         desc->burstStatus_[++(desc->burstId_)] = newBurst;
         desc->burstState_ = true;
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu START burst " << desc->burstId_ << " at: " << newBurst.startBurstTransmission << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu START burst " << desc->burstId_ << " at: " << newBurst.startBurstTransmission << endl;
     }
     else if (status == STOP) {
         if (desc->burstState_ == false)
@@ -255,16 +255,16 @@ void PacketFlowObserverEnb::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *r
         if (!(elapsedTime >= TTI)) {
             // remove the burst structure
             desc->burstStatus_.erase(desc->burstId_);
-            EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu burst " << desc->burstId_ << " deleted " << endl;
+            EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu burst " << desc->burstId_ << " deleted " << endl;
         }
         else {
-            EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu STOP burst " << desc->burstId_ << " at: " << simTime() << endl;
+            EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu STOP burst " << desc->burstId_ << " at: " << simTime() << endl;
         }
     }
     else if (status == INACTIVE) {
         if (desc->burstState_ == true)
             throw cRuntimeError("%s::insertRlcPdu - node %hu and drbKey %s . RLC burst status INACTIVE incompatible with local status %d", pfmType.c_str(), num(desc->nodeId_), drbKey.str().c_str(), desc->burstState_);
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu INACTIVE burst" << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu INACTIVE burst" << endl;
     }
     else if (status == ACTIVE) {
         if (desc->burstState_ == false)
@@ -272,7 +272,7 @@ void PacketFlowObserverEnb::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *r
         auto bsit = desc->burstStatus_.find(desc->burstId_);
         if (bsit == desc->burstStatus_.end())
             throw cRuntimeError("%s::insertRlcPdu - node %hu and drbKey %s . Burst status not found during active burst", pfmType.c_str(), num(desc->nodeId_), drbKey.str().c_str());
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu ACTIVE burst " << desc->burstId_ << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu ACTIVE burst " << desc->burstId_ << endl;
     }
     else {
         throw cRuntimeError("%s::insertRlcPdu RLCBurstStatus not recognized", pfmType.c_str());
@@ -314,7 +314,7 @@ void PacketFlowObserverEnb::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *r
             pit->second.hasArrivedAll = true;
         }
 
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu - drbKey[" << drbKey << "], insert PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu - drbKey[" << drbKey << "], insert PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
     }
 
     if (status == ACTIVE || status == START) {
@@ -330,7 +330,7 @@ void PacketFlowObserverEnb::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *r
         if (bsit == desc->burstStatus_.end())
             throw cRuntimeError("%s::insertRlcPdu - node %hu and drbKey %s . Burst status not found during active burst", pfmType.c_str(), num(desc->nodeId_), drbKey.str().c_str());
         // add rlc to rlc set of the burst and the size
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu - drbKey[" << drbKey << "], insert RLC SDU of size " << rlcSduSize << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::insertRlcPdu - drbKey[" << drbKey << "], insert RLC SDU of size " << rlcSduSize << endl;
 
         bsit->second.rlcPdu[rlcSno] = rlcSduSize;
     }
@@ -379,7 +379,7 @@ void PacketFlowObserverEnb::discardRlcPdu(DrbKey drbKey, unsigned int rlcSno, bo
         // compliant with ETSI 136 314 at 4.1.5.1
 
         if (rit->second.empty() && pit->second.hasArrivedAll && !pit->second.discardedAtMac && !pit->second.sentOverTheAir) {
-            EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::discardRlcPdu - drbKey[" << drbKey << "], discarded PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
+            EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::discardRlcPdu - drbKey[" << drbKey << "], discarded PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
             pktDiscardCounterPerUe_[desc->nodeId_].discarded += 1;
             pktDiscardCounterTotal_.discarded += 1;
         }
@@ -467,14 +467,14 @@ void PacketFlowObserverEnb::macPduArrived(MacNodeId peerId, const LteMacPdu *mac
 
         // get the descriptor for this connection
         StatusDescriptor *desc = &cit->second;
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
 
         // === STEP 1 ==================================================== //
         // === recover the set of RLC PDU SN from the above MAC PDU ID === //
 
         if (macPduId == 0) {
-            EV << NOW << " " << pfmType << "::insertMacPdu - The process does not contain entire SDUs" << endl;
+            EV << pfmType << "::insertMacPdu - The process does not contain entire SDUs" << endl;
             return;
         }
 
@@ -487,7 +487,7 @@ void PacketFlowObserverEnb::macPduArrived(MacNodeId peerId, const LteMacPdu *mac
         // === for each RLC PDU SN, recover the set of RLC SDU (PDCP PDU) SN === //
 
         for (const auto& rlcPduSno : rlcSnoSet) {
-            EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - --> RLC PDU [" << rlcPduSno << "], which contains:" << endl;
+            EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - --> RLC PDU [" << rlcPduSno << "], which contains:" << endl;
 
             auto nit = desc->rlcSdusPerPdu_.find(rlcPduSno);
             if (nit == desc->rlcSdusPerPdu_.end())
@@ -500,7 +500,7 @@ void PacketFlowObserverEnb::macPduArrived(MacNodeId peerId, const LteMacPdu *mac
             // === all PDCP PDU fragments have been transmitted                                    === //
 
             for (const auto& pdcpPduSno : pdcpSnoSet) {
-                EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "]" << endl;
+                EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "]" << endl;
 
                 auto oit = desc->rlcPdusPerSdu_.find(pdcpPduSno);
                 if (oit == desc->rlcPdusPerSdu_.end())
@@ -523,7 +523,7 @@ void PacketFlowObserverEnb::macPduArrived(MacNodeId peerId, const LteMacPdu *mac
                         continue; // SO: no entry time recorded for this SDU - skip
 
                     if (pit->second.hasArrivedAll && !pit->second.discardedAtRlc && !pit->second.discardedAtMac) {
-                        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "] has been completely sent, remove from PDCP buffer" << endl;
+                        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "] has been completely sent, remove from PDCP buffer" << endl;
 
                         auto dit = pdcpDelay_.find(desc->nodeId_);
                         if (dit == pdcpDelay_.end()) {
@@ -533,7 +533,7 @@ void PacketFlowObserverEnb::macPduArrived(MacNodeId peerId, const LteMacPdu *mac
 
                         double time = (simTime() - pit->second.entryTime).dbl();
 
-                        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - PDCP PDU " << pdcpPduSno << " of drbKey " << drbKey << " acknowledged. Delay time: " << time << "s" << endl;
+                        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::macPduArrived - PDCP PDU " << pdcpPduSno << " of drbKey " << drbKey << " acknowledged. Delay time: " << time << "s" << endl;
 
                         dit->second.time += (simTime() - pit->second.entryTime);
 
@@ -576,12 +576,12 @@ void PacketFlowObserverEnb::discardMacPdu(MacNodeId peerId, const LteMacPdu *mac
         }
 
         StatusDescriptor *desc = &cit->second;
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::discardMacPdu - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::discardMacPdu - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
 
-        EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::discardMacPdu - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
+        EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::discardMacPdu - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
 
         if (macPduId == 0) {
-            EV << NOW << " " << pfmType << "::discardMacPdu - The process does not contain entire SDUs" << endl;
+            EV << pfmType << "::discardMacPdu - The process does not contain entire SDUs" << endl;
             return;
         }
 
@@ -624,7 +624,7 @@ void PacketFlowObserverEnb::removePdcpBurstRLC(StatusDescriptor *desc, unsigned 
                 tit->second.time += (simTime() - burstStatus.startBurstTransmission);
                 double tp = ((double)burstStatus.burstSize) / (simTime() - burstStatus.startBurstTransmission).dbl();
 
-                EV_FATAL << NOW << " node id " << desc->nodeId_ << " " << pfmType << "::removePdcpBurst Burst " << burstId << " length " << simTime() - burstStatus.startBurstTransmission << "s, with size " << burstStatus.burstSize << "B -> tput: " << tp << " B/s" << endl;
+                EV_FATAL << "node id " << desc->nodeId_ << " " << pfmType << "::removePdcpBurst Burst " << burstId << " length " << simTime() - burstStatus.startBurstTransmission << "s, with size " << burstStatus.burstSize << "B -> tput: " << tp << " B/s" << endl;
                 desc->burstStatus_.erase(burstId); // remove emptied burst
             }
             break;
@@ -668,7 +668,7 @@ void PacketFlowObserverEnb::grantSent(MacNodeId nodeId, unsigned int grantId)
         if (grant.grantId == grantId)
             throw cRuntimeError("%s::grantSent - grant [%d] for nodeId [%hu] already present", pfmType.c_str(), grantId, num(nodeId));
     }
-    EV_FATAL << NOW << " " << pfmType << "::grantSent - Added grant " << grantId << " for nodeId " << nodeId << endl;
+    EV_FATAL << pfmType << "::grantSent - Added grant " << grantId << " for nodeId " << nodeId << endl;
     ulGrants_[nodeId].push_back(grant);
 }
 
@@ -678,7 +678,7 @@ void PacketFlowObserverEnb::ulMacPduArrived(MacNodeId nodeId, unsigned int grant
         if (it->grantId == grantId) {
 
             simtime_t time = simTime() - it->sendTimestamp;
-            EV_FATAL << NOW << " " << pfmType << "::ulMacPduArrived - TB received from nodeId " << nodeId << " related to grantId " << grantId << " after " << time.dbl() << " seconds" << endl;
+            EV_FATAL << pfmType << "::ulMacPduArrived - TB received from nodeId " << nodeId << " related to grantId " << grantId << " after " << time.dbl() << " seconds" << endl;
             ULPktDelay_[nodeId].pktCount++;
             ULPktDelay_[nodeId].time += time;
 
@@ -689,7 +689,7 @@ void PacketFlowObserverEnb::ulMacPduArrived(MacNodeId nodeId, unsigned int grant
         }
     }
     // this may occur after a handover, when the grant was tracked by the old gNB
-    EV_WARN << NOW << " " << pfmType << "::ulMacPduArrived - grant [" << grantId << "] for nodeId [" << nodeId << "] not present (possibly after handover)" << endl;
+    EV_WARN << pfmType << "::ulMacPduArrived - grant [" << grantId << "] for nodeId [" << nodeId << "] not present (possibly after handover)" << endl;
 }
 
 double PacketFlowObserverEnb::getDelayStatsPerUe(MacNodeId id)
@@ -697,13 +697,13 @@ double PacketFlowObserverEnb::getDelayStatsPerUe(MacNodeId id)
     auto it = pdcpDelay_.find(id);
     if (it == pdcpDelay_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::getDelayStatsPerUe - Delay Stats for Node Id " << id << " not present." << endl;
+        EV_FATAL << pfmType << "::getDelayStatsPerUe - Delay Stats for Node Id " << id << " not present." << endl;
         return 0;
     }
 
     if (it->second.pktCount == 0)
         return 0;
-    EV_FATAL << NOW << " " << pfmType << "::getDelayStatsPerUe - Delay Stats for Node Id " << id << " total time: " << (it->second.time.dbl()) * 1000 << "ms, pktCount: " << it->second.pktCount << endl;
+    EV_FATAL << pfmType << "::getDelayStatsPerUe - Delay Stats for Node Id " << id << " total time: " << (it->second.time.dbl()) * 1000 << "ms, pktCount: " << it->second.pktCount << endl;
     double totalMs = (it->second.time.dbl()) * 1000; // ms
     double delayMean = totalMs / it->second.pktCount;
     return delayMean;
@@ -714,13 +714,13 @@ double PacketFlowObserverEnb::getUlDelayStatsPerUe(MacNodeId id)
     auto it = ULPktDelay_.find(id);
     if (it == ULPktDelay_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::getUlDelayStatsPerUe - Delay Stats for Node Id " << id << " not present." << endl;
+        EV_FATAL << pfmType << "::getUlDelayStatsPerUe - Delay Stats for Node Id " << id << " not present." << endl;
         return 0;
     }
 
     if (it->second.pktCount == 0)
         return 0;
-    EV_FATAL << NOW << " " << pfmType << "::getUlDelayStatsPerUe - Delay Stats for Node Id " << id << " total time: " << (it->second.time.dbl()) * 1000 << "ms, pktCount: " << it->second.pktCount << endl;
+    EV_FATAL << pfmType << "::getUlDelayStatsPerUe - Delay Stats for Node Id " << id << " total time: " << (it->second.time.dbl()) * 1000 << "ms, pktCount: " << it->second.pktCount << endl;
     double totalMs = (it->second.time.dbl()) * 1000; // ms
     double delayMean = totalMs / it->second.pktCount;
     return delayMean;
@@ -731,7 +731,7 @@ void PacketFlowObserverEnb::resetDelayCounterPerUe(MacNodeId id)
     auto it = pdcpDelay_.find(id);
     if (it == pdcpDelay_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::resetDelayCounterPerUe - Delay Stats for Node Id " << id << " not present." << endl;
+        EV_FATAL << pfmType << "::resetDelayCounterPerUe - Delay Stats for Node Id " << id << " not present." << endl;
         return;
     }
 
@@ -743,7 +743,7 @@ void PacketFlowObserverEnb::resetUlDelayCounterPerUe(MacNodeId id)
     auto it = ULPktDelay_.find(id);
     if (it == ULPktDelay_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::resetUlDelayCounterPerUe - Ul Delay Stats for Node Id " << id << " not present." << endl;
+        EV_FATAL << pfmType << "::resetUlDelayCounterPerUe - Ul Delay Stats for Node Id " << id << " not present." << endl;
         return;
     }
 
@@ -755,7 +755,7 @@ double PacketFlowObserverEnb::getThroughputStatsPerUe(MacNodeId id)
     auto it = pdcpThroughput_.find(id);
     if (it == pdcpThroughput_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::getThroughputStatsPerUe - Throughput Stats for Node Id " << id << " not present." << endl;
+        EV_FATAL << pfmType << "::getThroughputStatsPerUe - Throughput Stats for Node Id " << id << " not present." << endl;
         return 0.0;
     }
 
@@ -764,7 +764,7 @@ double PacketFlowObserverEnb::getThroughputStatsPerUe(MacNodeId id)
         return 0.0;
     }
     double throughput = ((double)(it->second.pktSizeCount)) / time;
-    EV_FATAL << NOW << " " << pfmType << "::getThroughputStatsPerUe - Throughput Stats for Node Id " << id << " " << throughput << endl;
+    EV_FATAL << pfmType << "::getThroughputStatsPerUe - Throughput Stats for Node Id " << id << " " << throughput << endl;
     return throughput;
 }
 
@@ -772,7 +772,7 @@ void PacketFlowObserverEnb::resetThroughputCounterPerUe(MacNodeId id)
 {
     auto it = pdcpThroughput_.find(id);
     if (it == pdcpThroughput_.end()) {
-        EV_FATAL << NOW << " " << pfmType << "::resetThroughputCounterPerUe - Throughput Stats for Node Id " << id << " not present." << endl;
+        EV_FATAL << pfmType << "::resetThroughputCounterPerUe - Throughput Stats for Node Id " << id << " not present." << endl;
         return;
     }
     it->second = { 0, 0 };

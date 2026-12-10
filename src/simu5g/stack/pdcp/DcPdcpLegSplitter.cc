@@ -154,7 +154,7 @@ int DcPdcpLegSplitter::selectLeg(const FlowControlInfo *lteInfo)
         }
 
     if (liveLegs == 0) {
-        EV_WARN << NOW << " DcPdcpLegSplitter - no leg of this bearer is available; falling back to leg 0" << endl;
+        EV_WARN << "DcPdcpLegSplitter - no leg of this bearer is available; falling back to leg 0" << endl;
         return 0;
     }
     if (liveLegs == 1)
@@ -237,7 +237,7 @@ void DcPdcpLegSplitter::handleMessage(cMessage *msg)
     // NR, under NE-DC reversed.
     if (legGroups_[leg] == MCG) {
         // anchor leg: ids already correct
-        EV << NOW << " DcPdcpLegSplitter - DRB ID[" << lteInfo->getDrbId() << "] - sending packet to the anchor leg's RLC" << endl;
+        EV << "DcPdcpLegSplitter - DRB ID[" << lteInfo->getDrbId() << "] - sending packet to the anchor leg's RLC" << endl;
         if (hasListeners(pdcpSduSentSignal_) && lteInfo->getDirection() != D2D_MULTI && lteInfo->getDirection() != D2D)
             emit(pdcpSduSentSignal_, pkt);
         emit(sentPacketToLowerLayerSignal_, pkt);
@@ -245,7 +245,7 @@ void DcPdcpLegSplitter::handleMessage(cMessage *msg)
     else if (isUe_) {
         // UE's local secondary stack: translate to that stack's ids for its RLC (the
         // serving node is looked up per packet, so handover is honored)
-        EV << NOW << " DcPdcpLegSplitter - DRB ID[" << lteInfo->getDrbId() << "] - sending packet to the secondary leg's RLC" << endl;
+        EV << "DcPdcpLegSplitter - DRB ID[" << lteInfo->getDrbId() << "] - sending packet to the secondary leg's RLC" << endl;
         MacNodeId scgNodeId = isNrUe(lteInfo->getSourceId()) ? nodeId_ : nrNodeId_;
         ASSERT(scgNodeId != NODEID_NONE);
         lteInfo->setSourceId(scgNodeId);
@@ -257,7 +257,7 @@ void DcPdcpLegSplitter::handleMessage(cMessage *msg)
     else {
         // DC master's remote leg: rewrite to (secondary node, the UE's secondary-stack id)
         // and address the X2 tunnel; the PDU leaves via the DcMux
-        EV << NOW << " DcPdcpLegSplitter - DRB ID[" << lteInfo->getDrbId() << "] - the destination is under the control of a secondary node" << endl;
+        EV << "DcPdcpLegSplitter - DRB ID[" << lteInfo->getDrbId() << "] - the destination is under the control of a secondary node" << endl;
         MacNodeId secondaryNodeId = binder_->getSecondaryNode(nodeId_);
         ASSERT(secondaryNodeId != NODEID_NONE);
         ASSERT(secondaryNodeId != nodeId_);

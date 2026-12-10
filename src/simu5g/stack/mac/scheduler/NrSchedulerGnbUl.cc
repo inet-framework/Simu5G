@@ -50,8 +50,8 @@ bool NrSchedulerGnbUl::checkEligibility(MacNodeId id, Codeword& cw, GHz carrierF
 bool NrSchedulerGnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLim)
 {
     try {
-        EV << NOW << " NrSchedulerGnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------" << endl;
-        EV << NOW << " NrSchedulerGnbUl::rtxschedule eNodeB: " << mac_->getMacCellId() << " - Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
+        EV << "NrSchedulerGnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------" << endl;
+        EV << "NrSchedulerGnbUl::rtxschedule eNodeB: " << mac_->getMacCellId() << " - Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
 
         // retrieving reference to HARQ entities
         HarqRxBuffers *harqQueues = mac_->getHarqRxBuffers(carrierFrequency);
@@ -75,7 +75,7 @@ bool NrSchedulerGnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLi
                 // TODO is there a way to get codewords without calling computeTxParams??
                 unsigned int codewords = txParams.getLayers().size();// get the number of available codewords
 
-                EV << NOW << " NrSchedulerGnbUl::rtxschedule UE: " << nodeId << endl;
+                EV << "NrSchedulerGnbUl::rtxschedule UE: " << nodeId << endl;
 
                 // get the number of HARQ processes
                 unsigned int maxProcesses = currHarq->getProcesses();
@@ -94,7 +94,7 @@ bool NrSchedulerGnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLi
 
                         // skip processes which are not in RTX status
                         if (currProc->getUnitStatus(cw) != RXHARQ_PDU_CORRUPTED) {
-                            EV << NOW << " NrSchedulerGnbUl::rtxschedule UE " << nodeId << " - detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
+                            EV << "NrSchedulerGnbUl::rtxschedule UE " << nodeId << " - detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
                             continue;
                         }
 
@@ -111,7 +111,7 @@ bool NrSchedulerGnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLi
                             mac_->signalProcessForRtx(nodeId, carrierFrequency, UL, false);
                         }
                     }
-                    EV << NOW << "NrSchedulerGnbUl::rtxschedule UE " << nodeId << " - allocated bytes : " << allocatedBytes << endl;
+                    EV << "NrSchedulerGnbUl::rtxschedule UE " << nodeId << " - allocated bytes : " << allocatedBytes << endl;
                 }
             }
         }
@@ -119,8 +119,8 @@ bool NrSchedulerGnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLi
 
         int availableBlocks = allocator_->computeTotalRbs();
 
-        EV << NOW << " NrSchedulerGnbUl::rtxschedule residual OFDM Space: " << availableBlocks << endl;
-        EV << NOW << " NrSchedulerGnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------" << endl;
+        EV << "NrSchedulerGnbUl::rtxschedule residual OFDM Space: " << availableBlocks << endl;
+        EV << "NrSchedulerGnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------" << endl;
 
         return availableBlocks == 0;
     }

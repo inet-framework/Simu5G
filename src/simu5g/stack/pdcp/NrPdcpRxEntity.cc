@@ -45,10 +45,10 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
 
     unsigned int rcvdSno = sequenceNumber;
 
-    EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - processing PDCP SDU with SN[" << rcvdSno << "]" << endl;
+    EV << "NrPdcpRxEntity::handlePdcpSdu - processing PDCP SDU with SN[" << rcvdSno << "]" << endl;
 
     if (!reorderingEnabled_ || outOfOrderDelivery_) { // deliver packet to upper layer
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - Deliver SDU SN[" << rcvdSno << "] to upper layer" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - Deliver SDU SN[" << rcvdSno << "] to upper layer" << endl;
         deliverSduToUpperLayer(pdcpSdu);
         return;
     }
@@ -56,7 +56,7 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
 
     // check if already considered for reordering
     if (rcvdSno < rxWindowDesc_.rxDeliv_) {
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - the SN[" << rcvdSno << "] <  was already considered for reordering. Discard the SDU" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - the SN[" << rcvdSno << "] <  was already considered for reordering. Discard the SDU" << endl;
         delete pdcpSdu;
         return;
     }
@@ -64,14 +64,14 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
     // get the position in the buffer
     int index = rcvdSno - rxWindowDesc_.rxDeliv_;
     if (index >= rxWindowDesc_.windowSize_) {
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - the SN[" << rcvdSno << "] <  is too large with respect to the window size. Advance the window and deliver out-of-sequence SDUs" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - the SN[" << rcvdSno << "] <  is too large with respect to the window size. Advance the window and deliver out-of-sequence SDUs" << endl;
         delete pdcpSdu;
         return;
     }
 
     // check if already received
     if (received_.at(index)) {
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - the SN[" << rcvdSno << "] <  has already been received. Discard the SDU" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - the SN[" << rcvdSno << "] <  has already been received. Discard the SDU" << endl;
         delete pdcpSdu;
         return;
     }
@@ -84,7 +84,7 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
         unsigned int oldRxDeliv = rxWindowDesc_.rxDeliv_;
 
         // this SDU is the next one to be delivered
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - Deliver SDU SN[" << rcvdSno << "] to upper layer" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - Deliver SDU SN[" << rcvdSno << "] to upper layer" << endl;
         deliverSduToUpperLayer(pdcpSdu);
 
         rxWindowDesc_.rxDeliv_++;
@@ -95,7 +95,7 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
             auto *sdu = check_and_cast<Packet *>(sduBuffer_.remove(pos));
             received_.at(pos) = false;
 
-            EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - Deliver SDU buffered at index[" << pos << "] to upper layer" << endl;
+            EV << "NrPdcpRxEntity::handlePdcpSdu - Deliver SDU buffered at index[" << pos << "] to upper layer" << endl;
             deliverSduToUpperLayer(sdu);
 
             rxWindowDesc_.rxDeliv_++;
@@ -107,7 +107,7 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
         // relative to rxDeliv_ as it was before the deliveries above advanced it. Slots at
         // or above that bound are empty already -- nothing beyond rxNext_ has been received
         // -- so the vacated span needs no separate clearing pass.
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - shifting window by " << pos << " positions" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - shifting window by " << pos << " positions" << endl;
         ASSERT(rxWindowDesc_.rxNext_ >= rxWindowDesc_.rxDeliv_);
         for (unsigned int i = pos; i < rxWindowDesc_.rxNext_ - oldRxDeliv; ++i) {
             if (sduBuffer_.get(i) != nullptr)
@@ -119,7 +119,7 @@ void NrPdcpRxEntity::handlePdcpSdu(Packet *pdcpSdu, unsigned int sequenceNumber)
     else {
         // else, buffer SDU
 
-        EV << NOW << " NrPdcpRxEntity::handlePdcpSdu - SDU SN[" << rcvdSno << "] received out of sequence. Buffer at index[" << index << "]" << endl;
+        EV << "NrPdcpRxEntity::handlePdcpSdu - SDU SN[" << rcvdSno << "] received out of sequence. Buffer at index[" << index << "]" << endl;
 
         sduBuffer_.addAt(index, pdcpSdu);
         received_.at(index) = true;
@@ -151,7 +151,7 @@ void NrPdcpRxEntity::handleMessage(cMessage *msg)
     if (msg->isName("timer")) {
         t_reordering_.handle();
 
-        EV << NOW << " NrPdcpRxEntity::handleMessage : t_reordering timer has expired " << endl;
+        EV << "NrPdcpRxEntity::handleMessage : t_reordering timer has expired " << endl;
 
         unsigned int old = rxWindowDesc_.rxDeliv_;
 
@@ -169,7 +169,7 @@ void NrPdcpRxEntity::handleMessage(cMessage *msg)
             unsigned int pos = rxWindowDesc_.rxDeliv_ - old;
             ASSERT(pos < rxWindowDesc_.windowSize_);
             if (received_.at(pos) == true) {
-                EV << NOW << " NrPdcpRxEntity::handleMessage - Deliver SDU buffered at index[" << pos << "] to upper layer" << endl;
+                EV << "NrPdcpRxEntity::handleMessage - Deliver SDU buffered at index[" << pos << "] to upper layer" << endl;
                 auto *sdu = check_and_cast<Packet *>(sduBuffer_.remove(pos));
                 deliverSduToUpperLayer(sdu);
             }
@@ -182,7 +182,7 @@ void NrPdcpRxEntity::handleMessage(cMessage *msg)
             ASSERT(pos < rxWindowDesc_.windowSize_);
             if (received_.at(pos) != true)
                 break;
-            EV << NOW << " NrPdcpRxEntity::handleMessage - Deliver SDU buffered at index[" << pos << "] to upper layer" << endl;
+            EV << "NrPdcpRxEntity::handleMessage - Deliver SDU buffered at index[" << pos << "] to upper layer" << endl;
             auto *sdu = check_and_cast<Packet *>(sduBuffer_.remove(pos));
             deliverSduToUpperLayer(sdu);
 
@@ -195,7 +195,7 @@ void NrPdcpRxEntity::handleMessage(cMessage *msg)
         // a window that drained completely -- offset == windowSize_ -- instead of leaving its
         // received-flags set for the next round to misread as already-received.
         unsigned int offset = rxWindowDesc_.rxDeliv_ - old;
-        EV << NOW << " NrPdcpRxEntity::handleMessage - shifting window by " << offset << " positions" << endl;
+        EV << "NrPdcpRxEntity::handleMessage - shifting window by " << offset << " positions" << endl;
         for (unsigned int i = 0; i < rxWindowDesc_.windowSize_; ++i) {
             unsigned int src = i + offset;
             if (src < rxWindowDesc_.windowSize_) {

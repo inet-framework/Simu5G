@@ -60,20 +60,20 @@ bool LteSchedulerEnbUl::checkEligibility(MacNodeId id, Codeword& cw, GHz carrier
 
 void LteSchedulerEnbUl::updateHarqDescs()
 {
-    EV << NOW << "LteSchedulerEnbUl::updateHarqDescs  cell " << mac_->getMacCellId() << endl;
+    EV << "LteSchedulerEnbUl::updateHarqDescs  cell " << mac_->getMacCellId() << endl;
 
     for (const auto &[harqKey, harqBuffers] : *harqRxBuffers_) {
         for (const auto &[ueKey, ueBuffer] : harqBuffers) {
             auto currentStatus = harqStatus_[harqKey].find(ueKey);
             if (currentStatus != harqStatus_[harqKey].end()) {
-                EV << NOW << "LteSchedulerEnbUl::updateHarqDescs UE " << ueKey << " OLD Current Process is  " << (unsigned int)currentStatus->second << endl;
+                EV << "LteSchedulerEnbUl::updateHarqDescs UE " << ueKey << " OLD Current Process is  " << (unsigned int)currentStatus->second << endl;
                 // updating current acid id
                 currentStatus->second = (currentStatus->second + 1) % (ueBuffer->getProcesses());
 
-                EV << NOW << "LteSchedulerEnbUl::updateHarqDescs UE " << ueKey << " NEW Current Process is " << (unsigned int)currentStatus->second << "(total harq processes " << ueBuffer->getProcesses() << ")" << endl;
+                EV << "LteSchedulerEnbUl::updateHarqDescs UE " << ueKey << " NEW Current Process is " << (unsigned int)currentStatus->second << "(total harq processes " << ueBuffer->getProcesses() << ")" << endl;
             }
             else {
-                EV << NOW << "LteSchedulerEnbUl::updateHarqDescs UE " << ueKey << " initialized the H-ARQ status " << endl;
+                EV << "LteSchedulerEnbUl::updateHarqDescs UE " << ueKey << " initialized the H-ARQ status " << endl;
                 harqStatus_[harqKey][ueKey] = 0;
             }
         }
@@ -82,8 +82,8 @@ void LteSchedulerEnbUl::updateHarqDescs()
 
 bool LteSchedulerEnbUl::racschedule(GHz carrierFrequency, BandLimitVector *bandLim)
 {
-    EV << NOW << " LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------" << endl;
-    EV << NOW << " LteSchedulerEnbUl::racschedule eNodeB: " << mac_->getMacCellId() << " Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
+    EV << "LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------" << endl;
+    EV << "LteSchedulerEnbUl::racschedule eNodeB: " << mac_->getMacCellId() << " Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
 
     // Get number of logical bands
     unsigned int numBands = mac_->getCellInfo()->getNumBands();
@@ -96,11 +96,11 @@ bool LteSchedulerEnbUl::racschedule(GHz carrierFrequency, BandLimitVector *bandL
             // a UE gets one transport block per carrier in a TTI: with a retransmission
             // granted, its request waits for the next TTI
             if (allocatedCws(carrierFrequency, nodeId) > 0) {
-                EV << NOW << " LteSchedulerEnbUl::racschedule RAC for node " << nodeId << " deferred, the node has a grant in this TTI" << endl;
+                EV << "LteSchedulerEnbUl::racschedule RAC for node " << nodeId << " deferred, the node has a grant in this TTI" << endl;
                 continue;
             }
 
-            EV << NOW << " LteSchedulerEnbUl::racschedule handling RAC for node " << nodeId << endl;
+            EV << "LteSchedulerEnbUl::racschedule handling RAC for node " << nodeId << endl;
 
             // apply the allowed-band restriction for this user, on a vector of its own
             BandLimitVector tempBandLim;
@@ -156,7 +156,7 @@ bool LteSchedulerEnbUl::racschedule(GHz carrierFrequency, BandLimitVector *bandL
             }
 
             if (allocation) {
-                EV << NOW << " LteSchedulerEnbUl::racschedule UE: " << nodeId << " Handled RAC ("
+                EV << "LteSchedulerEnbUl::racschedule UE: " << nodeId << " Handled RAC ("
                    << grantedBlocks << " RBs, " << grantedBytes << " B)" << endl;
             }
 
@@ -172,7 +172,7 @@ bool LteSchedulerEnbUl::racschedule(GHz carrierFrequency, BandLimitVector *bandL
                         grantedBlocks = blocks;
                         allocator_->addBlocks(MACRO, b, nodeId, grantedBlocks, minRacBytes);
                         racAllocatedBlocks += grantedBlocks;
-                        EV << NOW << "LteSchedulerEnbUl::racschedule UE: " << nodeId << " Handled RAC (fallback) on band: " << b << endl;
+                        EV << "LteSchedulerEnbUl::racschedule UE: " << nodeId << " Handled RAC (fallback) on band: " << b << endl;
                         allocation = true;
                         break;
                     }
@@ -204,15 +204,15 @@ bool LteSchedulerEnbUl::racschedule(GHz carrierFrequency, BandLimitVector *bandL
     // update available blocks
     unsigned int availableBlocks = numBands - racAllocatedBlocks;
 
-    EV << NOW << " LteSchedulerEnbUl::racschedule racAllocatedBlocks: " << racAllocatedBlocks << " availableBlocks after rac schedule: " << availableBlocks << endl;
-    EV << NOW << " LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------" << endl;
+    EV << "LteSchedulerEnbUl::racschedule racAllocatedBlocks: " << racAllocatedBlocks << " availableBlocks after rac schedule: " << availableBlocks << endl;
+    EV << "LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------" << endl;
 
     return availableBlocks == 0;
 }
 
 void LteSchedulerEnbUl::racscheduleBackground(unsigned int& racAllocatedBlocks, GHz carrierFrequency, BandLimitVector *bandLim)
 {
-    EV << NOW << " LteSchedulerEnbUl::racscheduleBackground - scheduling RAC for background UEs" << endl;
+    EV << "LteSchedulerEnbUl::racscheduleBackground - scheduling RAC for background UEs" << endl;
 
     std::list<MacNodeId> servedRac;
 
@@ -225,7 +225,7 @@ void LteSchedulerEnbUl::racscheduleBackground(unsigned int& racAllocatedBlocks, 
         // get current nodeId
         MacNodeId bgUeId = bgTrafficManager->getBgUeId(*it);
 
-        EV << NOW << " LteSchedulerEnbUl::racscheduleBackground handling RAC for node " << bgUeId << endl;
+        EV << "LteSchedulerEnbUl::racscheduleBackground handling RAC for node " << bgUeId << endl;
 
         BandLimitVector tempBandLim;
         if (bandLim == nullptr) {
@@ -257,7 +257,7 @@ void LteSchedulerEnbUl::racscheduleBackground(unsigned int& racAllocatedBlocks, 
 
                     servedRac.push_back(bgUeId);
 
-                    EV << NOW << "LteSchedulerEnbUl::racscheduleBackground UE: " << bgUeId << "Handled RAC on band: " << b << endl;
+                    EV << "LteSchedulerEnbUl::racscheduleBackground UE: " << bgUeId << "Handled RAC on band: " << b << endl;
 
                     break;
                 }
@@ -298,8 +298,8 @@ unsigned char LteSchedulerEnbUl::findProcessToRetransmit(MacNodeId nodeId, GHz c
 bool LteSchedulerEnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLim)
 {
     try {
-        EV << NOW << " LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------" << endl;
-        EV << NOW << " LteSchedulerEnbUl::rtxschedule eNodeB: " << mac_->getMacCellId() << " Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
+        EV << "LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------" << endl;
+        EV << "LteSchedulerEnbUl::rtxschedule eNodeB: " << mac_->getMacCellId() << " Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
 
         auto freqIt = harqRxBuffers_->find(carrierFrequency);
         if (freqIt != harqRxBuffers_->end()) {
@@ -340,7 +340,7 @@ bool LteSchedulerEnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandL
                         mac_->signalProcessForRtx(nodeId, carrierFrequency, UL, false);
                     }
                 }
-                EV << NOW << "LteSchedulerEnbUl::rtxschedule UE " << nodeId << " allocated bytes : " << allocatedBytes << endl;
+                EV << "LteSchedulerEnbUl::rtxschedule UE " << nodeId << " allocated bytes : " << allocatedBytes << endl;
                 ++it;
             }
         }
@@ -348,9 +348,9 @@ bool LteSchedulerEnbUl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandL
 
         int availableBlocks = allocator_->computeTotalRbs();
 
-        EV << NOW << " LteSchedulerEnbUl::rtxschedule residual OFDM Space: " << availableBlocks << endl;
+        EV << "LteSchedulerEnbUl::rtxschedule residual OFDM Space: " << availableBlocks << endl;
 
-        EV << NOW << " LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------" << endl;
+        EV << "LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------" << endl;
 
         return availableBlocks == 0;
     }
@@ -377,13 +377,13 @@ unsigned int LteSchedulerEnbUl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
         BandLimitVector tempBandLim;
         bandLim = applyAllowedBandLimits(nodeId, direction_, carrierFrequency, bandLim, tempBandLim);
 
-        EV << NOW << "LteSchedulerEnbUl::rtxAcid - Node[" << mac_->getMacNodeId() << ", User[" << nodeId << ", Codeword[ " << cw << "], ACID[" << (unsigned int)acid << "] " << endl;
+        EV << "LteSchedulerEnbUl::rtxAcid - Node[" << mac_->getMacNodeId() << ", User[" << nodeId << ", Codeword[ " << cw << "], ACID[" << (unsigned int)acid << "] " << endl;
 
         LteHarqProcessRx *currentProcess = harqRxBuffers_->at(carrierFrequency).at(nodeId)->getProcess(acid);
 
         if (currentProcess->getUnitStatus(cw) != RXHARQ_PDU_CORRUPTED) {
             // exit if the current active HARQ process is not ready for retransmission
-            EV << NOW << " LteSchedulerEnbUl::rtxAcid User is on ACID " << (unsigned int)acid << " HARQ process is IDLE. No RTX scheduled ." << endl;
+            EV << "LteSchedulerEnbUl::rtxAcid User is on ACID " << (unsigned int)acid << " HARQ process is IDLE. No RTX scheduled ." << endl;
             return 0;
         }
 

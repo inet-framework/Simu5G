@@ -108,7 +108,7 @@ void LteRlcAmRxEntity::enque(Packet *pkt)
     if (pdu->getNumSdu() < 1) {
         // header-only padding PDU: the TX side answered a grant it could not
         // fill (see LteRlcAmTxEntity::sendEmptyPdu()); it carries nothing
-        EV << NOW << " LteRlcAmRxEntity::enque() - discarding padding PDU" << endl;
+        EV << "LteRlcAmRxEntity::enque() - discarding padding PDU" << endl;
         delete pkt;
         return;
     }
@@ -182,7 +182,7 @@ void LteRlcAmRxEntity::enque(Packet *pkt)
     if (!tReorderingTimer_->isScheduled()) {
         bool missingAndHole = (rxBuffer_->getRxNextHighest() == currentRxNext + 1 && hasHoles);
         if (rxBuffer_->getRxNextHighest() > currentRxNext + 1 || missingAndHole) {
-            EV << NOW << " LteRlcAmRxEntity::enque() t_Reordering scheduled" << endl;
+            EV << "LteRlcAmRxEntity::enque() t_Reordering scheduled" << endl;
             scheduleAfter(tReordering_, tReorderingTimer_);
             rxNextStatusTrigger_ = rxBuffer_->getRxNextHighest();
         }
@@ -199,7 +199,7 @@ void LteRlcAmRxEntity::passUpPdu(uint32_t sn)
     FramingInfo fi = pdu->getFramingInfo();
     size_t numSdu = pdu->getNumSdu();
 
-    EV << NOW << " LteRlcAmRxEntity::passUpPdu() consuming AMD PDU sn=" << sn
+    EV << "LteRlcAmRxEntity::passUpPdu() consuming AMD PDU sn=" << sn
        << " with " << numSdu << " SDU chunks, FI=" << fi.toValue() << endl;
 
     for (size_t i = 0; i < numSdu; ++i) {

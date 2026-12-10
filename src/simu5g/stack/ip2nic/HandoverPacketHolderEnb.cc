@@ -155,7 +155,7 @@ void HandoverPacketHolderEnb::toStackBs(Packet *pkt)
 
 void HandoverPacketHolderEnb::triggerHandoverSource(MacNodeId ueId, MacNodeId targetEnb)
 {
-    EV << NOW << " HandoverPacketHolder::triggerHandoverSource - start tunneling of packets destined to " << ueId << " towards eNB " << targetEnb << endl;
+    EV << "HandoverPacketHolder::triggerHandoverSource - start tunneling of packets destined to " << ueId << " towards eNB " << targetEnb << endl;
 
     hoForwarding_[ueId] = targetEnb;
 
@@ -177,7 +177,7 @@ void HandoverPacketHolderEnb::triggerHandoverSource(MacNodeId ueId, MacNodeId ta
 
 void HandoverPacketHolderEnb::triggerHandoverTarget(MacNodeId ueId, MacNodeId sourceEnb)
 {
-    EV << NOW << " HandoverPacketHolder::triggerHandoverTarget - start holding packets destined to " << ueId << endl;
+    EV << "HandoverPacketHolder::triggerHandoverTarget - start holding packets destined to " << ueId << endl;
 
     // reception of handover command from X2
     hoHolding_.insert(ueId);
@@ -275,7 +275,7 @@ void HandoverPacketHolderEnb::releaseHeldDownlink(MacNodeId ueId)
 
 void HandoverPacketHolderEnb::signalHandoverCompleteSource(MacNodeId ueId, MacNodeId targetEnb)
 {
-    EV << NOW << " HandoverPacketHolder::signalHandoverCompleteSource - handover of UE " << ueId << " to eNB " << targetEnb << " completed!" << endl;
+    EV << "HandoverPacketHolder::signalHandoverCompleteSource - handover of UE " << ueId << " to eNB " << targetEnb << " completed!" << endl;
     hoForwarding_.erase(ueId);
 }
 
@@ -305,7 +305,7 @@ void HandoverPacketHolderEnb::signalHandoverCompleteTarget(MacNodeId ueId)
     if (awaitingEndMarker_.find(ueId) == awaitingEndMarker_.end())
         releaseHeldDownlink(ueId);
     else
-        EV << NOW << " HandoverPacketHolder::signalHandoverCompleteTarget - UE " << ueId << ": holding the downlink of the new path until the End Marker" << endl;
+        EV << "HandoverPacketHolder::signalHandoverCompleteTarget - UE " << ueId << ": holding the downlink of the new path until the End Marker" << endl;
 
     hoHolding_.erase(ueId);
 }
@@ -318,7 +318,7 @@ void HandoverPacketHolderEnb::switchDownlinkPath(MacNodeId ueLteId, MacNodeId ue
     // switch, and relays the End Marker after it (TS 23.502 4.9.1.2.2). Otherwise
     // nothing is forwarded, and a wait left over from an earlier handover is void.
     if (fromBaseStation != NODEID_NONE && fromBaseStation != nodeId_ && hoHolding_.find(ueId) != hoHolding_.end()) {
-        EV << NOW << " HandoverPacketHolder::switchDownlinkPath - the downlink of UE " << ueId << " comes here instead of eNB " << fromBaseStation << ", which relays the End Marker" << endl;
+        EV << "HandoverPacketHolder::switchDownlinkPath - the downlink of UE " << ueId << " comes here instead of eNB " << fromBaseStation << ", which relays the End Marker" << endl;
         awaitingEndMarker_.insert(ueId);
     }
     else if (awaitingEndMarker_.erase(ueId) != 0 && hoHolding_.find(ueId) == hoHolding_.end())

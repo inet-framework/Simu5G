@@ -222,7 +222,7 @@ int LteMacUe::macSduRequest()
             else {
                 allocatedBytes[cw] -= bit->second;
 
-                EV << NOW << " LteMacUe::macSduRequest - cid[" << destCid << "] - sdu size[" << bit->second << "B] - " << allocatedBytes[cw] << " bytes left on codeword " << cw << endl;
+                EV << "LteMacUe::macSduRequest - cid[" << destCid << "] - sdu size[" << bit->second << "B] - " << allocatedBytes[cw] << " bytes left on codeword " << cw << endl;
 
                 // NR-SO connections fill the grant with several one-SDU/segment PDUs;
                 // issue one request per planned PDU so the MAC PDU multiplexes them.
@@ -796,7 +796,7 @@ void LteMacUe::handleUpperMessage(cPacket *pktAux)
             // make PDU and BSR (if necessary)
             macPduMake();
             // update current HARQ process id
-            EV << NOW << " LteMacUe::handleMessage - incrementing counter for HARQ processes " << (unsigned int)currentHarq_ << " --> " << (currentHarq_ + 1) % harqProcesses_ << endl;
+            EV << "LteMacUe::handleMessage - incrementing counter for HARQ processes " << (unsigned int)currentHarq_ << " --> " << (currentHarq_ + 1) % harqProcesses_ << endl;
             currentHarq_ = (currentHarq_ + 1) % harqProcesses_;
         }
     }
@@ -818,7 +818,7 @@ void LteMacUe::handleSelfMessage()
         }
     }
 
-    EV << NOW << " LteMacUe::handleSelfMessage " << nodeId_ << " - HARQ process " << (unsigned int)currentHarq_ << endl;
+    EV << "LteMacUe::handleSelfMessage " << nodeId_ << " - HARQ process " << (unsigned int)currentHarq_ << endl;
 
     // no grant available - if user has backlogged data, it will trigger scheduling request
     // no HARQ counter is updated since no transmission is sent.
@@ -830,7 +830,7 @@ void LteMacUe::handleSelfMessage()
     }
 
     if (noSchedulingGrants) {
-        EV << NOW << " LteMacUe::handleSelfMessage " << nodeId_ << " NO configured grant" << endl;
+        EV << "LteMacUe::handleSelfMessage " << nodeId_ << " NO configured grant" << endl;
 
         // if necessary, a RAC request will be sent to obtain a grant
         checkRAC();
@@ -887,7 +887,7 @@ void LteMacUe::handleSelfMessage()
             currentHarq_ = harqProcesses_ - 2;
         }
 
-        EV << NOW << " LteMacUe::handleSelfMessage " << nodeId_ << " entered scheduling" << endl;
+        EV << "LteMacUe::handleSelfMessage " << nodeId_ << " entered scheduling" << endl;
 
         bool retx = false;
 
@@ -999,7 +999,7 @@ void LteMacUe::handleSelfMessage()
 
 void LteMacUe::macHandleGrant(cPacket *pktAux)
 {
-    EV << NOW << " LteMacUe::macHandleGrant - UE [" << nodeId_ << "] - Grant received" << endl;
+    EV << "LteMacUe::macHandleGrant - UE [" << nodeId_ << "] - Grant received" << endl;
 
     auto pkt = check_and_cast<inet::Packet *>(pktAux);
     auto grant = pkt->popAtFront<LteSchedulingGrant>();
@@ -1008,7 +1008,7 @@ void LteMacUe::macHandleGrant(cPacket *pktAux)
     auto userInfo = pkt->getTag<UserControlInfo>();
     GHz carrierFrequency = userInfo->getCarrierFrequency();
 
-    EV << NOW << " LteMacUe::macHandleGrant - Direction: " << dirToA(grant->getDirection()) << " Carrier: " << carrierFrequency << endl;
+    EV << "LteMacUe::macHandleGrant - Direction: " << dirToA(grant->getDirection()) << " Carrier: " << carrierFrequency << endl;
 
     if (schedulingGrant_.find(carrierFrequency) != schedulingGrant_.end() && schedulingGrant_[carrierFrequency] != nullptr) {
         schedulingGrant_[carrierFrequency] = nullptr;
@@ -1022,7 +1022,7 @@ void LteMacUe::macHandleGrant(cPacket *pktAux)
         expirationCounter_[carrierFrequency] = grant->getExpiration();
     }
 
-    EV << NOW << "Node " << nodeId_ << " received grant of blocks " << grant->getTotalGrantedBlocks()
+    EV << "Node " << nodeId_ << " received grant of blocks " << grant->getTotalGrantedBlocks()
        << ", bytes " << grant->getGrantedCwBytes(0) << endl;
 
     // clearing pending RAC requests
@@ -1048,7 +1048,7 @@ void LteMacUe::macHandleRac(cPacket *pktAux)
     else {
         // RAC has failed
         if (++currentRacTry_ >= maxRacTryouts_) {
-            EV << NOW << " UE " << nodeId_ << ", RAC reached max attempts : " << currentRacTry_ << endl;
+            EV << "UE " << nodeId_ << ", RAC reached max attempts : " << currentRacTry_ << endl;
             // no more RAC allowed
             //! TODO flush all buffers here
             // reset RAC counter
@@ -1059,7 +1059,7 @@ void LteMacUe::macHandleRac(cPacket *pktAux)
         else {
             // recompute backoff timer
             racBackoffTimer_ = uniform(minRacBackoff_, maxRacBackoff_);
-            EV << NOW << " UE " << nodeId_ << " RAC attempt failed, backoff extracted : " << racBackoffTimer_ << endl;
+            EV << "UE " << nodeId_ << " RAC attempt failed, backoff extracted : " << racBackoffTimer_ << endl;
         }
     }
     delete pkt;
@@ -1067,7 +1067,7 @@ void LteMacUe::macHandleRac(cPacket *pktAux)
 
 void LteMacUe::checkRAC()
 {
-    EV << NOW << " LteMacUe::checkRAC , UE  " << nodeId_ << ", racTimer : " << racBackoffTimer_ << " maxRacTryOuts : " << maxRacTryouts_
+    EV << "LteMacUe::checkRAC , UE  " << nodeId_ << ", racTimer : " << racBackoffTimer_ << " maxRacTryOuts : " << maxRacTryouts_
        << ", raRespTimer:" << raRespTimer_ << endl;
 
     if (racBackoffTimer_ > 0) {
@@ -1078,20 +1078,20 @@ void LteMacUe::checkRAC()
     if (raRespTimer_ > 0) {
         // decrease RAC response timer
         raRespTimer_--;
-        EV << NOW << " LteMacUe::checkRAC - waiting for previous RAC requests to complete (timer=" << raRespTimer_ << ")" << endl;
+        EV << "LteMacUe::checkRAC - waiting for previous RAC requests to complete (timer=" << raRespTimer_ << ")" << endl;
         return;
     }
 
     if (bsrRtxTimer_ > 0) {
         // decrease BSR timer
         bsrRtxTimer_--;
-        EV << NOW << " LteMacUe::checkRAC - waiting for a grant, BSR RTX timer has not expired yet (timer=" << bsrRtxTimer_ << ")" << endl;
+        EV << "LteMacUe::checkRAC - waiting for a grant, BSR RTX timer has not expired yet (timer=" << bsrRtxTimer_ << ")" << endl;
         return;
     }
 
     //     Avoids double requests whithin same TTI window
     if (racRequested_) {
-        EV << NOW << " LteMacUe::checkRAC - double RAC request" << endl;
+        EV << "LteMacUe::checkRAC - double RAC request" << endl;
         racRequested_ = false;
         return;
     }
@@ -1099,7 +1099,7 @@ void LteMacUe::checkRAC()
     bool trigger = hasBacklog();
 
     if (!trigger)
-        EV << NOW << "UE " << nodeId_ << ", RAC aborted, no data in queues " << endl;
+        EV << "UE " << nodeId_ << ", RAC aborted, no data in queues " << endl;
 
     if ((racRequested_ = trigger)) {
         auto pkt = new Packet("RacRequest");
@@ -1117,7 +1117,7 @@ void LteMacUe::checkRAC()
 
         sendLowerPackets(pkt);
 
-        EV << NOW << " UE  " << nodeId_ << " cell " << cellId_ << " ,RAC request sent to PHY (preamble="
+        EV << "UE  " << nodeId_ << " cell " << cellId_ << " ,RAC request sent to PHY (preamble="
            << racReq->getPreambleIndex() << ")" << endl;
 
         // wait at least "raRespWinStart_" TTIs before another RAC request

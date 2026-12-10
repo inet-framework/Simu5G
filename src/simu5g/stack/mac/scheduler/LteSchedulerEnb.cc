@@ -816,7 +816,7 @@ void LteSchedulerEnb::backlog(MacCid cid)
     if (cid == MacCid(MacNodeId(0), LogicalCid(1)))
         return;
 
-    EV << NOW << " LteSchedulerEnb::backlog CID notified " << cid << endl;
+    EV << "LteSchedulerEnb::backlog CID notified " << cid << endl;
     activeConnectionSet_.insert(cid);
 
     for (auto* schedulerItem : scheduler_)
@@ -1035,7 +1035,7 @@ void LteSchedulerEnb::removeActiveConnections(MacNodeId nodeId)
     for (auto it = activeConnectionSet_.begin(); it != activeConnectionSet_.end(); ) {
         MacCid cid = *it;
         if (cid.getNodeId() == nodeId) {
-            EV << NOW << "LteSchedulerEnb::removeActiveConnections CID removed " << cid << endl;
+            EV << "LteSchedulerEnb::removeActiveConnections CID removed " << cid << endl;
             it = activeConnectionSet_.erase(it);
         }
         else
@@ -1128,9 +1128,9 @@ unsigned int LteSchedulerEnb::allocateRtxBytes(MacNodeId nodeId, Direction dir, 
         if (limit >= 0)
             bandAvailableBytes = limit < (int)bandAvailableBytes ? limit : bandAvailableBytes;
 
-        EV << NOW << " LteSchedulerEnb::allocateRtxBytes BAND " << b << endl;
-        EV << NOW << " LteSchedulerEnb::allocateRtxBytes total bytes:" << bytes << " still to serve: " << toServe << " bytes" << endl;
-        EV << NOW << " LteSchedulerEnb::allocateRtxBytes Available: " << bandAvailableBytes << " bytes" << endl;
+        EV << "LteSchedulerEnb::allocateRtxBytes BAND " << b << endl;
+        EV << "LteSchedulerEnb::allocateRtxBytes total bytes:" << bytes << " still to serve: " << toServe << " bytes" << endl;
+        EV << "LteSchedulerEnb::allocateRtxBytes Available: " << bandAvailableBytes << " bytes" << endl;
 
         unsigned int servedBytes = 0;
         // there's no room on current band for serving the entire request
@@ -1156,7 +1156,7 @@ unsigned int LteSchedulerEnb::allocateRtxBytes(MacNodeId nodeId, Direction dir, 
 
     if (toServe > 0) {
         // process couldn't be served - no sufficient space on available bands
-        EV << NOW << " LteSchedulerEnb::allocateRtxBytes Unavailable space for serving node " << nodeId << " ,HARQ Process " << (unsigned int)acid << " on codeword " << cw << endl;
+        EV << "LteSchedulerEnb::allocateRtxBytes Unavailable space for serving node " << nodeId << " ,HARQ Process " << (unsigned int)acid << " on codeword " << cw << endl;
         return 0;
     }
     else {
@@ -1175,7 +1175,7 @@ unsigned int LteSchedulerEnb::allocateRtxBytes(MacNodeId nodeId, Direction dir, 
             EV << "\t Cw->" << allocatedCw << "/" << MAX_CODEWORDS << endl;
             //! handle multi-codeword allocation
             if (allocatedCw != MAX_CODEWORDS) {
-                EV << NOW << " LteSchedulerEnb::allocateRtxBytes - adding " << assignedBlocks.at(i) << " to band " << b << endl;
+                EV << "LteSchedulerEnb::allocateRtxBytes - adding " << assignedBlocks.at(i) << " to band " << b << endl;
                 allocator_->addBlocks(antenna, b, nodeId, assignedBlocks.at(i), assignedBytes.at(i));
             }
             //! TODO check if ok bandLim->at.limit_.at(cw) = assignedBytes.at(i);
@@ -1192,7 +1192,7 @@ unsigned int LteSchedulerEnb::allocateRtxBytes(MacNodeId nodeId, Direction dir, 
             allocatedCws_[carrierFrequency][nodeId] = 1;
         }
 
-        EV << NOW << " LteSchedulerEnb::allocateRtxBytes HARQ Process " << (unsigned int)acid << " : " << bytes << " bytes served! " << endl;
+        EV << "LteSchedulerEnb::allocateRtxBytes HARQ Process " << (unsigned int)acid << " : " << bytes << " bytes served! " << endl;
 
         served = true;
         return bytes;
@@ -1202,8 +1202,8 @@ unsigned int LteSchedulerEnb::allocateRtxBytes(MacNodeId nodeId, Direction dir, 
 bool LteSchedulerEnb::rtxscheduleBackground(GHz carrierFrequency, BandLimitVector *bandLim)
 {
     try {
-        EV << NOW << " LteSchedulerEnb::rtxscheduleBackground --------------------::[ START RTX-SCHEDULE-BACKGROUND ]::--------------------" << endl;
-        EV << NOW << " LteSchedulerEnb::rtxscheduleBackground Cell: " << mac_->getMacCellId() << " Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
+        EV << "LteSchedulerEnb::rtxscheduleBackground --------------------::[ START RTX-SCHEDULE-BACKGROUND ]::--------------------" << endl;
+        EV << "LteSchedulerEnb::rtxscheduleBackground Cell: " << mac_->getMacCellId() << " Direction: " << (direction_ == UL ? "UL" : "DL") << endl;
 
         // --- Schedule RTX for background UEs --- //
         std::map<MacNodeId, unsigned int> bgScheduledRtx;
@@ -1218,7 +1218,7 @@ bool LteSchedulerEnb::rtxscheduleBackground(GHz carrierFrequency, BandLimitVecto
             unsigned int rtxBytes = scheduleBgRtx(bgUeId, carrierFrequency, cw, bandLim);
             if (rtxBytes > 0)
                 bgScheduledRtx[bgUeId] = rtxBytes;
-            EV << NOW << "LteSchedulerEnb::rtxscheduleBackground BG UE " << bgUeId << " - allocated bytes : " << rtxBytes << endl;
+            EV << "LteSchedulerEnb::rtxscheduleBackground BG UE " << bgUeId << " - allocated bytes : " << rtxBytes << endl;
         }
 
         // consume bytes
@@ -1227,9 +1227,9 @@ bool LteSchedulerEnb::rtxscheduleBackground(GHz carrierFrequency, BandLimitVecto
 
         int availableBlocks = allocator_->computeTotalRbs();
 
-        EV << NOW << " LteSchedulerEnb::rtxscheduleBackground residual OFDM Space: " << availableBlocks << endl;
+        EV << "LteSchedulerEnb::rtxscheduleBackground residual OFDM Space: " << availableBlocks << endl;
 
-        EV << NOW << " LteSchedulerEnb::rtxscheduleBackground --------------------::[  END RTX-SCHEDULE-BACKGROUND ]::--------------------" << endl;
+        EV << "LteSchedulerEnb::rtxscheduleBackground --------------------::[  END RTX-SCHEDULE-BACKGROUND ]::--------------------" << endl;
 
         return availableBlocks == 0;
     }
@@ -1259,7 +1259,7 @@ unsigned int LteSchedulerEnb::scheduleBgRtx(MacNodeId bgUeId, GHz carrierFrequen
             bandLim = &tempBandLim;
         }
 
-        EV << NOW << "LteSchedulerEnb::scheduleBgRtx - Node[" << mac_->getMacNodeId() << ", User[" << bgUeId << "]" << endl;
+        EV << "LteSchedulerEnb::scheduleBgRtx - Node[" << mac_->getMacNodeId() << ", User[" << bgUeId << "]" << endl;
 
         Codeword allocatedCw = 0;
 
@@ -1291,9 +1291,9 @@ unsigned int LteSchedulerEnb::scheduleBgRtx(MacNodeId bgUeId, GHz carrierFrequen
             if (limit >= 0)
                 bandAvailableBytes = limit < (int)bandAvailableBytes ? limit : bandAvailableBytes;
 
-            EV << NOW << " LteSchedulerEnb::scheduleBgRtx BAND " << b << endl;
-            EV << NOW << " LteSchedulerEnb::scheduleBgRtx total bytes:" << queueLength << " still to serve: " << toServe << " bytes" << endl;
-            EV << NOW << " LteSchedulerEnb::scheduleBgRtx Available: " << bandAvailableBytes << " bytes" << endl;
+            EV << "LteSchedulerEnb::scheduleBgRtx BAND " << b << endl;
+            EV << "LteSchedulerEnb::scheduleBgRtx total bytes:" << queueLength << " still to serve: " << toServe << " bytes" << endl;
+            EV << "LteSchedulerEnb::scheduleBgRtx Available: " << bandAvailableBytes << " bytes" << endl;
 
             unsigned int servedBytes = 0;
             // there's no room on current band for serving the entire request
@@ -1321,7 +1321,7 @@ unsigned int LteSchedulerEnb::scheduleBgRtx(MacNodeId bgUeId, GHz carrierFrequen
 
         if (toServe > 0) {
             // process couldn't be served - no sufficient space on available bands
-            EV << NOW << " LteSchedulerEnb::scheduleBgRtx Unavailable space for serving node " << bgUeId << endl;
+            EV << "LteSchedulerEnb::scheduleBgRtx Unavailable space for serving node " << bgUeId << endl;
             return 0;
         }
         else {
@@ -1340,7 +1340,7 @@ unsigned int LteSchedulerEnb::scheduleBgRtx(MacNodeId bgUeId, GHz carrierFrequen
                 EV << "\t Cw->" << allocatedCw << "/" << MAX_CODEWORDS << endl;
                 //! handle multi-codeword allocation
                 if (allocatedCw != MAX_CODEWORDS) {
-                    EV << NOW << " LteSchedulerEnb::scheduleBgRtx - adding " << assignedBlocks.at(i) << " to band " << b << endl;
+                    EV << "LteSchedulerEnb::scheduleBgRtx - adding " << assignedBlocks.at(i) << " to band " << b << endl;
                     allocator_->addBlocks(antenna, b, bgUeId, assignedBlocks.at(i), assignedBytes.at(i));
                 }
             }
@@ -1353,7 +1353,7 @@ unsigned int LteSchedulerEnb::scheduleBgRtx(MacNodeId bgUeId, GHz carrierFrequen
             else
                 allocatedCws_[carrierFrequency][bgUeId] = 1;
 
-            EV << NOW << " LteSchedulerEnb::scheduleBgRtx: " << allocatedBytes << " bytes served! " << endl;
+            EV << "LteSchedulerEnb::scheduleBgRtx: " << allocatedBytes << " bytes served! " << endl;
 
             // update rb map
             allocatedRbMap[antenna] = allocatedRbMapEntry;

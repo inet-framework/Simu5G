@@ -62,7 +62,7 @@ void RlcUmTxEntityBase::handleMessage(cMessage *msg)
 
 void RlcUmTxEntityBase::handleSdu(inet::Packet *pkt)
 {
-    EV << NOW << " RlcUmTxEntity::handleSdu - Received SDU from upper layer, size " << pkt->getByteLength() << "\n";
+    EV << "RlcUmTxEntity::handleSdu - Received SDU from upper layer, size " << pkt->getByteLength() << "\n";
 
     // Add PDCP tracking information (SN, original length, arrival time), read back in
     // rlcPduMake() and by the RX entity
@@ -105,7 +105,7 @@ void RlcUmTxEntityBase::handleMacSduRequest(inet::Packet *pkt)
     auto macSduRequest = pkt->peekAtFront<LteMacSduRequest>();
     unsigned int size = macSduRequest->getSduSize();
 
-    EV << NOW << " RlcUmTxEntity::handleMacSduRequest - MAC requests PDU of size " << size << "\n";
+    EV << "RlcUmTxEntity::handleMacSduRequest - MAC requests PDU of size " << size << "\n";
 
     // do segmentation/concatenation and send a PDU to the lower layer
     rlcPduMake(size);

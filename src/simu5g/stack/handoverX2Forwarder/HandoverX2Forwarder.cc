@@ -123,7 +123,7 @@ void HandoverX2Forwarder::forwardDataToTargetEnb(Packet *datagram, MacNodeId tar
     datagram->insertAtFront(hoMsg);
     datagram->addTagIfAbsent<PacketProtocolTag>()->setProtocol(&LteProtocol::x2ap);
 
-    EV << NOW << " HandoverX2Forwarder::forwardDataToTargetEnb - Send IP datagram to eNB " << targetEnb << endl;
+    EV << "HandoverX2Forwarder::forwardDataToTargetEnb - Send IP datagram to eNB " << targetEnb << endl;
 
     // send to X2 Manager
     send(datagram, x2ManagerOutGate_);
@@ -131,7 +131,7 @@ void HandoverX2Forwarder::forwardDataToTargetEnb(Packet *datagram, MacNodeId tar
 
 void HandoverX2Forwarder::receiveDataFromSourceEnb(Packet *datagram, MacNodeId sourceEnb)
 {
-    EV << NOW << " HandoverX2Forwarder::receiveDataFromSourceEnb - Received IP datagram from eNB " << sourceEnb << endl;
+    EV << "HandoverX2Forwarder::receiveDataFromSourceEnb - Received IP datagram from eNB " << sourceEnb << endl;
 
     // send data to HandoverPacketHolder for transmission
     send(datagram, "tunnelOut");

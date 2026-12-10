@@ -48,7 +48,7 @@ void NrMacUe::handleSelfMessage()
         }
     }
 
-    EV << NOW << "NrMacUe::handleSelfMessage " << nodeId_ << " - HARQ process " << (unsigned int)currentHarq_ << endl;
+    EV << "NrMacUe::handleSelfMessage " << nodeId_ << " - HARQ process " << (unsigned int)currentHarq_ << endl;
 
     // no grant available - if user has backlogged data, it will trigger scheduling request
     // no HARQ counter is updated since no transmission is sent.
@@ -63,7 +63,7 @@ void NrMacUe::handleSelfMessage()
     }
 
     if (noSchedulingGrants) {
-        EV << NOW << " NrMacUe::handleSelfMessage " << nodeId_ << " NO configured grant" << endl;
+        EV << "NrMacUe::handleSelfMessage " << nodeId_ << " NO configured grant" << endl;
         checkRAC();
         // TODO ensure all operations done before return (i.e. move H-ARQ RX purge before this point)
     }
@@ -109,7 +109,7 @@ void NrMacUe::handleSelfMessage()
     scheduleList_.clear();
     requestedSdus_ = 0;
     if (!noSchedulingGrants) { // if a grant is configured
-        EV << NOW << " NrMacUe::handleSelfMessage " << nodeId_ << " entered scheduling" << endl;
+        EV << "NrMacUe::handleSelfMessage " << nodeId_ << " entered scheduling" << endl;
 
         bool retx = false;
 
@@ -227,7 +227,7 @@ void NrMacUe::handleSelfMessage()
 
     // update current HARQ process id, if needed
     if (requestedSdus_ == 0) {
-        EV << NOW << " NrMacUe::handleSelfMessage - incrementing counter for HARQ processes " << (unsigned int)currentHarq_ << " --> " << (currentHarq_ + 1) % harqProcesses_ << endl;
+        EV << "NrMacUe::handleSelfMessage - incrementing counter for HARQ processes " << (unsigned int)currentHarq_ << " --> " << (currentHarq_ + 1) % harqProcesses_ << endl;
         currentHarq_ = (currentHarq_ + 1) % harqProcesses_;
     }
 

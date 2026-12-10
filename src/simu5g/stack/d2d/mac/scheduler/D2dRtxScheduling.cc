@@ -30,7 +30,7 @@ unsigned int D2dRtxScheduling::schedulePerAcidRtxD2D(MacNodeId destId, MacNodeId
         BandLimitVector tempBandLim;
         bandLim = scheduler_->applyAllowedBandLimits(senderId, dir, carrierFrequency, bandLim, tempBandLim);
 
-        EV << NOW << "D2dRtxScheduling::schedulePerAcidRtxD2D - Node[" << scheduler_->mac_->getMacNodeId() << ", User[" << senderId << ", Codeword[ " << cw << "], ACID[" << (unsigned int)acid << "] " << endl;
+        EV << "D2dRtxScheduling::schedulePerAcidRtxD2D - Node[" << scheduler_->mac_->getMacNodeId() << ", User[" << senderId << ", Codeword[ " << cw << "], ACID[" << (unsigned int)acid << "] " << endl;
 
         D2DPair pair(senderId, destId);
 
@@ -41,7 +41,7 @@ unsigned int D2dRtxScheduling::schedulePerAcidRtxD2D(MacNodeId destId, MacNodeId
         LteHarqProcessMirrorD2D *currentProcess = harqBuffersMirrorD2D->at(pair)->getProcess(acid);
         if (currentProcess->getUnitStatus(cw) != TXHARQ_PDU_BUFFERED) {
             // exit if the current active HARQ process is not ready for retransmission
-            EV << NOW << " D2dRtxScheduling::schedulePerAcidRtxD2D User is on ACID " << (unsigned int)acid << " HARQ process is IDLE. No RTX scheduled ." << endl;
+            EV << "D2dRtxScheduling::schedulePerAcidRtxD2D User is on ACID " << (unsigned int)acid << " HARQ process is IDLE. No RTX scheduled ." << endl;
             return 0;
         }
 

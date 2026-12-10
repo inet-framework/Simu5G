@@ -119,7 +119,7 @@ void Ip2Nic::handleMessage(cMessage *msg)
 void Ip2Nic::releaseUe(MacNodeId ueId)
 {
     Enter_Method_Silent();
-    EV << NOW << " Ip2Nic::releaseUe - releasing context for node " << ueId
+    EV << "Ip2Nic::releaseUe - releasing context for node " << ueId
        << " (dropping its future DL/UL traffic)" << endl;
     releasedUes_.insert(ueId);
     // Nothing to purge here: the teardown that follows notifies this module bearer by
@@ -130,7 +130,7 @@ void Ip2Nic::releaseUe(MacNodeId ueId)
 void Ip2Nic::resumeUe(MacNodeId ueId)
 {
     Enter_Method_Silent();
-    EV << NOW << " Ip2Nic::resumeUe - resuming traffic for node " << ueId
+    EV << "Ip2Nic::resumeUe - resuming traffic for node " << ueId
        << " (RRC re-establishment complete)" << endl;
     releasedUes_.erase(ueId);
 }
