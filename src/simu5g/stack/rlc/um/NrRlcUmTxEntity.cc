@@ -39,7 +39,7 @@ bool NrRlcUmTxEntity::storeSdu(inet::Packet *pkt)
 void NrRlcUmTxEntity::rlcPduMake(int pduLength)
 {
     Enter_Method("NrRlcUmTxEntity::rlcPduMake");
-    EV << NOW << " NrRlcUmTxEntity::rlcPduMake - PDU with size " << pduLength << " requested from MAC" << endl;
+    EV << "NrRlcUmTxEntity::rlcPduMake - PDU with size " << pduLength << " requested from MAC" << endl;
     emit(requestedPduSizeSignal_, pduLength);
 
     auto pkt = new inet::Packet("lteRlcFragment");
@@ -61,7 +61,7 @@ void NrRlcUmTxEntity::rlcPduMake(int pduLength)
 
     if (size <= 0) {
         // send an empty (1-bit) message: not enough space to carry data
-        EV << NOW << " NrRlcUmTxEntity::rlcPduMake - grant too small (" << pduLength << "B)" << endl;
+        EV << "NrRlcUmTxEntity::rlcPduMake - grant too small (" << pduLength << "B)" << endl;
         pkt->setName("lteRlcFragment (empty)");
         rlcPdu->setChunkLength(inet::b(1));
         if (flowControlInfo_)
@@ -74,7 +74,7 @@ void NrRlcUmTxEntity::rlcPduMake(int pduLength)
     PendingSegmentUM segment = sduBuffer->getSegmentForGrant(size);
     if (!segment.isValid) {
         // the MAC accounts for an answer to every request: send it an empty (1-bit) one
-        EV << NOW << " NrRlcUmTxEntity::rlcPduMake - buffer empty, wasting grant (" << size << "B)" << endl;
+        EV << "NrRlcUmTxEntity::rlcPduMake - buffer empty, wasting grant (" << size << "B)" << endl;
         emit(wastedGrantedBytesSignal_, size);
         pkt->setName("lteRlcFragment (empty)");
         rlcPdu->setChunkLength(inet::b(1));
@@ -126,7 +126,7 @@ void NrRlcUmTxEntity::rlcPduMake(int pduLength)
         *pkt->addTagIfAbsent<FlowControlInfo>() = *flowControlInfo_;
 
     pkt->insertAtFront(rlcPdu);
-    EV << NOW << " NrRlcUmTxEntity::rlcPduMake - send PDU size " << pkt->getByteLength() << " to lower layer" << endl;
+    EV << "NrRlcUmTxEntity::rlcPduMake - send PDU size " << pkt->getByteLength() << " to lower layer" << endl;
     emit(sentPduSizeSignal_, pkt->getByteLength());
     emit(sentPacketToLowerLayerSignal_, pkt);
     sendPduToMac(pkt);

@@ -61,7 +61,7 @@ Packet *LteHarqProcessRxD2D::createFeedback(Codeword cw)
     if (!result_.at(cw)) {
         if (pduInfo->getDirection() == D2D_MULTI) {
             // if the PDU belongs to a multicast/broadcast connection, then reset the codeword, since there will be no retransmission
-            EV << NOW << " LteHarqProcessRxD2D::createFeedback - PDU for CW " << cw << " belonged to a multicast/broadcast connection. Resetting CW " << endl;
+            EV << "LteHarqProcessRxD2D::createFeedback - PDU for CW " << cw << " belonged to a multicast/broadcast connection. Resetting CW " << endl;
             delete pdu_.at(cw);
             pdu_.at(cw) = nullptr;
             resetCodeword(cw);
@@ -72,7 +72,7 @@ Packet *LteHarqProcessRxD2D::createFeedback(Codeword cw)
 
             EV << "LteHarqProcessRx::createFeedback - TX number " << (unsigned int)transmissions_ << endl;
             if (transmissions_ == (maxHarqRtx_ + 1)) {
-                EV << NOW << " LteHarqProcessRxD2D::createFeedback - max number of TX reached for CW " << cw << ". Resetting CW" << endl;
+                EV << "LteHarqProcessRxD2D::createFeedback - max number of TX reached for CW " << cw << ". Resetting CW" << endl;
 
                 // purge PDU
                 purgeCorruptedPdu(cw);

@@ -46,21 +46,21 @@ void LteSummaryFeedback::print(MacCellId cellId, MacNodeId nodeId,
         const Direction dir, TxMode txm, const char *s) const {
     bool debug = false;
     if (debug) {
-        EV << NOW << " " << s << "     LteSummaryFeedback\n";
-        EV << NOW << " " << s << " CellId: " << cellId << "\n";
-        EV << NOW << " " << s << " NodeId: " << nodeId << "\n";
-        EV << NOW << " " << s << " Direction: " << dirToA(dir) << "\n";
-        EV << NOW << " " << s << " TxMode: " << txModeToA(txm) << "\n";
-        EV << NOW << " " << s << " -------------------------\n";
+        EV << s << "     LteSummaryFeedback\n";
+        EV << s << " CellId: " << cellId << "\n";
+        EV << s << " NodeId: " << nodeId << "\n";
+        EV << s << " Direction: " << dirToA(dir) << "\n";
+        EV << s << " TxMode: " << txModeToA(txm) << "\n";
+        EV << s << " -------------------------\n";
 
         Rank ri = getRi();
         double c = getRiConfidence();
-        EV << NOW << " " << s << " RI = " << ri << " [" << c << "]\n";
+        EV << s << " RI = " << ri << " [" << c << "]\n";
 
         unsigned char codewords = getTotCodewords();
         unsigned char bands = getTotLogicalBands();
         for (Codeword cw = 0; cw < codewords; ++cw) {
-            EV << NOW << " " << s << " CQI[" << cw << "] = {";
+            EV << s << " CQI[" << cw << "] = {";
             if (bands > 0) {
                 EV << getCqi(cw, 0);
                 for (Band b = 1; b < bands; ++b)

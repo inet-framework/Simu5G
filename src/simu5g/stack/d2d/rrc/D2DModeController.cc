@@ -46,14 +46,14 @@ void D2DModeController::resumeDownstreamInPackets(MacNodeId peerId)
 
 bool D2DModeController::isEmptyingTxBuffer(MacNodeId peerId)
 {
-    EV << NOW << " D2DModeController::isEmptyingTxBuffer - peerId " << peerId << endl;
+    EV << "D2DModeController::isEmptyingTxBuffer - peerId " << peerId << endl;
 
     if (peerId == NODEID_NONE || (perPeerTxEntities_.find(peerId) == perPeerTxEntities_.end()))
         return false;
 
     for (auto& entity : perPeerTxEntities_.at(peerId)) {
         if (entity->isEmptyingBuffer()) {
-            EV << NOW << " D2DModeController::isEmptyingTxBuffer - found " << endl;
+            EV << "D2DModeController::isEmptyingTxBuffer - found " << endl;
             return true;
         }
     }

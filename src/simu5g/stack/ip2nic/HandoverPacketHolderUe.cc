@@ -98,7 +98,7 @@ void HandoverPacketHolderUe::toStackUe(Packet *pkt)
 
 void HandoverPacketHolderUe::triggerHandoverUe(MacNodeId newMasterId)
 {
-    EV << NOW << " HandoverPacketHolder::triggerHandoverUe - start holding packets" << endl;
+    EV << "HandoverPacketHolder::triggerHandoverUe - start holding packets" << endl;
 
     if (newMasterId != NODEID_NONE)
         ueHold_ = true;

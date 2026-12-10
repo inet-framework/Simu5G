@@ -244,7 +244,7 @@ void BearerManagement::handleMessage(cMessage *msg)
         // RRCReestablishmentRequest and start T301 (request -> complete).
         MacNodeId peerId = t1->second;
         t311Timers_.erase(t1);
-        EV << NOW << " BearerManagement - RRC re-establishment: T311 done for node " << peerId
+        EV << "BearerManagement - RRC re-establishment: T311 done for node " << peerId
            << ", suitable cell selected; RRCReestablishmentRequest sent, T301 started ("
            << t301_ << "s)" << endl;
         cMessage *t301 = new cMessage("rrcT301");
@@ -261,7 +261,7 @@ void BearerManagement::handleMessage(cMessage *msg)
         t301Timers_.erase(t3);
         if (ip2nicModule_ != nullptr)
             ip2nicModule_->resumeUe(peerId);
-        EV << NOW << " BearerManagement - RRC re-establishment complete for node " << peerId
+        EV << "BearerManagement - RRC re-establishment complete for node " << peerId
            << "; bearer re-establishes on demand, traffic resumes" << endl;
         delete msg;
         return;
@@ -293,7 +293,7 @@ void BearerManagement::notifyBearerReleased(DrbKey key)
 void BearerManagement::scheduleRadioLinkFailure(MacNodeId nodeId, bool nrStack)
 {
     Enter_Method_Silent("scheduleRadioLinkFailure()");
-    EV << NOW << " BearerManagement::scheduleRadioLinkFailure - node " << nodeId
+    EV << "BearerManagement::scheduleRadioLinkFailure - node " << nodeId
        << (nrStack ? " (NR)" : " (LTE)") << endl;
     pendingRlf_.insert({nodeId, nrStack});
     if (!rlfTrigger_) {
@@ -309,7 +309,7 @@ void BearerManagement::scheduleRadioLinkFailure(MacNodeId nodeId, bool nrStack)
 
 void BearerManagement::handleRadioLinkFailure(MacNodeId nodeId, bool nrStack)
 {
-    EV << NOW << " BearerManagement::handleRadioLinkFailure - RLF for node " << nodeId
+    EV << "BearerManagement::handleRadioLinkFailure - RLF for node " << nodeId
        << (nrStack ? " (NR)" : " (LTE)") << endl;
     // Release + tear down the link on BOTH ends, so if RRC re-establishment is enabled the
     // bearer rebuilds fresh, SN-consistent entities on both sides: this end here, the
@@ -325,7 +325,7 @@ void BearerManagement::handleRadioLinkFailure(MacNodeId nodeId, bool nrStack)
 void BearerManagement::releaseLink(MacNodeId peerId)
 {
     Enter_Method_Silent("releaseLink()");
-    EV << NOW << " BearerManagement::releaseLink - releasing link to " << peerId << endl;
+    EV << "BearerManagement::releaseLink - releasing link to " << peerId << endl;
     // UE Context Release: stop traffic at Ip2Nic first, so no packet is pushed at a torn-down
     // bearer (which would otherwise hit PdcpMux's TX-entity assert).
     if (ip2nicModule_ != nullptr) {
@@ -338,7 +338,7 @@ void BearerManagement::releaseLink(MacNodeId peerId)
             cMessage *t311 = new cMessage("rrcT311");
             t311Timers_[t311] = peerId;
             scheduleAfter(t311_, t311);
-            EV << NOW << " BearerManagement::releaseLink - RRC re-establishment: T311 (cell selection) started for node "
+            EV << "BearerManagement::releaseLink - RRC re-establishment: T311 (cell selection) started for node "
                << peerId << " (" << t311_ << "s)" << endl;
         }
     }

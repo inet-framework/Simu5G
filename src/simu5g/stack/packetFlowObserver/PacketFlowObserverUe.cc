@@ -67,7 +67,7 @@ void PacketFlowObserverUe::initDrbId(DrbKey drbKey, MacNodeId nodeId)
     newDesc.macPduPerProcess_.resize(harqProcesses_, 0);
 
     connectionMap_[drbKey] = newDesc;
-    EV_FATAL << NOW << "node id " << nodeId << " " << pfmType << "::initDrbId - initialized drbKey " << drbKey << endl;
+    EV_FATAL << "node id " << nodeId << " " << pfmType << "::initDrbId - initialized drbKey " << drbKey << endl;
 }
 
 void PacketFlowObserverUe::clearDrbId(DrbKey drbKey)
@@ -75,7 +75,7 @@ void PacketFlowObserverUe::clearDrbId(DrbKey drbKey)
     ConnectionMap::iterator it = connectionMap_.find(drbKey);
     if (it == connectionMap_.end()) {
         // this may occur after a handover, when data structures are cleared
-        EV_FATAL << NOW << " " << pfmType << "::clearDrbId - DRB ID " << drbKey << " not present." << endl;
+        EV_FATAL << pfmType << "::clearDrbId - DRB ID " << drbKey << " not present." << endl;
         return;
     }
 
@@ -88,13 +88,13 @@ void PacketFlowObserverUe::clearDrbId(DrbKey drbKey)
     for (int i = 0; i < harqProcesses_; i++)
         desc->macPduPerProcess_[i] = 0;
 
-    EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::clearDrbId - cleared data structures for drbKey " << drbKey << endl;
+    EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::clearDrbId - cleared data structures for drbKey " << drbKey << endl;
 }
 
 void PacketFlowObserverUe::clearAllDrbIds()
 {
     connectionMap_.clear();
-    EV_FATAL << NOW << " " << pfmType << "::clearAllDrbIds - cleared data structures for all drbIds " << endl;
+    EV_FATAL << pfmType << "::clearAllDrbIds - cleared data structures for all drbIds " << endl;
 }
 
 void PacketFlowObserverUe::clearStats()
@@ -152,7 +152,7 @@ void PacketFlowObserverUe::insertPdcpSdu(inet::Packet *pdcpPkt)
     initPdcpStatus(desc, pdcpSno, pdcpSize, arrivalTime);
     pktDiscardCounterTotal_.total += 1;
 
-    EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::insertPdcpSdu - PDCP status for PDCP PDU SN " << pdcpSno << " added. DRB ID " << drbKey << endl;
+    EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::insertPdcpSdu - PDCP status for PDCP PDU SN " << pdcpSno << " added. DRB ID " << drbKey << endl;
 }
 
 void PacketFlowObserverUe::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *rlcPdu, RlcBurstStatus status)
@@ -171,7 +171,7 @@ void PacketFlowObserverUe::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *rl
 
     if (desc->rlcSdusPerPdu_.find(rlcSno) != desc->rlcSdusPerPdu_.end())
         throw cRuntimeError("%s::insertRlcPdu - RLC PDU SN %d already present for DRB %s", pfmType.c_str(), rlcSno, drbKey.str().c_str());
-    EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::insertRlcPdu - DRB ID " << drbKey << endl;
+    EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::insertRlcPdu - DRB ID " << drbKey << endl;
 
     FramingInfo fi = rlcPdu->getFramingInfo();
     for (size_t idx = 0; idx < rlcPdu->getNumSdu(); ++idx) {
@@ -207,7 +207,7 @@ void PacketFlowObserverUe::insertRlcPdu(DrbKey drbKey, const LteRlcUmDataPdu *rl
             pit->second.hasArrivedAll = true;
         }
 
-        EV_FATAL << NOW << " " << pfmType << "::insertRlcPdu - drbKey[" << drbKey << "], insert PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
+        EV_FATAL << pfmType << "::insertRlcPdu - drbKey[" << drbKey << "], insert PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
     }
     EV << "size:" << desc->rlcSdusPerPdu_[rlcSno].size() << endl;
 }
@@ -253,7 +253,7 @@ void PacketFlowObserverUe::discardRlcPdu(DrbKey drbKey, unsigned int rlcSno, boo
         // compliant with ETSI 136 314 at 4.1.5.1
 
         if (rit->second.empty() && pit->second.hasArrivedAll && !pit->second.discardedAtMac && !pit->second.sentOverTheAir) {
-            EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::discardRlcPdu - drbKey[" << drbKey << "], discarded PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
+            EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::discardRlcPdu - drbKey[" << drbKey << "], discarded PDCP PDU " << pdcpSno << " in RLC PDU " << rlcSno << endl;
             pktDiscardCounterTotal_.discarded += 1;
         }
         // if the pdcp was entire and the set of rlc is empty, discard it
@@ -340,13 +340,13 @@ void PacketFlowObserverUe::macPduArrived(MacNodeId peerId, const LteMacPdu *macP
         // get the descriptor for this connection
         StatusDescriptor *desc = &cit->second;
 
-        EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
-        EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
+        EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
+        EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
 
         // === STEP 1 ==================================================== //
         // === recover the set of RLC PDU SN from the above MAC PDU ID === //
         if (macPduId == 0) {
-            EV << NOW << " " << pfmType << "::insertMacPdu - The process does not contain entire SDUs" << endl;
+            EV << pfmType << "::insertMacPdu - The process does not contain entire SDUs" << endl;
             return;
         }
 
@@ -366,7 +366,7 @@ void PacketFlowObserverUe::macPduArrived(MacNodeId peerId, const LteMacPdu *macP
 
         for (auto rlcPduSno : rlcSnoSet) {
             // for each RLC PDU
-            EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - --> RLC PDU [" << rlcPduSno << "], which contains:" << endl;
+            EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - --> RLC PDU [" << rlcPduSno << "], which contains:" << endl;
 
             std::map<unsigned int, SequenceNumberSet>::iterator nit = desc->rlcSdusPerPdu_.find(rlcPduSno);
             if (nit == desc->rlcSdusPerPdu_.end())
@@ -382,7 +382,7 @@ void PacketFlowObserverUe::macPduArrived(MacNodeId peerId, const LteMacPdu *macP
 
             for (auto pdcpPduSno : pdcpSnoSet) {
                 // for each RLC SDU (PDCP PDU), get the set of RLC PDUs where it is included
-                EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "]" << endl;
+                EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "]" << endl;
 
                 std::map<unsigned int, SequenceNumberSet>::iterator oit = desc->rlcPdusPerSdu_.find(pdcpPduSno);
                 if (oit == desc->rlcPdusPerSdu_.end())
@@ -406,13 +406,13 @@ void PacketFlowObserverUe::macPduArrived(MacNodeId peerId, const LteMacPdu *macP
 
                     // set the time for pdcpPduSno
                     if (pit->second.hasArrivedAll && !pit->second.discardedAtRlc && !pit->second.discardedAtMac) { // the whole current pdcp seqNum has been received
-                        EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "] has been completely sent, remove from PDCP buffer" << endl;
+                        EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - ----> PDCP PDU [" << pdcpPduSno << "] has been completely sent, remove from PDCP buffer" << endl;
 
                         double time = (simTime() - pit->second.entryTime).dbl();
                         pdcpDelay.time += time;
                         pdcpDelay.pktCount += 1;
 
-                        EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - PDCP PDU " << pdcpPduSno << " of drbKey " << drbKey << " acknowledged. Delay time: " << time << "s" << endl;
+                        EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::macPduArrived - PDCP PDU " << pdcpPduSno << " of drbKey " << drbKey << " acknowledged. Delay time: " << time << "s" << endl;
 
                         // remove pdcp status
                         oit->second.clear();
@@ -451,14 +451,14 @@ void PacketFlowObserverUe::discardMacPdu(MacNodeId peerId, const LteMacPdu *macP
         // get the descriptor for this connection
         StatusDescriptor *desc = &cit->second;
 
-        EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::discardMacPdu - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
-        EV_FATAL << NOW << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::discardMacPdu - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
+        EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::discardMacPdu - Get MAC PDU ID [" << macPduId << "], which contains:" << endl;
+        EV_FATAL << "node id " << num(desc->nodeId_) - 1025 << " " << pfmType << "::discardMacPdu - MAC PDU " << macPduId << " of drbKey " << drbKey << " arrived." << endl;
 
         // === STEP 1 ==================================================== //
         // === recover the set of RLC PDU SN from the above MAC PDU ID === //
 
         if (macPduId == 0) {
-            EV << NOW << " " << pfmType << "::discardMacPdu - The process does not contain entire SDUs" << endl;
+            EV << pfmType << "::discardMacPdu - The process does not contain entire SDUs" << endl;
             return;
         }
 
@@ -494,7 +494,7 @@ double PacketFlowObserverUe::getDelayStats()
 {
     if (pdcpDelay.pktCount == 0)
         return 0;
-    EV_FATAL << NOW << " " << pfmType << "::getDelayStats- Delay Stats total time: " << pdcpDelay.time.dbl() * 1000 << " pckcount: " << pdcpDelay.pktCount << endl;
+    EV_FATAL << pfmType << "::getDelayStats- Delay Stats total time: " << pdcpDelay.time.dbl() * 1000 << " pckcount: " << pdcpDelay.pktCount << endl;
 
     return (pdcpDelay.time.dbl() * 1000) / pdcpDelay.pktCount;
 }

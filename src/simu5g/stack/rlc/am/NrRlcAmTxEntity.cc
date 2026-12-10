@@ -178,7 +178,7 @@ void NrRlcAmTxEntity::handleMessage(cMessage *msg)
 void NrRlcAmTxEntity::enque(Packet *sdu)
 {
     Enter_Method("NrRlcAmTxEntity::enque()");
-    EV << NOW << " NrRlcAmTxEntity::enque() - inserting new SDU " << sdu << endl;
+    EV << "NrRlcAmTxEntity::enque() - inserting new SDU " << sdu << endl;
 
     delete lteInfo_;
     lteInfo_ = sdu->getTag<FlowControlInfo>()->dup();
@@ -203,11 +203,11 @@ void NrRlcAmTxEntity::enque(Packet *sdu)
 void NrRlcAmTxEntity::sendPdus(int pduSize)
 {
     Enter_Method("NrRlcAmTxEntity::sendPdusNr()");
-    EV << NOW << " NrRlcAmTxEntity::sendPdus() - PDU with size " << pduSize << " requested from MAC" << endl;
+    EV << "NrRlcAmTxEntity::sendPdus() - PDU with size " << pduSize << " requested from MAC" << endl;
     emit(requestedPduSizeSignal_, pduSize);
 
     if (radioLinkFailureDetected_) {
-        EV << NOW << " " << nameEntity_ << " NrRlcAmTxEntity::sendPdus() RLF detected, stopping" << endl;
+        EV << nameEntity_ << " NrRlcAmTxEntity::sendPdus() RLF detected, stopping" << endl;
         sendEmptyPdu();
         return;
     }
@@ -224,7 +224,7 @@ void NrRlcAmTxEntity::sendPdus(int pduSize)
         auto *pktControl = check_and_cast<inet::Packet *>(controlBuffer_.front());
         controlBuffer_.pop_front();
 
-        EV << NOW << " NrRlcAmTxEntity::sendPdus() - sending Control PDU " << pktControl
+        EV << "NrRlcAmTxEntity::sendPdus() - sending Control PDU " << pktControl
            << " with size " << pktControl->getByteLength() << " bytes to lower layer" << endl;
         sendPduToMac(pktControl);
 
@@ -262,7 +262,7 @@ void NrRlcAmTxEntity::sendPdus(int pduSize)
 
     if (!segment.isValid) {
         if (sduBuffer_.empty()) {
-            EV << NOW << " NrRlcAmTxEntity::sendPdus() buffer empty, wasting grant" << endl;
+            EV << "NrRlcAmTxEntity::sendPdus() buffer empty, wasting grant" << endl;
             emit(wastedGrantedBytesSignal_, size);
             sendEmptyPdu();
             return;
@@ -287,7 +287,7 @@ void NrRlcAmTxEntity::sendPdus(int pduSize)
     }
 
     if (!segment.isValid) {
-        EV << NOW << " NrRlcAmTxEntity::sendPdus() no segment fits grant" << endl;
+        EV << "NrRlcAmTxEntity::sendPdus() no segment fits grant" << endl;
         emit(wastedGrantedBytesSignal_, size);
         sendEmptyPdu();
         return;

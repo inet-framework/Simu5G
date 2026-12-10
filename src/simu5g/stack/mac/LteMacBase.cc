@@ -61,7 +61,7 @@ LteMacBase::~LteMacBase()
 
 void LteMacBase::sendUpperPackets(cPacket *pkt)
 {
-    EV << NOW << " LteMacBase::sendUpperPackets, Sending packet " << pkt->getName() << " on port upperLayerOut\n";
+    EV << "LteMacBase::sendUpperPackets, Sending packet " << pkt->getName() << " on port upperLayerOut\n";
     // Send message
     send(pkt, upOutGate_);
     nrToUpper_++;
@@ -70,7 +70,7 @@ void LteMacBase::sendUpperPackets(cPacket *pkt)
 
 void LteMacBase::sendLowerPackets(cPacket *pkt)
 {
-    EV << NOW << " LteMacBase::sendLowerPackets, Sending packet " << pkt->getName() << " on port phyOut\n";
+    EV << "LteMacBase::sendLowerPackets, Sending packet " << pkt->getName() << " on port phyOut\n";
     // Send message
     updateUserTxParam(pkt);
     send(pkt, downOutGate_);
@@ -119,7 +119,7 @@ void LteMacBase::fromPhy(cPacket *pktAux)
     // act on state the release has deleted.
     ASSERT(userInfo->getReceptionStartTime() >= SIMTIME_ZERO);
     if (isFrameOfReleasedLink(src, userInfo->getReceptionStartTime())) {
-        EV << NOW << " Mac::fromPhy: node " << nodeId_ << " - " << pkt->getName() << " of node " << src
+        EV << "Mac::fromPhy: node " << nodeId_ << " - " << pkt->getName() << " of node " << src
            << " was in the air when the link to it was released; not received" << endl;
         delete pkt;
         return;
@@ -133,13 +133,13 @@ void LteMacBase::fromPhy(cPacket *pktAux)
 
         // H-ARQ feedback, send it to TX buffer of source
         HarqTxBuffers::iterator htit = harqTxBuffers_[carrierFreq].find(src);
-        EV << NOW << " Mac::fromPhy: node " << nodeId_ << " Received HARQ Feedback pkt" << endl;
+        EV << "Mac::fromPhy: node " << nodeId_ << " Received HARQ Feedback pkt" << endl;
         if (htit == harqTxBuffers_[carrierFreq].end()) {
             // A feedback for a non-existing HARQ TX buffer is a stale in-flight feedback whose
             // buffer was torn down -- on handover, or after a radio-link-failure teardown /
             // re-establishment. It cannot be processed (the buffer is gone), so drop it
             // gracefully rather than aborting the simulation.
-            EV << NOW << " Mac::fromPhy: node " << nodeId_ << " - stale HARQ feedback for src "
+            EV << "Mac::fromPhy: node " << nodeId_ << " - stale HARQ feedback for src "
                << src << " with no TX buffer (torn down); dropping" << endl;
             return;
         }
@@ -149,17 +149,17 @@ void LteMacBase::fromPhy(cPacket *pktAux)
     }
     else if (userInfo->getFrameType() == FEEDBACKPKT) {
         // Feedback pkt
-        EV << NOW << " Mac::fromPhy: node " << nodeId_ << " Received feedback pkt" << endl;
+        EV << "Mac::fromPhy: node " << nodeId_ << " Received feedback pkt" << endl;
         macHandleFeedbackPkt(pkt);
     }
     else if (userInfo->getFrameType() == GRANTPKT) {
         // Scheduling Grant
-        EV << NOW << " Mac::fromPhy: node " << nodeId_ << " Received Scheduling Grant pkt" << endl;
+        EV << "Mac::fromPhy: node " << nodeId_ << " Received Scheduling Grant pkt" << endl;
         macHandleGrant(pkt);
     }
     else if (userInfo->getFrameType() == DATAPKT) {
         // data packet: insert in proper RX buffer
-        EV << NOW << " Mac::fromPhy: node " << nodeId_ << " Received DATA packet" << endl;
+        EV << "Mac::fromPhy: node " << nodeId_ << " Received DATA packet" << endl;
 
         auto pduAux = pkt->peekAtFront<LteMacPdu>();
         auto pdu = pkt;
@@ -182,7 +182,7 @@ void LteMacBase::fromPhy(cPacket *pktAux)
         }
     }
     else if (userInfo->getFrameType() == RACPKT) {
-        EV << NOW << " Mac::fromPhy: node " << nodeId_ << " Received RAC packet" << endl;
+        EV << "Mac::fromPhy: node " << nodeId_ << " Received RAC packet" << endl;
         macHandleRac(pkt);
     }
     else {
@@ -468,7 +468,7 @@ void LteMacBase::deleteQueues(MacNodeId nodeId)
 void LteMacBase::deleteQueuesRadioLinkFailure(MacNodeId nodeId)
 {
     Enter_Method_Silent();
-    EV << NOW << " LteMacBase::deleteQueuesRadioLinkFailure - RLF teardown for node " << nodeId << endl;
+    EV << "LteMacBase::deleteQueuesRadioLinkFailure - RLF teardown for node " << nodeId << endl;
     // The release does not cut an exchange with RLC short: a request without its answer
     // would leave this tick's schedule naming connections that no longer exist.
     checkSduRequestsAnswered();

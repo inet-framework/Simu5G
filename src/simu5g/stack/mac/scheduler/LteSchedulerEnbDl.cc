@@ -105,7 +105,7 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
         }
     }
 
-    EV << NOW << "LteSchedulerEnbDl::rtxAcid - Node [" << mac_->getMacNodeId() << "], User[" << nodeId << "],  Codeword [" << cw << "]  of [" << codewords << "] , ACID [" << (int)acid << "] " << endl;
+    EV << "LteSchedulerEnbDl::rtxAcid - Node [" << mac_->getMacNodeId() << "], User[" << nodeId << "],  Codeword [" << cw << "]  of [" << codewords << "] , ACID [" << (int)acid << "] " << endl;
 
     // blocks to allocate for each band
     std::vector<unsigned int> assignedBlocks;
@@ -162,9 +162,9 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
         if (limit >= 0 && !limitBl)
             available = limit < (int)available ? limit : available;
 
-        EV << NOW << "LteSchedulerEnbDl::rtxAcid ----- BAND " << b << "-----" << endl;
-        EV << NOW << "LteSchedulerEnbDl::rtxAcid To serve: " << bytes << " bytes" << endl;
-        EV << NOW << "LteSchedulerEnbDl::rtxAcid Available: " << available << " bytes" << endl;
+        EV << "LteSchedulerEnbDl::rtxAcid ----- BAND " << b << "-----" << endl;
+        EV << "LteSchedulerEnbDl::rtxAcid To serve: " << bytes << " bytes" << endl;
+        EV << "LteSchedulerEnbDl::rtxAcid Available: " << available << " bytes" << endl;
 
         unsigned int allocation = 0;
         if (available < bytes) {
@@ -179,7 +179,7 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
         if (allocatedCw == 0) {
             unsigned int blocks = 1;
 
-            EV << NOW << "LteSchedulerEnbDl::rtxAcid Assigned blocks: " << blocks << endl;
+            EV << "LteSchedulerEnbDl::rtxAcid Assigned blocks: " << blocks << endl;
 
             // assign only on the first codeword
             assignedBlocks.push_back(blocks);
@@ -193,7 +193,7 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
 
     if (bytes > 0) {
         // process couldn't be served
-        EV << NOW << "LteSchedulerEnbDl::rtxAcid Cannot serve HARQ Process" << acid << endl;
+        EV << "LteSchedulerEnbDl::rtxAcid Cannot serve HARQ Process" << acid << endl;
         return 0;
     }
 
@@ -214,7 +214,7 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
     signal.first = acid;
     signal.second.push_back(cw);
 
-    EV << NOW << " LteSchedulerEnbDl::rtxAcid HARQ Process " << (int)acid << "  codeword  " << cw << " marking for retransmission " << endl;
+    EV << "LteSchedulerEnbDl::rtxAcid HARQ Process " << (int)acid << "  codeword  " << cw << " marking for retransmission " << endl;
 
     // if allocated codewords is not MAX_CODEWORDS, then there's another allocated codeword, update the codewords variable :
 
@@ -238,7 +238,7 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
 
     bytes = currHarq->pduLength(acid, cw);
 
-    EV << NOW << " LteSchedulerEnbDl::rtxAcid HARQ Process " << (int)acid << "  codeword  " << cw << ", " << bytes << " bytes served!" << endl;
+    EV << "LteSchedulerEnbDl::rtxAcid HARQ Process " << (int)acid << "  codeword  " << cw << ", " << bytes << " bytes served!" << endl;
 
     return bytes;
 }
@@ -246,8 +246,8 @@ unsigned int LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, GHz carrier
 
 bool LteSchedulerEnbDl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandLim)
 {
-    EV << NOW << " LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------" << endl;
-    EV << NOW << " LteSchedulerEnbDl::rtxschedule Cell:  " << mac_->getMacCellId() << " Direction: " << (direction_ == DL ? "DL" : "UL") << endl;
+    EV << "LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------" << endl;
+    EV << "LteSchedulerEnbDl::rtxschedule Cell:  " << mac_->getMacCellId() << " Direction: " << (direction_ == DL ? "DL" : "UL") << endl;
 
     // retrieving reference to HARQ entities
     HarqTxBuffers *harqQueues = mac_->getHarqTxBuffers(carrierFrequency);
@@ -271,7 +271,7 @@ bool LteSchedulerEnbDl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandL
             // TODO SK Get the number of codewords - FIX with correct mapping
             unsigned int codewords = txParams.getLayers().size(); // get the number of available codewords
 
-            EV << NOW << " LteSchedulerEnbDl::rtxschedule  UE: " << nodeId << endl;
+            EV << "LteSchedulerEnbDl::rtxschedule  UE: " << nodeId << endl;
             // get the number of HARQ processes
             unsigned int process = 0;
             unsigned int maxProcesses = currHarq->getNumProcesses();
@@ -285,15 +285,15 @@ bool LteSchedulerEnbDl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandL
 
                     if (allocatedCws_[carrierFrequency][nodeId] == codewords)
                         break;
-                    EV << NOW << " LteSchedulerEnbDl::rtxschedule process " << process << endl;
+                    EV << "LteSchedulerEnbDl::rtxschedule process " << process << endl;
 
                     // skip processes which are not in rtx status
                     if (currProc->getUnitStatus(cw) != TXHARQ_PDU_BUFFERED) {
-                        EV << NOW << " LteSchedulerEnbDl::rtxschedule detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
+                        EV << "LteSchedulerEnbDl::rtxschedule detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
                         continue;
                     }
 
-                    EV << NOW << " LteSchedulerEnbDl::rtxschedule detected RTX Acid: " << process << endl;
+                    EV << "LteSchedulerEnbDl::rtxschedule detected RTX Acid: " << process << endl;
 
                     // Get the bandLimit for the current user
                     bool ret = getBandLimit(&usableBands, nodeId);
@@ -307,7 +307,7 @@ bool LteSchedulerEnbDl::rtxschedule(GHz carrierFrequency, BandLimitVector *bandL
 
                     // if a value different from zero is returned, there was a service
                     if (bytes > 0) {
-                        EV << NOW << " LteSchedulerEnbDl::rtxschedule CODEWORD IS NOW BUSY!!!" << endl;
+                        EV << "LteSchedulerEnbDl::rtxschedule CODEWORD IS NOW BUSY!!!" << endl;
 
                         mac_->signalProcessForRtx(nodeId, carrierFrequency, DL, false);
 

@@ -116,7 +116,7 @@ void BackgroundScheduler::updateAllocation(Direction dir)
             bgUeIndex = *rit;
             bgUeId = bgTrafficManager_->getBgUeId(bgUeIndex);
 
-            EV << NOW << " BackgroundScheduler::updateAllocation - dir[" << dirToA(dir) << "] band[" << b << "] - allocated to ue[" << bgUeId << "]" << endl;
+            EV << "BackgroundScheduler::updateAllocation - dir[" << dirToA(dir) << "] band[" << b << "] - allocated to ue[" << bgUeId << "]" << endl;
 
             // allocate one block
             bandStatus_[dir][b] = 1;
@@ -164,7 +164,7 @@ void BackgroundScheduler::updateAllocation(Direction dir)
             if (dir == UL)
                 ulBandAllocation_[b] = bgUeId;
 
-            EV << NOW << " BackgroundScheduler::updateAllocation - dir[" << dirToA(dir) << "] band[" << b << "] - allocated to ue[" << bgUeId << "] for rtx" << endl;
+            EV << "BackgroundScheduler::updateAllocation - dir[" << dirToA(dir) << "] band[" << b << "] - allocated to ue[" << bgUeId << "] for rtx" << endl;
 
             blocks--;
             b++;
@@ -234,7 +234,7 @@ void BackgroundScheduler::updateAllocation(Direction dir)
             if (dir == UL)
                 ulBandAllocation_[b] = bgUeId;
 
-            EV << NOW << " BackgroundScheduler::updateAllocation - dir[" << dirToA(dir) << "] band[" << b << "] - allocated to ue[" << bgUeId << "]" << endl;
+            EV << "BackgroundScheduler::updateAllocation - dir[" << dirToA(dir) << "] band[" << b << "] - allocated to ue[" << bgUeId << "]" << endl;
 
             blocks--;
             b++;

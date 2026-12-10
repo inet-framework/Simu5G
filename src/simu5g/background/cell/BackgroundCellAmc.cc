@@ -50,11 +50,11 @@ void BackgroundCellAmc::calculateMcsScale()
 unsigned int BackgroundCellAmc::computeBitsPerRbBackground(Cqi cqi, const Direction dir, GHz carrierFrequency)
 {
     // DEBUG
-    EV << NOW << " BackgroundCellAmc::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << endl;
+    EV << "BackgroundCellAmc::computeBitsPerRbBackground CQI: " << cqi << " Direction: " << dirToA(dir) << endl;
 
     // if CQI == 0 the UE is out of range, thus return 0
     if (cqi == 0) {
-        EV << NOW << " BackgroundCellAmc::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
+        EV << "BackgroundCellAmc::computeBitsPerRbBackground - CQI equal to zero, return no bytes available" << endl;
         return 0;
     }
 
@@ -62,13 +62,13 @@ unsigned int BackgroundCellAmc::computeBitsPerRbBackground(Cqi cqi, const Direct
     LteMod mod = cqiTable[cqi].mod_;
     unsigned int i = (mod == _QPSK ? 0 : (mod == _16QAM ? 9 : (mod == _64QAM ? 15 : 0)));
 
-    EV << NOW << " BackgroundCellAmc::computeBitsPerRbBackground Modulation: " << modToA(mod) << " - iTbs: " << iTbs << " i: " << i << endl;
+    EV << "BackgroundCellAmc::computeBitsPerRbBackground Modulation: " << modToA(mod) << " - iTbs: " << iTbs << " i: " << i << endl;
 
     unsigned char layers = 1;
     const unsigned int *tbsVect = itbs2tbs(mod, TRANSMIT_DIVERSITY, layers, iTbs - i);
     unsigned int blocks = 1;
 
-    EV << NOW << " BackgroundCellAmc::computeBitsPerRbBackground Available space: " << tbsVect[blocks - 1] << "\n";
+    EV << "BackgroundCellAmc::computeBitsPerRbBackground Available space: " << tbsVect[blocks - 1] << "\n";
     return tbsVect[blocks - 1];
 }
 

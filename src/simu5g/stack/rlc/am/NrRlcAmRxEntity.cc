@@ -163,7 +163,7 @@ void NrRlcAmRxEntity::enque(Packet *pkt)
     if (!tReassemblyTimer_->isScheduled()) {
         bool missingAndHole = (rxBuffer_->getRxNextHighest() == currentRxNext + 1 && hasHoles);
         if (rxBuffer_->getRxNextHighest() > currentRxNext + 1 || missingAndHole) {
-            EV << NOW << " NrRlcAmRxEntity::enque() t_ReassemblyTimer scheduled" << endl;
+            EV << "NrRlcAmRxEntity::enque() t_ReassemblyTimer scheduled" << endl;
             scheduleAfter(tReassembly_, tReassemblyTimer_);
             rxNextStatusTrigger_ = rxBuffer_->getRxNextHighest();
         }
@@ -185,7 +185,7 @@ void NrRlcAmRxEntity::passUpNr(int seqNum)
     size_t sduLengthPktLen;
     auto sdu = pdu->popSdu(sduLengthPktLen);
     auto sduPdcp = sdu->getTag<PdcpTrackingTag>();
-    EV << NOW << " NrRlcAmRxEntity::passUp() SDU[" << sduPdcp->getPdcpSequenceNumber()
+    EV << "NrRlcAmRxEntity::passUp() SDU[" << sduPdcp->getPdcpSequenceNumber()
        << "] from PDU sn=" << seqNum << endl;
 
     Direction dir = (ackFlowControlInfo_->getDirection() == DL) ? UL : DL;
@@ -221,7 +221,7 @@ void NrRlcAmRxEntity::sendStatusReportNr()
     Enter_Method("sendStatusReport()");
 
     if (tStatusProhibitTimer_->isScheduled()) {
-        EV << NOW << " NrRlcAmRxEntity::sendStatusReport, minimum interval not reached "
+        EV << "NrRlcAmRxEntity::sendStatusReport, minimum interval not reached "
            << tStatusProhibit_ << endl;
         statusReportPending_ = true;
         return;
@@ -247,7 +247,7 @@ void NrRlcAmRxEntity::sendStatusReportNr()
     *pktPdu->addTagIfAbsent<FlowControlInfo>() = *ackFlowControlInfo_;
     pktPdu->insertAtFront(pdu);
 
-    EV << NOW << " NrRlcAmRxEntity::sendStatusReport. Last sent " << lastSentAck_ << endl;
+    EV << "NrRlcAmRxEntity::sendStatusReport. Last sent " << lastSentAck_ << endl;
     bufferControlViaTxEntityNr(pktPdu);
     lastSentAck_ = NOW;
     scheduleAfter(tStatusProhibit_, tStatusProhibitTimer_);

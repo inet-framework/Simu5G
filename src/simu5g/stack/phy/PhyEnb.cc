@@ -255,7 +255,7 @@ void PhyEnb::handleAirFrame(cMessage *msg)
 
 void PhyEnb::requestFeedback(UserControlInfo *lteinfo, AirFrame *frame, Packet *pktAux)
 {
-    EV << NOW << " PhyEnb::requestFeedback " << endl;
+    EV << "PhyEnb::requestFeedback " << endl;
     LteFeedbackDoubleVector fb;
 
     // select the correct channel model according to the carrier frequency

@@ -67,7 +67,7 @@ void D2dModeSelectionBase::handleMessage(cMessage *msg)
 
 void D2dModeSelectionBase::doModeSwitchAtHandover(MacNodeId nodeId, bool handoverCompleted)
 {
-    EV << NOW << " D2dModeSelectionBase::doModeSwitchAtHandover - Force mode switching for UE " << nodeId << " (handover)" << endl;
+    EV << "D2dModeSelectionBase::doModeSwitchAtHandover - Force mode switching for UE " << nodeId << " (handover)" << endl;
 
     LteD2DMode newMode;
     if (handoverCompleted)
@@ -100,7 +100,7 @@ void D2dModeSelectionBase::doModeSwitchAtHandover(MacNodeId nodeId, bool handove
             // update peering map
             d2dBinder_->setD2DMode(srcId, dstId, newMode);
 
-            EV << NOW << " D2dModeSelectionBase::doModeSwitchAtHandover - Flow: " << srcId << " --> " << dstId << " [" << d2dModeToA(newMode) << "]" << endl;
+            EV << "D2dModeSelectionBase::doModeSwitchAtHandover - Flow: " << srcId << " --> " << dstId << " [" << d2dModeToA(newMode) << "]" << endl;
         }
     }
 

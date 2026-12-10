@@ -42,7 +42,7 @@ void LtePdcpRxEntity::initialize(int stage)
 void LtePdcpRxEntity::handlePacketFromLowerLayer(Packet *pkt)
 {
     emit(receivedPacketFromLowerLayerSignal_, pkt);
-    EV << NOW << " LtePdcpRxEntity::handlePacketFromLowerLayer - DRB ID[" << drbId_ << "] - processing packet from RLC layer" << endl;
+    EV << "LtePdcpRxEntity::handlePacketFromLowerLayer - DRB ID[" << drbId_ << "] - processing packet from RLC layer" << endl;
 
     // Extract sequence number from PDCP header before popping it
     auto pdcpHeader = pkt->peekAtFront<LtePdcpHeader>();
@@ -68,7 +68,7 @@ void LtePdcpRxEntity::handlePdcpSdu(Packet *pkt, unsigned int sequenceNumber)
 {
     Enter_Method("LtePdcpRxEntity::handlePdcpSdu");
 
-    EV << NOW << " LtePdcpRxEntity::handlePdcpSdu - processing PDCP SDU with SN[" << sequenceNumber << "]" << endl;
+    EV << "LtePdcpRxEntity::handlePdcpSdu - processing PDCP SDU with SN[" << sequenceNumber << "]" << endl;
 
     // deliver to IP layer
     deliverSduToUpperLayer(pkt);

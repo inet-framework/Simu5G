@@ -134,7 +134,7 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
             if (c.vQueue->isEmpty())
                 soFrontIsContinuation[c.cid] = false; // buffer drained; next SDU is fresh
 
-            EV << NOW << " LcgScheduler::schedule - Node " << mac_->getMacNodeId() << ", " << c.cid
+            EV << "LcgScheduler::schedule - Node " << mac_->getMacNodeId() << ", " << c.cid
                << ": PDU of " << (hdr + payload) << " bytes, remaining grant: " << availableBytes << " bytes" << endl;
             return true;
         }
@@ -172,7 +172,7 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
             c.rlcHeaderCharged = true;
             firstSdu = false;
 
-            EV << NOW << " LcgScheduler::schedule - Node " << mac_->getMacNodeId() << ", " << c.cid
+            EV << "LcgScheduler::schedule - Node " << mac_->getMacNodeId() << ", " << c.cid
                << ": " << served << " bytes of an SDU, remaining grant: " << availableBytes << " bytes" << endl;
             return true;
         }
@@ -221,7 +221,7 @@ ScheduleList& LcgScheduler::schedule(unsigned int availableBytes, Direction gran
             ++start;
         }
 
-        EV << NOW << " LcgScheduler::schedule - Node " << mac_->getMacNodeId() << ", serving LCG " << i
+        EV << "LcgScheduler::schedule - Node " << mac_->getMacNodeId() << ", serving LCG " << i
            << " (" << conns.size() << " backlogged connections), remaining grant: " << availableBytes << " bytes" << endl;
 
         // Serve the group round-robin, one SDU (FI) or one PDU carve (SO) per

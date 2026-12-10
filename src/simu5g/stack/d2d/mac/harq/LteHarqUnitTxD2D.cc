@@ -62,7 +62,7 @@ bool LteHarqUnitTxD2D::pduFeedback(HarqAcknowledgment a)
         sample = 1;
         if (transmissions_ == (maxHarqRtx_ + 1)) {
             // discard
-            EV << NOW << " LteHarqUnitTxD2D::pduFeedback H-ARQ process " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
+            EV << "LteHarqUnitTxD2D::pduFeedback H-ARQ process " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
                << pdu_->getId() << " discarded "
                                 "(max retransmissions reached): " << maxHarqRtx_ << endl;
             removeAllSimu5GTags(pdu_);
@@ -73,7 +73,7 @@ bool LteHarqUnitTxD2D::pduFeedback(HarqAcknowledgment a)
             // pdu_ ready for next transmission
             macOwner_->takeObj(pdu_);
             status_ = TXHARQ_PDU_BUFFERED;
-            EV << NOW << " LteHarqUnitTxD2D::pduFeedback H-ARQ process " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
+            EV << "LteHarqUnitTxD2D::pduFeedback H-ARQ process " << (unsigned int)acid_ << " Codeword " << cw_ << " PDU "
                << pdu_->getId() << " set for RTX " << endl;
         }
     }
@@ -166,7 +166,7 @@ Packet *LteHarqUnitTxD2D::extractPdu()
     auto extractedPdu = pdu_->dup();
     if (lteInfo->getDirection() == D2D_MULTI) {
         // for multicast, there is no feedback to wait, so reset the unit.
-        EV << NOW << " LteHarqUnitTxD2D::extractPdu - the extracted pdu belongs to a multicast/broadcast connection. "
+        EV << "LteHarqUnitTxD2D::extractPdu - the extracted pdu belongs to a multicast/broadcast connection. "
            << "Since the feedback is not expected, reset the unit. " << endl;
         resetUnit();
     }

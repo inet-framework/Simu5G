@@ -48,7 +48,7 @@ LteMacScheduleList *LteSchedulerUeUl::schedule()
     // get the nodeId of the mac owner node
     MacNodeId nodeId = mac_->getMacNodeId();
 
-    EV << NOW << " LteSchedulerUeUl::schedule - Scheduling node " << nodeId << endl;
+    EV << "LteSchedulerUeUl::schedule - Scheduling node " << nodeId << endl;
 
     //! MCW support in UL
     unsigned int codewords = grant->getCodewords();
@@ -61,7 +61,7 @@ LteMacScheduleList *LteSchedulerUeUl::schedule()
     for (Codeword cw = 0; cw < codewords; ++cw) {
         unsigned int availableBytes = grant->getGrantedCwBytes(cw);
 
-        EV << NOW << " LteSchedulerUeUl::schedule - Node " << mac_->getMacNodeId() << " available data from grant is "
+        EV << "LteSchedulerUeUl::schedule - Node " << mac_->getMacNodeId() << " available data from grant is "
            << " blocks " << availableBlocks << " [" << availableBytes << " - Bytes]  on codeword " << cw << endl;
 
         // per codeword LCP scheduler invocation

@@ -38,7 +38,7 @@ void NrPdcpTxEntity::deliverPdcpPdu(Packet *pkt)
     if (getNodeTypeById(nodeId_) == UE) {
         // single-leg NR bearer of an NR UE: NR-leg source id + NR-flavored statistics
         auto lteInfo = pkt->getTagForUpdate<FlowControlInfo>();
-        EV << NOW << " NrPdcpTxEntity::deliverPdcpPdu - DRB ID[" << lteInfo->getDrbId() << "] - sending packet to NR RLC" << endl;
+        EV << "NrPdcpTxEntity::deliverPdcpPdu - DRB ID[" << lteInfo->getDrbId() << "] - sending packet to NR RLC" << endl;
         lteInfo->setSourceId(nrNodeId_);
         if (hasListeners(pdcpSduSentNrSignal_) && lteInfo->getDirection() != D2D_MULTI && lteInfo->getDirection() != D2D) {
             emit(pdcpSduSentNrSignal_, pkt);

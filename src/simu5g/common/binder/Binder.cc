@@ -230,7 +230,7 @@ bool Binder::isNrNodeB(MacNodeId nodeB)
 
 void Binder::unregisterNode(MacNodeId id)
 {
-    EV << NOW << " Binder::unregisterNode - unregistering node " << id << endl;
+    EV << "Binder::unregisterNode - unregistering node " << id << endl;
 
     for (auto it = ipAddressToMacNodeId_.begin(); it != ipAddressToMacNodeId_.end(); ) {
         if (it->second == id) {

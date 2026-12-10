@@ -161,7 +161,7 @@ void LteDrr::updateSchedulingInfo()
 
 void LteDrr::notifyActiveConnection(MacCid cid)
 {
-    EV << NOW << "LteDrr::notify CID: " << cid << endl;
+    EV << "LteDrr::notify CID: " << cid << endl;
     // This is a mirror structure of the active list, used by all the modules that want to know the list of active users.
 
     bool alreadyIn = false;
@@ -173,7 +173,7 @@ void LteDrr::notifyActiveConnection(MacCid cid)
 
     drrMap_[cid].eligible_ = true;
 
-    EV << NOW << "LteSchedulerEnb::notifyDrr active: " << drrMap_[cid].active_ << endl;
+    EV << "LteSchedulerEnb::notifyDrr active: " << drrMap_[cid].active_ << endl;
 }
 
 } //namespace

@@ -80,7 +80,7 @@ void LteMaxCiMultiband::prepareSchedule()
         // Pop the top connection from the list.
         ScoreDesc current = score.top();
 
-        EV << NOW << " LteMaxCiMultiband::schedule scheduling connection " << current.x_ << " with score of " << current.score_ << endl;
+        EV << "LteMaxCiMultiband::schedule scheduling connection " << current.x_ << " with score of " << current.score_ << endl;
 
         // Grant data to that connection.
         bool terminate = false;
@@ -88,7 +88,7 @@ void LteMaxCiMultiband::prepareSchedule()
         bool eligible = true;
         unsigned int granted = requestGrant(current.x_, 4294967295U, terminate, active, eligible);
 
-        EV << NOW << "LteMaxCiMultiband::schedule granted " << granted << " bytes to connection " << current.x_ << endl;
+        EV << "LteMaxCiMultiband::schedule granted " << granted << " bytes to connection " << current.x_ << endl;
 
         // Exit immediately if the terminate flag is set.
         if (terminate) break;
@@ -96,12 +96,12 @@ void LteMaxCiMultiband::prepareSchedule()
         // Pop the descriptor from the score list if the active or eligible flag are clear.
         if (!active || !eligible) {
             score.pop();
-            EV << NOW << "LteMaxCiMultiband::schedule  connection " << current.x_ << " was found ineligible" << endl;
+            EV << "LteMaxCiMultiband::schedule  connection " << current.x_ << " was found ineligible" << endl;
         }
 
         // Set the connection as inactive if indicated by the grant ().
         if (!active) {
-            EV << NOW << "LteMaxCiMultiband::schedule scheduling connection " << current.x_ << " set to inactive " << endl;
+            EV << "LteMaxCiMultiband::schedule scheduling connection " << current.x_ << " set to inactive " << endl;
             carrierActiveConnectionSet_.erase(current.x_);
             activeConnectionTempSet_.erase(current.x_);
         }

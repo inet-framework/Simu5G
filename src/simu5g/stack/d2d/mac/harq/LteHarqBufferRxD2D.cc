@@ -66,7 +66,7 @@ void LteHarqBufferRxD2D::sendFeedback()
                 // create a copy of the feedback to be sent to the eNB
                 auto pkt = check_and_cast<LteHarqProcessRxD2D *>(processes_[i])->createFeedbackMirror(cw);
                 if (pkt == nullptr) {
-                    EV << NOW << "LteHarqBufferRxD2D::sendFeedback - cw " << cw << " of process " << i
+                    EV << "LteHarqBufferRxD2D::sendFeedback - cw " << cw << " of process " << i
                        << " contains a PDU belonging to a multicast/broadcast connection. Don't send feedback mirror." << endl;
                 }
                 else {
@@ -76,7 +76,7 @@ void LteHarqBufferRxD2D::sendFeedback()
                 auto pktHbf = (processes_[i])->createFeedback(cw);
 
                 if (pktHbf == nullptr) {
-                    EV << NOW << "LteHarqBufferRxD2D::sendFeedback - cw " << cw << " of process " << i
+                    EV << "LteHarqBufferRxD2D::sendFeedback - cw " << cw << " of process " << i
                        << " contains a PDU belonging to a multicast/broadcast connection. Don't send feedback." << endl;
                     continue;
                 }

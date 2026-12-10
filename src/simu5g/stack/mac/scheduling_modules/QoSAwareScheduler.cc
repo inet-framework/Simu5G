@@ -112,7 +112,7 @@ void QoSAwareScheduler::prepareSchedule()
     // the map may be empty: profiles arrive with the bearers of the UEs that attach
     ASSERT(drbQosMap_ != nullptr);
 
-    EV << NOW << " QoSAwareScheduler::prepareSchedule" << endl;
+    EV << "QoSAwareScheduler::prepareSchedule" << endl;
 
     grantedBytes_.clear();
     activeConnectionTempSet_ = *activeConnectionSet_;
@@ -124,7 +124,7 @@ void QoSAwareScheduler::prepareSchedule()
     std::map<MacCid, CidInfo> cidInfo;
 
     for (const auto& cid : carrierActiveConnectionSet_) {
-        EV << NOW << " QoSAwareScheduler::CID--->"<< cid << endl;
+        EV << "QoSAwareScheduler::CID--->"<< cid << endl;
         MacNodeId nodeId = cid.getNodeId();
         grantedBytes_[cid] = 0;
 
@@ -151,7 +151,7 @@ void QoSAwareScheduler::prepareSchedule()
         const DrbQosProfile *qos = getDrbQosForCid(cid);
         double qosWeight = qos ? computeQosWeight(*qos) : 1.0;
 
-        EV << NOW << " QoSAwareScheduler::Cid: "<< cid << " QoS Weight: " << qosWeight << endl;
+        EV << "QoSAwareScheduler::Cid: "<< cid << " QoS Weight: " << qosWeight << endl;
         if (!pfRate_.count(cid)) pfRate_[cid] = 0;
 
         double s = 0.0;
@@ -192,7 +192,7 @@ void QoSAwareScheduler::prepareSchedule()
             ? cidInfo[cid].score / totalScore
             : 1.0 / bestCidPerNode.size();
         grantQuota[node] = std::max(1u, static_cast<unsigned int>(cidInfo[cid].availableBytes * share));
-        EV << NOW << " QoSAwareScheduler::Quota node=" << node << " cid=" << cid
+        EV << "QoSAwareScheduler::Quota node=" << node << " cid=" << cid
            << " score=" << cidInfo[cid].score << " share=" << share
            << " quota=" << grantQuota[node] << "B" << endl;
     }
@@ -216,7 +216,7 @@ void QoSAwareScheduler::prepareSchedule()
         unsigned int granted = requestGrant(cid, limit, terminate, active, eligible);
         grantedBytes_[cid] += granted;
 
-        EV << NOW << " QoSAwareScheduler::Grant cid=" << cid << " limit=" << limit
+        EV << "QoSAwareScheduler::Grant cid=" << cid << " limit=" << limit
            << " granted=" << granted << "B" << endl;
 
         if (terminate) break;

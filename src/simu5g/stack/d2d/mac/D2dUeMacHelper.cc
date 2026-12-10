@@ -104,7 +104,7 @@ UserTxParams *D2dUeMacHelper::buildPreconfiguredTxParams(Binder *binder)
 
 void D2dUeMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
 {
-    EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - Start" << endl;
+    EV << "D2dUeMacHelper::macHandleD2DModeSwitch - Start" << endl;
 
     // All data in the MAC buffers of the connection to be switched are deleted.
 
@@ -145,7 +145,7 @@ void D2dUeMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
         // the eNB established it, its flow carries no D2D peer ids. A UL process left
         // waiting for feedback the eNB will never send is reused later while not empty.
         if (oldDirection != newDirection && switchPkt->getInterruptHarq()) {
-            EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - interrupting H-ARQ processes" << endl;
+            EV << "D2dUeMacHelper::macHandleD2DModeSwitch - interrupting H-ARQ processes" << endl;
 
             for (auto& [carrierFrequency, harqTxBuffers] : *mac_->getHarqTxBuffers()) {
                 for (MacNodeId id : {peerId, mac_->getMacCellId()}) { // SL, then UL
@@ -160,10 +160,10 @@ void D2dUeMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
 
         // Phase 2: Process old connections (safe to modify containers now)
         for (const auto& [cid, connInfo] : oldConnections) {
-            EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - found old connection with cid " << cid << ", erasing buffered data" << endl;
+            EV << "D2dUeMacHelper::macHandleD2DModeSwitch - found old connection with cid " << cid << ", erasing buffered data" << endl;
             if (oldDirection != newDirection) {
                 if (switchPkt->getClearRlcBuffer()) {
-                    EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - erasing buffered data" << endl;
+                    EV << "D2dUeMacHelper::macHandleD2DModeSwitch - erasing buffered data" << endl;
 
                     // Clear buffers but keep the connection alive for potential mode switch back
                     mac_->clearOutgoingConnectionBuffers(cid);
@@ -185,12 +185,12 @@ void D2dUeMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
             *(pktDup->addTagIfAbsent<FlowControlInfo>()) = connInfo;
             mac_->sendUpperPackets(pktDup);
 
-            EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - send switch signal to the RLC TX entity corresponding to the old mode, cid " << cid << endl;
+            EV << "D2dUeMacHelper::macHandleD2DModeSwitch - send switch signal to the RLC TX entity corresponding to the old mode, cid " << cid << endl;
         }
 
         // Phase 3: Process new connections
         for (const auto& [cid, connInfo] : newConnections) {
-            EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - send switch signal to the RLC TX entity corresponding to the new mode, cid " << cid << endl;
+            EV << "D2dUeMacHelper::macHandleD2DModeSwitch - send switch signal to the RLC TX entity corresponding to the new mode, cid " << cid << endl;
             if (oldDirection != newDirection) {
                 auto pktDup = pkt->dup();
                 auto switchPkt_dup = pktDup->removeAtFront<D2DModeSwitchNotification>();
@@ -228,7 +228,7 @@ void D2dUeMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
 
         // Phase 2: Process old RX connections
         for (const auto& [cid, connInfo] : oldRxConnections) {
-            EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - found old connection with cid " << cid << ", send signal to the RLC RX entity" << endl;
+            EV << "D2dUeMacHelper::macHandleD2DModeSwitch - found old connection with cid " << cid << ", send signal to the RLC RX entity" << endl;
             if (oldDirection != newDirection) {
                 if (switchPkt->getInterruptHarq()) {
                     // Interrupt H-ARQ processes for SL
@@ -269,7 +269,7 @@ void D2dUeMacHelper::macHandleD2DModeSwitch(cPacket *pktAux)
 
         // Phase 3: Process new RX connections
         for (const auto& [cid, connInfo] : newRxConnections) {
-            EV << NOW << " D2dUeMacHelper::macHandleD2DModeSwitch - found new connection with cid " << cid << ", send signal to the RLC RX entity" << endl;
+            EV << "D2dUeMacHelper::macHandleD2DModeSwitch - found new connection with cid " << cid << ", send signal to the RLC RX entity" << endl;
             if (oldDirection != newDirection) {
                 auto pktDup = pkt->dup();
                 auto switchPkt_dup = pktDup->removeAtFront<D2DModeSwitchNotification>();

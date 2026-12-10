@@ -138,7 +138,7 @@ unsigned int LteAllocationModule::computeTotalRbs()
         throw cRuntimeError("LteAllocator::checkOFDMspace(): Negative OFDM space");
 
     // DEBUG
-    EV << NOW << " LteAllocationModule::computeTotalRbs " << dirToA(dir_) << " - total " << resourceBlocks <<
+    EV << "LteAllocationModule::computeTotalRbs " << dirToA(dir_) << " - total " << resourceBlocks <<
         ", allocated " << allocatedBlocks << ", " << availableBlocks << " blocks available" << endl;
 
     return (unsigned int)availableBlocks;
@@ -152,7 +152,7 @@ unsigned int LteAllocationModule::availableBlocks(const MacNodeId nodeId, const 
     unsigned int allocatedBlocks = allocatedRbsPerBand_[plane][antenna][band].allocated_;
 
     if (allocatedBlocks == 0) {
-        EV << NOW << " LteAllocator::availableBlocks " << dirToA(dir_) << " - Band " << band << " has 1 block available" << endl;
+        EV << "LteAllocator::availableBlocks " << dirToA(dir_) << " - Band " << band << " has 1 block available" << endl;
         return 1;
     }
 
@@ -208,14 +208,14 @@ bool LteAllocationModule::addBlocks(const Remote antenna, const Band band, const
 
     // Check if the band can satisfy the request
     if (availableBlocksOnBand == 0) {
-        EV << NOW << " LteAllocator::addBlocks " << dirToA(dir_) << " - Node " << nodeId <<
+        EV << "LteAllocator::addBlocks " << dirToA(dir_) << " - Node " << nodeId <<
             ", not enough space on band " << band << ": requested " << blocks <<
             " available " << availableBlocksOnBand << " " << endl;
         return false;
     }
     // check if UE is out of range. (CQI=0 => bytes=0)
     if (bytes == 0) {
-        EV << NOW << " LteAllocator::addBlocks " << dirToA(dir_) << " - Node " << nodeId << " - 0 bytes available with " << blocks << " blocks" << endl;
+        EV << "LteAllocator::addBlocks " << dirToA(dir_) << " - Node " << nodeId << " - 0 bytes available with " << blocks << " blocks" << endl;
         return false;
     }
 
@@ -240,7 +240,7 @@ bool LteAllocationModule::addBlocks(const Remote antenna, const Band band, const
 
     usedInLastSlot_ = true;
 
-    EV << NOW << " LteAllocator::addBlocks " << dirToA(dir_) << " - Node " << nodeId << ", the request of " << blocks << " blocks on band " << band << " satisfied" << endl;
+    EV << "LteAllocator::addBlocks " << dirToA(dir_) << " - Node " << nodeId << ", the request of " << blocks << " blocks on band " << band << " satisfied" << endl;
 
     return true;
 }
@@ -249,7 +249,7 @@ unsigned int LteAllocationModule::removeBlocks(const Remote antenna, const Band 
 {
     // Check if the band exists
     if (band >= bands_) {
-        EV << NOW << " LteAllocator::removeBlocks " << dirToA(dir_) << " - Node " << nodeId << ", invalid band " << band << endl;
+        EV << "LteAllocator::removeBlocks " << dirToA(dir_) << " - Node " << nodeId << ", invalid band " << band << endl;
         return 0;
     }
 
@@ -281,7 +281,7 @@ unsigned int LteAllocationModule::removeBlocks(const Remote antenna, const Band 
     usedInLastSlot_ = true;
 
     // DEBUG
-    EV << NOW << " LteAllocator::removeBlocks " << dirToA(dir_) << " - Node " << nodeId << ", " << toDrain << " blocks drained from band " << band << endl;
+    EV << "LteAllocator::removeBlocks " << dirToA(dir_) << " - Node " << nodeId << ", " << toDrain << " blocks drained from band " << band << endl;
 
     return toDrain;
 }

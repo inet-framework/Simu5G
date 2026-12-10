@@ -28,7 +28,7 @@ void PdcpDownlinkRelay::handlePacketFromUpperLayer(inet::Packet *pkt)
 {
     // DC bypass: packet is already a PDCP PDU from the master node.
     // Forward directly to RLC without any PDCP processing.
-    EV << NOW << " PdcpDownlinkRelay::handlePacketFromUpperLayer - forwarding packet " << pkt->getName() << " to RLC (DC bypass)" << endl;
+    EV << "PdcpDownlinkRelay::handlePacketFromUpperLayer - forwarding packet " << pkt->getName() << " to RLC (DC bypass)" << endl;
 
     auto lteInfo = pkt->getTag<FlowControlInfo>();
     if (hasListeners(pdcpSduSentSignal_) && lteInfo->getDirection() != D2D_MULTI && lteInfo->getDirection() != D2D) {

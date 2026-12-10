@@ -246,7 +246,7 @@ void D2dEnbMacBase<Base>::sendModeSwitchNotification(MacNodeId srcId, MacNodeId 
 {
     Enter_Method_Silent("sendModeSwitchNotification");
 
-    EV << NOW << " D2dEnbMacBase::sendModeSwitchNotification - " << srcId << " --> " << dstId << " going from " << d2dModeToA(oldMode) << " to " << d2dModeToA(newMode) << endl;
+    EV << "D2dEnbMacBase::sendModeSwitchNotification - " << srcId << " --> " << dstId << " going from " << d2dModeToA(oldMode) << " to " << d2dModeToA(newMode) << endl;
 
     // send switch notification to both the tx and rx side of the flow
 
@@ -333,7 +333,7 @@ void D2dEnbMacBase<Base>::fromPhy(cPacket *pktAux)
         D2DPair pair(d2dSender, d2dReceiver);
         auto& harqBuffersMirrorD2D = d2dEnbHelper_.getHarqBuffersMirrorD2DMap();
         HarqBuffersMirrorD2D::iterator hit = harqBuffersMirrorD2D[carrierFrequency].find(pair);
-        EV << NOW << "D2dEnbMacBase::fromPhy - node " << this->nodeId_ << " Received HARQ Feedback pkt (mirrored)" << endl;
+        EV << "D2dEnbMacBase::fromPhy - node " << this->nodeId_ << " Received HARQ Feedback pkt (mirrored)" << endl;
         if (hit == harqBuffersMirrorD2D[carrierFrequency].end()) {
             // if feedback arrives, a buffer should exist (unless it is a handover scenario
             // where the HARQ buffer was deleted but feedback was in transit)

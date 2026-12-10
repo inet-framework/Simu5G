@@ -56,7 +56,7 @@ void DcMux::handleMessage(cMessage *msg)
             cModule *relay = bearerManagement_->lookupPdcpRelayEntityModule(id);
             ASSERT(relay != nullptr);
 
-            EV << NOW << " DcMux::handleMessage - Received DL PDCP PDU from master node " << sourceNode
+            EV << "DcMux::handleMessage - Received DL PDCP PDU from master node " << sourceNode
                << " for UE " << id.getNodeId() << " - dispatching to the X2 relay entity" << endl;
             // path start = our toRelayEntity gate (crosses the compound boundary into its DL relay)
             send(pkt, relay->gate("x2In")->getPathStartGate());
@@ -71,7 +71,7 @@ void DcMux::handleMessage(cMessage *msg)
             cModule *pdcpEnt = bearerManagement_->lookupPdcpEntityModule(id);
             ASSERT(pdcpEnt != nullptr);
 
-            EV << NOW << " DcMux::handleMessage - Received UL PDCP PDU from secondary node " << sourceNode
+            EV << "DcMux::handleMessage - Received UL PDCP PDU from secondary node " << sourceNode
                << " for " << id << " - dispatching to the PDCP entity's remote leg" << endl;
             // the remote (X2) leg of the master's PDCP entity compound is the one whose
             // legIn this mux feeds (leg 1 of a split bearer, leg 0 of an SCG bearer);

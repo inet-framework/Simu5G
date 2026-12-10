@@ -26,7 +26,7 @@ void D2DModeSelectionBestCqi::initialize(int stage)
 
 void D2DModeSelectionBestCqi::doModeSelection()
 {
-    EV << NOW << " D2DModeSelectionBestCqi::doModeSelection - Running Mode Selection algorithm..." << endl;
+    EV << "D2DModeSelectionBestCqi::doModeSelection - Running Mode Selection algorithm..." << endl;
 
     // TODO check if correct
     GHz primaryCarrierFrequency = mac_->getCellInfo()->getCarriers().front();
@@ -59,7 +59,7 @@ void D2DModeSelectionBestCqi::doModeSelection()
             unsigned int bitsUl = mac_->getAmc()->computeBitsOnNRbs(srcId, 0, 0, 1, UL, primaryCarrierFrequency);
             unsigned int bitsD2D = mac_->getAmc()->computeBitsOnNRbs(srcId, 0, 0, 1, D2D, primaryCarrierFrequency);
 
-            EV << NOW << " D2DModeSelectionBestCqi::doModeSelection - bitsUl[" << bitsUl << "] bitsD2D[" << bitsD2D << "]" << endl;
+            EV << "D2DModeSelectionBestCqi::doModeSelection - bitsUl[" << bitsUl << "] bitsD2D[" << bitsD2D << "]" << endl;
 
             // compare the bits in the two modes and select the best one
             LteD2DMode newMode = (bitsUl > bitsD2D) ? IM : DM;
@@ -76,7 +76,7 @@ void D2DModeSelectionBestCqi::doModeSelection()
                 // update peering map
                 d2dBinder_->setD2DMode(srcId, dstId, newMode);
 
-                EV << NOW << " D2DModeSelectionBestCqi::doModeSelection - Flow: " << srcId << " --> " << dstId << " [" << d2dModeToA(newMode) << "]" << endl;
+                EV << "D2DModeSelectionBestCqi::doModeSelection - Flow: " << srcId << " --> " << dstId << " [" << d2dModeToA(newMode) << "]" << endl;
             }
         }
     }

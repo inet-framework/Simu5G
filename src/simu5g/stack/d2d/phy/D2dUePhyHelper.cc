@@ -75,12 +75,12 @@ void D2dUePhyHelper::storeAirFrame(AirFrame *newFrame)
         }
         if (allocatedRbs > 0)
             rsrpMean = sum / allocatedRbs;
-        EV << NOW << " D2dUePhyHelper::storeAirFrame - Average RSRP from node " << newInfo->getSourceId() << ": " << rsrpMean << endl;
+        EV << "D2dUePhyHelper::storeAirFrame - Average RSRP from node " << newInfo->getSourceId() << ": " << rsrpMean << endl;
     }
     else { // Distance
         Coord newSenderCoord = newFrame->getStartPosition();
         distance = myCoord.distance(newSenderCoord);
-        EV << NOW << " D2dUePhyHelper::storeAirFrame - Distance from node " << newInfo->getSourceId() << ": " << distance << endl;
+        EV << "D2dUePhyHelper::storeAirFrame - Distance from node " << newInfo->getSourceId() << ": " << distance << endl;
     }
 
     if (!d2dReceivedFrames_.empty()) {
@@ -134,7 +134,7 @@ AirFrame *D2dUePhyHelper::extractAirFrame()
 
 void D2dUePhyHelper::decodeAirFrame(AirFrame *frame, UserControlInfo *lteInfo)
 {
-    EV << NOW << " D2dUePhyHelper::decodeAirFrame - Start decoding..." << endl;
+    EV << "D2dUePhyHelper::decodeAirFrame - Start decoding..." << endl;
 
     GHz carrierFreq = lteInfo->getCarrierFrequency();
     ChannelModelBase *channelModel = phy_->getChannelModel(carrierFreq);

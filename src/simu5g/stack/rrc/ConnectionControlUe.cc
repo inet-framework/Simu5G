@@ -325,7 +325,7 @@ void ConnectionControlUe::triggerHandover()
                         else                                                   // The other "stack" is attaching to an eNodeB
                             delta += handoverAttachmentTime_;
 
-                        EV << NOW << " ConnectionControlUe::triggerHandover - Wait for the handover completion for the other stack. Delay this handover." << endl;
+                        EV << "ConnectionControlUe::triggerHandover - Wait for the handover completion for the other stack. Delay this handover." << endl;
 
                         // Need to wait for the other stack to complete handover
                         scheduleAt(simTime() + delta, handoverStarter_);
@@ -334,7 +334,7 @@ void ConnectionControlUe::triggerHandover()
                     else {
                         // Cancel this handover
                         triggeredHandover_.reset();
-                        EV << NOW << " ConnectionControlUe::triggerHandover - UE " << nodeId_ << " is canceling its handover to eNB " << candidateServingNodeId_ << " since the master is performing handover" << endl;
+                        EV << "ConnectionControlUe::triggerHandover - UE " << nodeId_ << " is canceling its handover to eNB " << candidateServingNodeId_ << " since the master is performing handover" << endl;
                         return;
                     }
                 }
@@ -345,7 +345,7 @@ void ConnectionControlUe::triggerHandover()
             // Check if there are secondary nodes connected
             MacNodeId otherMasterId = binder_->getMasterNodeOrSelf(otherConnectionControl_->getServingNodeId());
             if (otherMasterId == servingNodeId_) {
-                EV << NOW << " ConnectionControlUe::triggerHandover - Forcing detachment from " << otherConnectionControl_->getServingNodeId() << " which was a secondary node to " << servingNodeId_ << ". Delay this handover." << endl;
+                EV << "ConnectionControlUe::triggerHandover - Forcing detachment from " << otherConnectionControl_->getServingNodeId() << " which was a secondary node to " << servingNodeId_ << ". Delay this handover." << endl;
 
                 // Need to wait for the other stack to complete detachment
                 scheduleAt(simTime() + handoverDetachmentTime_ + handoverDelta_, handoverStarter_);
@@ -407,11 +407,11 @@ void ConnectionControlUe::startHandover()
 
     // Status messages
     if (candidateServingNodeRssi_ == 0)
-        EV << NOW << " ConnectionControlUe::triggerHandover - UE " << nodeId_ << " lost its connection to eNB " << servingNodeId_ << ". Now detaching... " << endl;
+        EV << "ConnectionControlUe::triggerHandover - UE " << nodeId_ << " lost its connection to eNB " << servingNodeId_ << ". Now detaching... " << endl;
     else if (servingNodeId_ == NODEID_NONE)
-        EV << NOW << " ConnectionControlUe::triggerHandover - UE " << nodeId_ << " is starting attachment procedure to eNB " << candidateServingNodeId_ << "... " << endl;
+        EV << "ConnectionControlUe::triggerHandover - UE " << nodeId_ << " is starting attachment procedure to eNB " << candidateServingNodeId_ << "... " << endl;
     else
-        EV << NOW << " ConnectionControlUe::triggerHandover - UE " << nodeId_ << " is starting handover to eNB " << candidateServingNodeId_ << "... " << endl;
+        EV << "ConnectionControlUe::triggerHandover - UE " << nodeId_ << " is starting handover to eNB " << candidateServingNodeId_ << "... " << endl;
 
     // RRC's stack attachment ledger changes the instant the handover begins, ahead of
     // its execution: packets steered from now on must already see the new attachment
@@ -481,7 +481,7 @@ void ConnectionControlUe::doHandover()
     // Collect stat
     emit(servingCellSignal_, (long)servingNodeId_);
 
-    EV << NOW << " " << getClassName() << "::doHandover - UE " << nodeId_ << " has completed handover to eNB " << servingNodeId_ << "... " << endl;
+    EV << getClassName() << "::doHandover - UE " << nodeId_ << " has completed handover to eNB " << servingNodeId_ << "... " << endl;
 
     // Dual-stack UE: the triggered handover was kept for the other leg's benefit (see
     // triggerHandover()); forget it now that the handover has completed

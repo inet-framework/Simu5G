@@ -79,7 +79,7 @@ void LteMaxCiOptMB::generateProblem()
     // amount of available blocks. In this scenario each band has 1 block
     int numBands = eNbScheduler_->readTotalAvailableRbs();
     if (numBands == 0) {
-        EV << NOW << " LteMaxCiOptMB::generateProblem - No Available RBs" << endl;
+        EV << "LteMaxCiOptMB::generateProblem - No Available RBs" << endl;
         return;
     }
     // number of possible combinations of bands
@@ -362,11 +362,11 @@ void LteMaxCiOptMB::prepareSchedule()
 
     // skip the scheduling operation if no connections are active
     if (cidList_.size() == 0)
-        EV << NOW << " LteMaxCiOptMB::prepareSchedule  no active connections" << endl;
+        EV << "LteMaxCiOptMB::prepareSchedule  no active connections" << endl;
     else {
-        EV << NOW << " LteMaxCiOptMB::prepareSchedule - Launching problem..." << endl;
+        EV << "LteMaxCiOptMB::prepareSchedule - Launching problem..." << endl;
         launchProblem();
-        EV << NOW << " LteMaxCiOptMB::prepareSchedule - Problem Solved" << endl;
+        EV << "LteMaxCiOptMB::prepareSchedule - Problem Solved" << endl;
         readSolution();
     }
     applyScheduling();
@@ -467,19 +467,19 @@ void LteMaxCiOptMB::applyScheduling()
         bool eligible = true;
         unsigned int granted = requestGrant(ueCid, 4294967295U, terminate, active, eligible, &schedulingDecision_[ueId]);
 
-        EV << NOW << "LteMaxCiMultiband::schedule granted " << granted << " bytes to UE" << ueId << std::endl;
+        EV << "LteMaxCiMultiband::schedule granted " << granted << " bytes to UE" << ueId << std::endl;
 
         // Exit immediately if the terminate flag is set.
         if (terminate) break;
 
         // Pop the descriptor from the score list if the active or eligible flag are clear.
         if (!active || !eligible) {
-            EV << NOW << "LteMaxCiMultiband::schedule  UE " << ueId << " was found ineligible" << std::endl;
+            EV << "LteMaxCiMultiband::schedule  UE " << ueId << " was found ineligible" << std::endl;
         }
 
         // Set the connection as inactive if indicated by the grant ().
         if (!active) {
-            EV << NOW << "LteMaxCiMultiband::schedule scheduling UE " << ueId << " set to inactive " << std::endl;
+            EV << "LteMaxCiMultiband::schedule scheduling UE " << ueId << " set to inactive " << std::endl;
             carrierActiveConnectionSet_.erase(ueCid);
             activeConnectionTempSet_.erase(ueCid);
         }

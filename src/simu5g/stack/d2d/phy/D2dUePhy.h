@@ -226,7 +226,7 @@ void D2dUePhy<Base>::sendMulticast(AirFrame *frame, simtime_t duration)
             continue;
 
         if (destId != this->nodeId_ && this->binder_->isInMulticastGroup(destId, groupId)) {
-            EV << NOW << " D2dUePhy::sendMulticast - node " << destId << " is in the multicast group" << endl;
+            EV << "D2dUePhy::sendMulticast - node " << destId << " is in the multicast group" << endl;
 
             // get a pointer to receiving module
             cModule *receiver = nodeInfo.moduleRef;
@@ -242,12 +242,12 @@ void D2dUePhy<Base>::sendMulticast(AirFrame *frame, simtime_t duration)
                 double dist = recvPhy->getCoord().distance(this->getCoord());
 
                 if (dist > d2dHelper_.getMulticastD2DRange()) {
-                    EV << NOW << " D2dUePhy::sendMulticast - node too far (" << dist << " > " << d2dHelper_.getMulticastD2DRange() << ". skipping transmission" << endl;
+                    EV << "D2dUePhy::sendMulticast - node too far (" << dist << " > " << d2dHelper_.getMulticastD2DRange() << ". skipping transmission" << endl;
                     continue;
                 }
             }
 
-            EV << NOW << " D2dUePhy::sendMulticast - sending frame to node " << destId << endl;
+            EV << "D2dUePhy::sendMulticast - sending frame to node " << destId << endl;
 
             request->targets.push_back(receiver->gate(this->getReceiverGateIndex(receiver, destId)));
         }

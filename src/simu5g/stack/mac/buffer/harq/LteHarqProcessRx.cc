@@ -111,7 +111,7 @@ Packet *LteHarqProcessRx::createFeedback(Codeword cw)
 
         EV << "LteHarqProcessRx::createFeedback - tx number " << (unsigned int)transmissions_ << endl;
         if (transmissions_ == (maxHarqRtx_ + 1)) {
-            EV << NOW << " LteHarqProcessRx::createFeedback - max number of tx reached for cw " << cw << ". Resetting cw" << endl;
+            EV << "LteHarqProcessRx::createFeedback - max number of tx reached for cw " << cw << ". Resetting cw" << endl;
 
             // purge PDU
             purgeCorruptedPdu(cw);

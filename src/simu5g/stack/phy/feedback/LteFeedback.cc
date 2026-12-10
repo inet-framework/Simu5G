@@ -32,29 +32,29 @@ void LteFeedback::reset() {
 
 void LteFeedback::print(MacCellId cellId, MacNodeId nodeId, Direction dir,
         const char *s) const {
-    EV << NOW << " " << s << "         LteFeedback\n";
-    EV << NOW << " " << s << " CellId: " << cellId << "\n";
-    EV << NOW << " " << s << " NodeId: " << nodeId << "\n";
-    EV << NOW << " " << s << " Antenna: " << dasToA(getAntennaId()) << "\n";
-    EV << NOW << " " << s << " Direction: " << dirToA(dir) << "\n";
-    EV << NOW << " " << s << " -------------------------\n";
-    EV << NOW << " " << s << " TxMode: " << txModeToA(getTxMode()) << "\n";
-    EV << NOW << " " << s << " Type: "
+    EV << s << "         LteFeedback\n";
+    EV << s << " CellId: " << cellId << "\n";
+    EV << s << " NodeId: " << nodeId << "\n";
+    EV << s << " Antenna: " << dasToA(getAntennaId()) << "\n";
+    EV << s << " Direction: " << dirToA(dir) << "\n";
+    EV << s << " -------------------------\n";
+    EV << s << " TxMode: " << txModeToA(getTxMode()) << "\n";
+    EV << s << " Type: "
        << (isPeriodicFeedback() ? "PERIODIC" : "APERIODIC") << "\n";
-    EV << NOW << " " << s << " -------------------------\n";
+    EV << s << " -------------------------\n";
 
     if (isEmptyFeedback()) {
-        EV << NOW << " " << s << " EMPTY!\n";
+        EV << s << " EMPTY!\n";
     }
 
     if (hasRankIndicator())
-        EV << NOW << " " << s << " RI = " << getRankIndicator() << "\n";
+        EV << s << " RI = " << getRankIndicator() << "\n";
 
     if (hasPreferredCqi()) {
         CqiVector cqi = getPreferredCqi();
         unsigned int codewords = cqi.size();
         for (Codeword cw = 0; cw < codewords; ++cw)
-            EV << NOW << " " << s << " Preferred CQI[" << cw << "] = "
+            EV << s << " Preferred CQI[" << cw << "] = "
                << cqi.at(cw) << "\n";
     }
 
@@ -62,7 +62,7 @@ void LteFeedback::print(MacCellId cellId, MacNodeId nodeId, Direction dir,
         CqiVector cqi = getWbCqi();
         unsigned int codewords = cqi.size();
         for (Codeword cw = 0; cw < codewords; ++cw)
-            EV << NOW << " " << s << " Wideband CQI[" << cw << "] = "
+            EV << s << " Wideband CQI[" << cw << "] = "
                << cqi.at(cw) << "\n";
     }
 
@@ -70,7 +70,7 @@ void LteFeedback::print(MacCellId cellId, MacNodeId nodeId, Direction dir,
         std::vector<CqiVector> cqi = getBandCqi();
         unsigned int codewords = cqi.size();
         for (Codeword cw = 0; cw < codewords; ++cw) {
-            EV << NOW << " " << s << " Band CQI[" << cw << "] = {";
+            EV << s << " Band CQI[" << cw << "] = {";
             unsigned int bands = cqi[cw].size();
             if (bands > 0) {
                 EV << cqi[cw].at(0);
@@ -84,7 +84,7 @@ void LteFeedback::print(MacCellId cellId, MacNodeId nodeId, Direction dir,
 
     if (hasPreferredCqi()) {
         BandSet band = getPreferredBands();
-        EV << NOW << " " << s << " Preferred Bands = {";
+        EV << s << " Preferred Bands = {";
         const char *sep = "";
         for (const auto& b : band) {
             EV << sep << b;

@@ -45,16 +45,16 @@ void AmcPilotD2D::setPreconfiguredTxParams(Cqi cqi)
 
 const UserTxParams& AmcPilotD2D::computeTxParams(MacNodeId id, const Direction dir, GHz carrierFrequency)
 {
-    EV << NOW << " AmcPilot" << getName() << "::computeTxParams for UE " << id << ", direction " << dirToA(dir) << endl;
+    EV << "AmcPilot" << getName() << "::computeTxParams for UE " << id << ", direction " << dirToA(dir) << endl;
 
     if ((dir == D2D || dir == D2D_MULTI) && usePreconfiguredTxParams_) {
-        EV << NOW << " AmcPilot" << getName() << "::computeTxParams Use preconfigured Tx params for D2D connections" << endl;
+        EV << "AmcPilot" << getName() << "::computeTxParams Use preconfigured Tx params for D2D connections" << endl;
         return *preconfiguredTxParams_;
     }
 
     // Check if user transmission parameters have been already allocated
     if (amc_->existTxParams(id, dir, carrierFrequency)) {
-        EV << NOW << " AmcPilot" << getName() << "::computeTxParams The information for this user has already been assigned" << endl;
+        EV << "AmcPilot" << getName() << "::computeTxParams The information for this user has already been assigned" << endl;
         return amc_->getTxParams(id, dir, carrierFrequency);
     }
     // TODO make it configurable from NED
@@ -126,7 +126,7 @@ const UserTxParams& AmcPilotD2D::computeTxParams(MacNodeId id, const Direction d
     info.writeAntennas(antennas);
 
     // DEBUG
-    EV << NOW << " AmcPilot" << getName() << "::computeTxParams NEW values assigned! - CQI =" << chosenCqi << "\n";
+    EV << "AmcPilot" << getName() << "::computeTxParams NEW values assigned! - CQI =" << chosenCqi << "\n";
     info.print("AmcPilotD2D::computeTxParams");
 
     const UserTxParams& info2 = amc_->setTxParams(id, dir, info, carrierFrequency);

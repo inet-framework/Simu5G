@@ -88,7 +88,7 @@ bool LteAllocatorBestFit::checkConflict(const CGMatrix *cgMatrix, MacNodeId node
 
 void LteAllocatorBestFit::prepareSchedule()
 {
-    EV << NOW << " LteAllocatorBestFit::schedule " << eNbScheduler_->mac_->getMacNodeId() << endl;
+    EV << "LteAllocatorBestFit::schedule " << eNbScheduler_->mac_->getMacNodeId() << endl;
 
     // this scheduling discipline exists for D2D frequency reuse, so the eNB MAC must be D2D-capable
     ID2dMacEnb *d2dMac = check_and_cast<ID2dMacEnb *>(mac_.get());
@@ -169,12 +169,12 @@ void LteAllocatorBestFit::prepareSchedule()
                 cqiNull = true;
         }
         if (cqiNull) {
-            EV << NOW << "Cqi null, direction: " << dirToA(dir) << endl;
+            EV << "Cqi null, direction: " << dirToA(dir) << endl;
             continue;
         }
         // No more free cw
         if (eNbScheduler_->allocatedCws(carrierFrequency_, nodeId) == codeword) {
-            EV << NOW << "Allocated codeword, direction: " << dirToA(dir) << endl;
+            EV << "Allocated codeword, direction: " << dirToA(dir) << endl;
             continue;
         }
 
@@ -201,7 +201,7 @@ void LteAllocatorBestFit::prepareSchedule()
         // Insert the cid score in the right list
         score.push(desc);
 
-        EV << NOW << " LteAllocatorBestFit::schedule computed for cid " << cid << " score of " << desc.score_ << endl;
+        EV << "LteAllocatorBestFit::schedule computed for cid " << cid << " score of " << desc.score_ << endl;
     }
 
     //Delete inactive connections
@@ -228,7 +228,7 @@ void LteAllocatorBestFit::prepareSchedule()
         else
             dir = DL;
 
-        EV << NOW << " LteAllocatorBestFit::schedule scheduling connection " << cid << " with score of " << current.score_ << endl;
+        EV << "LteAllocatorBestFit::schedule scheduling connection " << cid << " with score of " << current.score_ << endl;
 
         // Compute Tx params for the extracted node
         const UserTxParams& txParams = mac_->getAmc()->computeTxParams(nodeId, dir, carrierFrequency_);
@@ -280,7 +280,7 @@ void LteAllocatorBestFit::prepareSchedule()
 
         bool enableFrequencyReuse = (reuseD2D && dir == D2D) || (reuseD2DMulti && dir == D2D_MULTI);
         if (enableFrequencyReuse) { // if frequency reuse is possible for the connection's direction
-            EV << NOW << " Connection " << cid << " can exploit frequency reuse, dir[" << dirToA(dir) << "]" << endl;
+            EV << "Connection " << cid << " can exploit frequency reuse, dir[" << dirToA(dir) << "]" << endl;
 
             // Check if the allocation is possible starting from the first unallocated band
             for ( band = firstUnallocatedBand; band < numBands; band++ ) {
@@ -331,7 +331,7 @@ void LteAllocatorBestFit::prepareSchedule()
             }
         }
         else {
-            EV << NOW << " Connection " << cid << " cannot exploit frequency reuse, dir[" << dirToA(dir) << "]" << endl;
+            EV << "Connection " << cid << " cannot exploit frequency reuse, dir[" << dirToA(dir) << "]" << endl;
 
             bool jump_band = false;
 
@@ -377,7 +377,7 @@ void LteAllocatorBestFit::prepareSchedule()
             for ( band = candidate.index; band < candidate.index + candidate.len; band++ ) {
                 blocks++;
 
-                EV << NOW << " LteAllocatorBestFit - UE " << nodeId << ": allocated RB " << band << " [" << blocks << "]" << endl;
+                EV << "LteAllocatorBestFit - UE " << nodeId << ": allocated RB " << band << " [" << blocks << "]" << endl;
 
                 // Book the bands that must be allocated
                 bookedBands.push_back(band);
@@ -391,7 +391,7 @@ void LteAllocatorBestFit::prepareSchedule()
             for ( band = candidate.index; band > end; band-- ) {
                 blocks++;
 
-                EV << NOW << " LteAllocatorBestFit - UE " << nodeId << ": allocated RB " << band << " [" << blocks << "]" << endl;
+                EV << "LteAllocatorBestFit - UE " << nodeId << ": allocated RB " << band << " [" << blocks << "]" << endl;
 
                 // Book the bands that must be allocated
                 bookedBands.push_back(band);

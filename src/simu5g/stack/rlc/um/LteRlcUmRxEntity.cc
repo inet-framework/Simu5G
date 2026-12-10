@@ -65,7 +65,7 @@ void LteRlcUmRxEntity::handleMessage(cMessage *msg)
     if (msg->isSelfMessage()) {
         t_reordering_.handle();
 
-        EV << NOW << " LteRlcUmRxEntity::handleMessage : t_reordering timer has expired " << endl;
+        EV << "LteRlcUmRxEntity::handleMessage : t_reordering timer has expired " << endl;
 
         unsigned int old = rxWindowDesc_.firstSnoForReordering_;
 
@@ -107,7 +107,7 @@ void LteRlcUmRxEntity::enque(cPacket *pktAux)
     Enter_Method("enque()");
     take(pktAux);
 
-    EV << NOW << " LteRlcUmRxEntity::enque - buffering new PDU" << endl;
+    EV << "LteRlcUmRxEntity::enque - buffering new PDU" << endl;
 
     auto pktPdu = check_and_cast<Packet *>(pktAux);
     auto pdu = pktPdu->peekAtFront<LteRlcUmDataPdu>();
@@ -121,18 +121,18 @@ void LteRlcUmRxEntity::enque(cPacket *pktAux)
     // get the position in the buffer
     int index = tsn - rxWindowDesc_.firstSno_;
 
-    EV << NOW << " LteRlcUmRxEntity::enque - tsn " << tsn << ", the corresponding index in the buffer is " << index << endl;
+    EV << "LteRlcUmRxEntity::enque - tsn " << tsn << ", the corresponding index in the buffer is " << index << endl;
 
     // x was already received
     if (tsn >= rxWindowDesc_.firstSnoForReordering_ && tsn < rxWindowDesc_.highestReceivedSno_ && received_.at(index) == true) {
-        EV << NOW << " LteRlcUmRxEntity::enque the received PDU has index " << index << " which points to an already busy location. Discard the PDU" << endl;
+        EV << "LteRlcUmRxEntity::enque the received PDU has index " << index << " which points to an already busy location. Discard the PDU" << endl;
         delete pktPdu;
         return;
     }
 
     // x was already considered for reordering & reassembling
     if (tsn < rxWindowDesc_.firstSnoForReordering_) {
-        EV << NOW << " LteRlcUmRxEntity::enque the received PDU with " << tsn << " SN was already considered for reordering. Discard the PDU" << endl;
+        EV << "LteRlcUmRxEntity::enque the received PDU with " << tsn << " SN was already considered for reordering. Discard the PDU" << endl;
         delete pktPdu;
         return;
     }
@@ -182,8 +182,8 @@ void LteRlcUmRxEntity::enque(cPacket *pktAux)
 
     emitPduStats(static_cast<Direction>(lteInfo->getDirection()), tputSample, pktPdu->getCreationTime());
 
-    EV << NOW << " LteRlcUmRxEntity::enque - tsn " << tsn << ", the corresponding index after shift in the buffer is " << index << endl;
-    EV << NOW << " LteRlcUmRxEntity::enque - firstSnoReordering " << rxWindowDesc_.firstSnoForReordering_ << endl;
+    EV << "LteRlcUmRxEntity::enque - tsn " << tsn << ", the corresponding index after shift in the buffer is " << index << endl;
+    EV << "LteRlcUmRxEntity::enque - firstSnoReordering " << rxWindowDesc_.firstSnoForReordering_ << endl;
 
     index = rxWindowDesc_.firstSnoForReordering_ - rxWindowDesc_.firstSno_;
 
@@ -243,7 +243,7 @@ void LteRlcUmRxEntity::emitPduStats(Direction dir, double tputSample, simtime_t 
 
 void LteRlcUmRxEntity::moveRxWindow(int pos)
 {
-    EV << NOW << " LteRlcUmRxEntity::moveRxWindow moving forth by " << pos << " locations" << endl;
+    EV << "LteRlcUmRxEntity::moveRxWindow moving forth by " << pos << " locations" << endl;
 
     if (pos <= 0)
         return;                   // ignore the shift, it is ineffective.
@@ -264,7 +264,7 @@ void LteRlcUmRxEntity::moveRxWindow(int pos)
 
     rxWindowDesc_.firstSno_ += pos;
 
-    EV << NOW << " LteRlcUmRxEntity::moveRxWindow first sequence number updated to " << rxWindowDesc_.firstSno_ << endl;
+    EV << "LteRlcUmRxEntity::moveRxWindow first sequence number updated to " << rxWindowDesc_.firstSno_ << endl;
 }
 
 void LteRlcUmRxEntity::toPdcpLte(Packet *pktAux)
@@ -281,8 +281,8 @@ void LteRlcUmRxEntity::toPdcpLte(Packet *pktAux)
 
     emitSduStats(static_cast<Direction>(lteInfo->getDirection()), tputSample, arrivalTime);
 
-    EV << NOW << " LteRlcUmRxEntity::toPdcp Created PDCP PDU with length " << pktAux->getByteLength() << " bytes" << endl;
-    EV << NOW << " LteRlcUmRxEntity::toPdcp Send packet to upper layer" << endl;
+    EV << "LteRlcUmRxEntity::toPdcp Created PDCP PDU with length " << pktAux->getByteLength() << " bytes" << endl;
+    EV << "LteRlcUmRxEntity::toPdcp Send packet to upper layer" << endl;
 
     send(pktAux, "out");
 }
@@ -306,11 +306,11 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
 
     if (received_.at(index) == false) {
         // consider the case when a PDU is missing or already delivered
-        EV << NOW << " LteRlcUmRxEntity::reassemble PDU at index " << index << " has not been received or already delivered" << endl;
+        EV << "LteRlcUmRxEntity::reassemble PDU at index " << index << " has not been received or already delivered" << endl;
         return;
     }
 
-    EV << NOW << " LteRlcUmRxEntity::reassemble Consider PDU at index " << index << " for reassembly" << endl;
+    EV << "LteRlcUmRxEntity::reassemble Consider PDU at index " << index << " for reassembly" << endl;
 
     auto pktPdu = check_and_cast<Packet *>(pduBuffer_.get(index));
     auto pdu = pktPdu->removeAtFront<LteRlcUmDataPdu>();
@@ -345,7 +345,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                 // read the FI field
                 switch (fi.toValue()) {
                     case 0: {  // FI=00
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The PDU includes one whole SDU [sno=" << sduSno << "]" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The PDU includes one whole SDU [sno=" << sduSno << "]" << endl;
                         if (sduLengthPktLeng != sduWholeLength)
                             throw cRuntimeError("LteRlcUmRxEntity::reassemble(): failed reassembly, the reassembled SDU has size %zu B, while the original SDU had size %d B", sduLengthPktLeng, sduWholeLength);
 
@@ -357,7 +357,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                         break;
                     }
                     case 1: {  // FI=01
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The PDU includes the first part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The PDU includes the first part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
 
                         clearBufferedSdu();
 
@@ -369,13 +369,13 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
 
                         // for burst
                         ttiBits_ += sduLengthPktLeng;
-                        EV << NOW << " LteRlcUmRxEntity::reassemble Wait for the missing part..." << endl;
+                        EV << "LteRlcUmRxEntity::reassemble Wait for the missing part..." << endl;
 
                         break;
                     }
                     case 2: {  // FI=10
                         // it is the last portion of an SDU, take the awaiting SDU
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The PDU includes the last part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The PDU includes the last part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
 
                         // check SDU SN
                         if (buffered_.pkt == nullptr ||
@@ -384,10 +384,10 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                             ignoreFragment)
                         {
                             if (pduSno != buffered_.currentPduSno) {
-                                EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, Pdu sequence numbers are not in sequence" << endl;
+                                EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, Pdu sequence numbers are not in sequence" << endl;
                             }
                             else {
-                                EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
+                                EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
                             }
                             clearBufferedSdu();
 
@@ -396,12 +396,12 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                             continue;
                         }
 
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The waiting SDU has size " << buffered_.size << " bytes" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The waiting SDU has size " << buffered_.size << " bytes" << endl;
 
                         unsigned int reassembledLength = buffered_.size + sduLengthPktLeng;
                         if (reassembledLength < sduWholeLength) {
                             clearBufferedSdu();
-                            EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, mid part missing" << endl;
+                            EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, mid part missing" << endl;
 
                             delete pktSdu;
                             pktSdu = nullptr;
@@ -422,7 +422,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                     }
                     case 3: {  // FI=11
                         // add the length of this SDU to the awaiting SDU and wait for the missing portion
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The PDU includes the mid part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The PDU includes the mid part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
 
                         // check SDU SN
                         if (buffered_.pkt == nullptr ||
@@ -431,10 +431,10 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                             ignoreFragment)
                         {
                             if (pduSno != buffered_.currentPduSno) {
-                                EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, Pdu sequence numbers are not in sequence" << endl;
+                                EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, Pdu sequence numbers are not in sequence" << endl;
                             }
                             else {
-                                EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
+                                EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
                             }
                             clearBufferedSdu();
 
@@ -450,8 +450,8 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                         delete pktSdu;
                         pktSdu = nullptr;
 
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The waiting SDU has size " << buffered_.size << " bytes, was " << buffered_.size - sduLengthPktLeng << " bytes" << endl;
-                        EV << NOW << " LteRlcUmRxEntity::reassemble Wait for the missing part..." << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The waiting SDU has size " << buffered_.size << " bytes, was " << buffered_.size - sduLengthPktLeng << " bytes" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble Wait for the missing part..." << endl;
 
                         break;
                     }
@@ -461,13 +461,13 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                 }
             }
             else { // [first SDU, i==0] there is more than one SDU in this PDU
-                EV << NOW << " LteRlcUmRxEntity::reassemble Read the first chunk of the PDU" << endl;
+                EV << "LteRlcUmRxEntity::reassemble Read the first chunk of the PDU" << endl;
 
                 // read the FI field
                 if (!fi.firstIsFragment) {
                     {  // FI=00 or FI=01
                         // it is a whole SDU, send the SDU to the PDCP
-                        EV << NOW << " LteRlcUmRxEntity::reassemble This is a whole SDU [sno=" << sduSno << "]" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble This is a whole SDU [sno=" << sduSno << "]" << endl;
                         if (sduLengthPktLeng != sduWholeLength)
                             throw cRuntimeError("LteRlcUmRxEntity::reassemble(): failed reassembly, the reassembled SDU has size %zu B, while the original SDU had size %d B", sduLengthPktLeng, sduWholeLength);
 
@@ -482,7 +482,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                 else {
                     {  // FI=10 or FI=11
                         // it is the last portion of an SDU, take the awaiting SDU and send to the PDCP
-                        EV << NOW << " LteRlcUmRxEntity::reassemble This is the last part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble This is the last part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
 
                         // check SDU SN
                         if (buffered_.pkt == nullptr ||
@@ -491,13 +491,13 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                             ignoreFragment)
                         {
                             if (pduSno != (buffered_.currentPduSno + 1)) {
-                                EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, Pdu sequence numbers are not in sequence" << endl;
+                                EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, Pdu sequence numbers are not in sequence" << endl;
                             }
                             else {
-                                EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
+                                EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
                             }
                             clearBufferedSdu();
-                            EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
+                            EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, first part missing" << endl;
 
                             delete pktSdu;
                             pktSdu = nullptr;
@@ -505,12 +505,12 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                             continue;
                         }
 
-                        EV << NOW << " LteRlcUmRxEntity::reassemble The waiting SDU has size " << buffered_.size << " bytes" << endl;
+                        EV << "LteRlcUmRxEntity::reassemble The waiting SDU has size " << buffered_.size << " bytes" << endl;
 
                         unsigned int reassembledLength = buffered_.size + sduLengthPktLeng;
                         if (reassembledLength < sduWholeLength) {
                             clearBufferedSdu();
-                            EV << NOW << " LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, mid part missing" << endl;
+                            EV << "LteRlcUmRxEntity::reassemble The SDU cannot be reassembled, mid part missing" << endl;
 
                             delete pktSdu;
 
@@ -535,7 +535,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
             if (!fi.lastIsFragment) {
                 {  // FI=00 or FI=10
                     // it is a whole SDU, send the SDU to the PDCP
-                    EV << NOW << " LteRlcUmRxEntity::reassemble This is a whole SDU [sno=" << sduSno << "]" << endl;
+                    EV << "LteRlcUmRxEntity::reassemble This is a whole SDU [sno=" << sduSno << "]" << endl;
                     if (sduLengthPktLeng != sduWholeLength)
                         throw cRuntimeError("LteRlcUmRxEntity::reassemble(): failed reassembly, the reassembled SDU has size %zu B, while the original SDU had size %d B", sduLengthPktLeng, sduWholeLength);
 
@@ -551,7 +551,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
             else {
                 {  // FI=01 or FI=11
                     // it is the first portion of an SDU, buffer it
-                    EV << NOW << " LteRlcUmRxEntity::reassemble The PDU includes the first part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
+                    EV << "LteRlcUmRxEntity::reassemble The PDU includes the first part [" << sduLengthPktLeng << " B] of an SDU [sno=" << sduSno << "]" << endl;
 
                     clearBufferedSdu();
 
@@ -563,13 +563,13 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
                     buffered_.currentPduSno = pduSno;
                     pktSdu = nullptr;
 
-                    EV << NOW << " LteRlcUmRxEntity::reassemble Wait for the missing part..." << endl;
+                    EV << "LteRlcUmRxEntity::reassemble Wait for the missing part..." << endl;
                 }
             }
         }
         else {
             // it is a whole SDU, send to the PDCP
-            EV << NOW << " LteRlcUmRxEntity::reassemble This is a whole SDU [sno=" << sduSno << "]" << endl;
+            EV << "LteRlcUmRxEntity::reassemble This is a whole SDU [sno=" << sduSno << "]" << endl;
             if (sduLengthPktLeng != sduWholeLength)
                 throw cRuntimeError("LteRlcUmRxEntity::reassemble(): failed reassembly, the reassembled SDU has size %zu B, while the original SDU had size %d B", sduLengthPktLeng, sduWholeLength);
 
@@ -589,7 +589,7 @@ void LteRlcUmRxEntity::reassemble(unsigned int index)
     // remove PDU from buffer
     pduBuffer_.remove(index);
     received_.at(index) = false;
-    EV << NOW << " LteRlcUmRxEntity::reassemble Removed PDU from position " << index << endl;
+    EV << "LteRlcUmRxEntity::reassemble Removed PDU from position " << index << endl;
 
     // update the last PDU reassembled to the current PDU sequence number
     lastPduReassembled_ = pduSno;
