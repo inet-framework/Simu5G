@@ -164,7 +164,7 @@ void LteMacUe::initialize(int stage)
                 }
             }
         }
-        scheduleAt(NOW + ttiPeriod_, ttiTick_);
+        scheduleAfter(ttiPeriod_, ttiTick_);
     }
 }
 

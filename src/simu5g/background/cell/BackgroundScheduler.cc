@@ -66,7 +66,7 @@ void BackgroundScheduler::initialize(int stage)
         ttiTick_ = new cMessage("ttiTick_");
         ttiTick_->setSchedulingPriority(1);        // TTI TICK after other messages
         ttiPeriod_ = binder_->getSlotDurationFromNumerologyIndex(numerologyIndex_);
-        scheduleAt(NOW + ttiPeriod_, ttiTick_);
+        scheduleAfter(ttiPeriod_, ttiTick_);
 
         bgTrafficManager_.reference(this, "trafficManagerModule", true);
         bgTrafficManager_->setCarrierFrequency(carrierFrequency_);
@@ -81,7 +81,7 @@ void BackgroundScheduler::handleMessage(cMessage *msg)
         updateAllocation(DL);
         registerTransmissions();
 
-        scheduleAt(NOW + ttiPeriod_, msg);
+        scheduleAfter(ttiPeriod_, msg);
         return;
     }
 }

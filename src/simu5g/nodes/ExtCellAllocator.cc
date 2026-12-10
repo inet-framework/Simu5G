@@ -70,7 +70,7 @@ void ExtCellAllocator::initialize(int stage)
             // Start TTI tick
             ttiTick_ = new cMessage("ttiTick_");
             ttiTick_->setSchedulingPriority(1);        // TTI TICK after other messages
-            scheduleAt(NOW + TTI, ttiTick_);
+            scheduleAfter(TTI, ttiTick_);
         }
 
         WATCH(bandStatus_);
@@ -99,7 +99,7 @@ void ExtCellAllocator::handleMessage(cMessage *msg)
         updateBandStatus();
         registerTransmission(TTI);
 
-        scheduleAt(NOW + TTI, msg);
+        scheduleAfter(TTI, msg);
         return;
     }
 }

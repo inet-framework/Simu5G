@@ -93,7 +93,7 @@ void PhyEnb::handleSelfMessage(cMessage *msg)
     if (msg->isName("beaconStarter")) {
         AirFrame *frame = createBeaconMessage();
         sendBroadcast(frame, 0);  // beacons are modelled as taking no air time
-        scheduleAt(NOW + beaconInterval_, msg);
+        scheduleAfter(beaconInterval_, msg);
     }
     else {
         throw cRuntimeError("Unexpected self-message %s", msg->getClassAndFullName().c_str());

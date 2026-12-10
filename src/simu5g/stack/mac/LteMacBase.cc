@@ -549,7 +549,7 @@ void LteMacBase::handleMessage(cMessage *msg)
 {
     if (msg->isSelfMessage()) {
         handleSelfMessage();
-        scheduleAt(NOW + ttiPeriod_, ttiTick_);
+        scheduleAfter(ttiPeriod_, ttiTick_);
         return;
     }
 

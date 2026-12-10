@@ -153,7 +153,7 @@ void D2dEnbMacBase<Base>::initialize(int stage)
             d2dEnbHelper_.createDistanceBasedConflictGraph(this->binder_, d2dBinder_.get(), this->par("conflictGraphThreshold"),
                     this->par("conflictGraphD2DInterferenceRadius"), this->par("conflictGraphD2DMultiTxRadius"), this->par("conflictGraphD2DMultiInterferenceRadius"));
 
-            this->scheduleAt(NOW + 0.05, new cMessage("updateConflictGraph"));
+            this->scheduleAfter(0.05, new cMessage("updateConflictGraph"));
         }
     }
     else if (stage == INITSTAGE_SIMU5G_AMC_SETUP) {
@@ -210,7 +210,7 @@ void D2dEnbMacBase<Base>::handleMessage(cMessage *msg)
         // compute conflict graph for resource allocation
         d2dEnbHelper_.computeConflictGraph();
 
-        this->scheduleAt(NOW + d2dEnbHelper_.getConflictGraphUpdatePeriod(), msg);
+        this->scheduleAfter(d2dEnbHelper_.getConflictGraphUpdatePeriod(), msg);
     }
     else
         Base::handleMessage(msg);
@@ -285,8 +285,8 @@ void D2dEnbMacBase<Base>::sendModeSwitchNotification(MacNodeId srcId, MacNodeId 
     auto switchPktRx_local = pktRx->dup();
     this->sendLowerPackets(pktRx);
 
-    this->scheduleAt(NOW + TTI, switchPktTx_local);
-    this->scheduleAt(NOW + TTI, switchPktRx_local);
+    this->scheduleAfter(TTI, switchPktTx_local);
+    this->scheduleAfter(TTI, switchPktRx_local);
 }
 
 template<class Base>
