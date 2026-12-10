@@ -175,11 +175,6 @@ inline std::ostream& operator<<(std::ostream& os, const BearerRequest& e)
     return os;
 }
 
-/**
- * TODO
- */
-#define ELEM(x)            { x, #x }
-
 /// Transmission time interval
 #define TTI                0.001
 
