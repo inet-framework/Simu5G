@@ -58,7 +58,7 @@ void LteCompManagerBase::initialize(int stage)
             // Start coordinator tick
             compCoordinatorTick_ = new cMessage("compCoordinatorTick_");
             compCoordinatorTick_->setSchedulingPriority(3);        // compCoordinatorTick_ after slaves' TTI TICK. TODO check if it must be done before or after..
-            scheduleAt(NOW + coordinationPeriod_, compCoordinatorTick_);
+            scheduleAfter(coordinationPeriod_, compCoordinatorTick_);
         }
 
         if (nodeType_ != COMP_COORDINATOR) {
@@ -67,7 +67,7 @@ void LteCompManagerBase::initialize(int stage)
             // Start TTI tick
             compClientTick_ = new cMessage("compClientTick_");
             compClientTick_->setSchedulingPriority(2);        // compClientTick_ after MAC's TTI TICK. TODO check if it must be done before or after..
-            scheduleAt(NOW + TTI, compClientTick_);
+            scheduleAfter(TTI, compClientTick_);
         }
 
         WATCH(usableBands_);
@@ -101,11 +101,11 @@ void LteCompManagerBase::handleMessage(cMessage *msg)
     if (msg->isSelfMessage()) {
         if (msg == compClientTick_) {
             runClientOperations();
-            scheduleAt(NOW + TTI, msg);
+            scheduleAfter(TTI, msg);
         }
         else if (msg == compCoordinatorTick_) {
             runCoordinatorOperations();
-            scheduleAt(NOW + coordinationPeriod_, msg);
+            scheduleAfter(coordinationPeriod_, msg);
         }
         else
             throw cRuntimeError("LteCompManagerBase::handleMessage - Unrecognized self message %s", msg->getName());

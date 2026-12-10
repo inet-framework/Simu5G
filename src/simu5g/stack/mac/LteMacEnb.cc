@@ -171,7 +171,7 @@ void LteMacEnb::initialize(int stage)
         ttiTick_ = new cMessage("ttiTick_");
         ttiTick_->setSchedulingPriority(1);                                              // TTI TICK after other messages
         ttiPeriod_ = binder_->getSlotDurationFromNumerologyIndex(cellInfo_->getMaxNumerologyIndex());
-        scheduleAt(NOW + ttiPeriod_, ttiTick_);
+        scheduleAfter(ttiPeriod_, ttiTick_);
 
         const CarrierInfoMap& carriers = cellInfo_->getCarrierInfoMap();
         for (const auto& [carrierKey, carrierInfo] : carriers) {

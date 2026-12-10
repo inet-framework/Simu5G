@@ -238,7 +238,7 @@ void BackgroundTrafficManagerBase::racHandled(MacNodeId bgUeId)
 
         double offset = getTtiPeriod() * 6;  // TODO make it configurable
                                              //      there are 6 slots between the first BSR and actual data
-        scheduleAt(NOW + offset, notification);
+        scheduleAfter(offset, notification);
     }
 }
 

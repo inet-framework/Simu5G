@@ -23,7 +23,7 @@ void TTimer::start(simtime_t t)
     intr_ = new TTimerMsg("timer");
     intr_->setType(TTSIMPLE);
     intr_->setTimerId(timerId_);
-    module_->scheduleAt(t + NOW, intr_);
+    module_->scheduleAfter(t, intr_);
     busy_ = true;
     start_ = NOW;
     expire_ = NOW + t;
@@ -75,7 +75,7 @@ void TMultiTimer::add(const simtime_t time, const unsigned int event)
         intr_->setType(TTMULTI);
         intr_->setTimerId(timerId_);
         intr_->setEvent(event);
-        module_->scheduleAt(time + NOW, intr_);
+        module_->scheduleAfter(time, intr_);
     }
     // Set the timer as busy
     busy_ = true;

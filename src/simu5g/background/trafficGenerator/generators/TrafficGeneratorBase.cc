@@ -270,7 +270,7 @@ unsigned int TrafficGeneratorBase::consumeBytes(int bytes, Direction dir, bool r
         RtxNotification *rtxNotification = new RtxNotification("rtxNotification");
         rtxNotification->setDirection(dir);
         rtxNotification->setBytes(bytes);
-        scheduleAt(NOW + rtxDelay_[dir], rtxNotification);
+        scheduleAfter(rtxDelay_[dir], rtxNotification);
 
         simsignal_t harqErrorSignal = (dir == DL) ? bgHarqErrorRateDlSignal_ : bgHarqErrorRateUlSignal_;
         emit(harqErrorSignal, 1.0);

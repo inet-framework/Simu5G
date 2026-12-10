@@ -39,7 +39,7 @@ void D2dModeSelectionBase::initialize(int stage)
         // Start mode selection tick
         modeSelectionTick_ = new cMessage("modeSelectionTick");
         modeSelectionTick_->setSchedulingPriority(1);  // do mode selection after the (possible) reception of data from the upper layers
-        scheduleAt(NOW + 0.05, modeSelectionTick_);
+        scheduleAfter(0.05, modeSelectionTick_);
 
         WATCH(switchList_);
     }
@@ -55,7 +55,7 @@ void D2dModeSelectionBase::handleMessage(cMessage *msg)
             // send switch notifications to selected flows
             sendModeSwitchNotifications();
 
-            scheduleAt(NOW + modeSelectionPeriod_, msg);
+            scheduleAfter(modeSelectionPeriod_, msg);
         }
         else
             throw cRuntimeError("D2dModeSelectionBase::handleMessage - Unrecognized self message %s", msg->getName());

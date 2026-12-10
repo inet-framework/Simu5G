@@ -80,13 +80,13 @@ void BaseStationStatsCollector::initialize(int stage)
         // start scheduling the l2 measurement
         // schedule only stats not using packetFlowObserver
 
-        scheduleAt(NOW + prbUsagePeriod_, prbUsage_);
-        scheduleAt(NOW + activeUsersPeriod_, activeUsers_);
+        scheduleAfter(prbUsagePeriod_, prbUsage_);
+        scheduleAfter(activeUsersPeriod_, activeUsers_);
         if (packetFlowObserver_ != nullptr) {
-            scheduleAt(NOW + dataVolumePeriod_, pdcpBytes_);
-            scheduleAt(NOW + discardRatePeriod_, discardRate_);
-            scheduleAt(NOW + delayPacketPeriod_, packetDelay_);
-            scheduleAt(NOW + tPutPeriod_, tPut_);
+            scheduleAfter(dataVolumePeriod_, pdcpBytes_);
+            scheduleAfter(discardRatePeriod_, discardRate_);
+            scheduleAfter(delayPacketPeriod_, packetDelay_);
+            scheduleAfter(tPutPeriod_, tPut_);
         }
     }
 }
@@ -99,17 +99,17 @@ void BaseStationStatsCollector::handleMessage(cMessage *msg)
         if (msg == prbUsage_) {
             add_dl_total_prb_usage_cell();
             add_ul_total_prb_usage_cell();
-            scheduleAt(NOW + prbUsagePeriod_, prbUsage_);
+            scheduleAfter(prbUsagePeriod_, prbUsage_);
         }
         else if (msg == activeUsers_) {
             add_number_of_active_ue_dl_nongbr_cell();
             add_number_of_active_ue_ul_nongbr_cell();
-            scheduleAt(NOW + activeUsersPeriod_, activeUsers_);
+            scheduleAfter(activeUsersPeriod_, activeUsers_);
         }
         else if (msg == tPut_) {
             add_dl_nongbr_throughput_ue_perUser();
             add_ul_nongbr_throughput_ue_perUser();
-            scheduleAt(NOW + tPutPeriod_, tPut_);
+            scheduleAfter(tPutPeriod_, tPut_);
         }
         else if (msg == discardRate_) {
             add_dl_nongbr_pdr_cell();
@@ -122,7 +122,7 @@ void BaseStationStatsCollector::handleMessage(cMessage *msg)
             //reset counters
             packetFlowObserver_->resetDiscardCounter();
             resetDiscardCounterPerUe();
-            scheduleAt(NOW + discardRatePeriod_, discardRate_);
+            scheduleAfter(discardRatePeriod_, discardRate_);
         }
         else if (msg == packetDelay_) {
             add_dl_nongbr_delay_perUser();
@@ -130,13 +130,13 @@ void BaseStationStatsCollector::handleMessage(cMessage *msg)
 
             //reset counter
             resetDelayCounterPerUe();
-            scheduleAt(NOW + delayPacketPeriod_, packetDelay_);
+            scheduleAfter(delayPacketPeriod_, packetDelay_);
         }
         else if (msg == pdcpBytes_) {
             add_ul_nongbr_data_volume_ue_perUser();
             add_dl_nongbr_data_volume_ue_perUser();
             resetBytesCountersPerUe();
-            scheduleAt(NOW + dataVolumePeriod_, pdcpBytes_);
+            scheduleAfter(dataVolumePeriod_, pdcpBytes_);
         }
         else {
             delete msg;
