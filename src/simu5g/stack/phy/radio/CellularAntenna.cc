@@ -15,9 +15,18 @@ namespace simu5g {
 
 Define_Module(CellularAntenna);
 
-void CellularAntenna::initialize()
+void CellularAntenna::initialize(int stage)
 {
-    mobility_ = dynamic_cast<inet::IMobility *>(getSubmodule("mobility"));
+    // AntennaBase::initialize() is deliberately not called: it requires a
+    // mobility, falling back to mobilityModule and throwing when that does not
+    // resolve. This antenna's mobility is optional -- without one the radio is
+    // where its node is (see PhyBase::getRadioPosition()), and a node whose
+    // mobilityType is "" has no mobility submodule to point at. The two members
+    // AntennaBase reads are set here instead, leaving getMobility() nullable.
+    if (stage != inet::INITSTAGE_LOCAL)
+        return;
+    mobility = check_and_cast_nullable<inet::IMobility *>(getSubmodule("mobility"));
+    numAntennas = par("numAntennas");
     gain_ = par("gain");
     const char *txDirection = par("txDirection");
     txDirection_ = static_cast<TxDirectionType>(cEnum::get("simu5g::TxDirectionType")->lookup(txDirection));

@@ -11,6 +11,8 @@
 
 package simu5g.stack.phy.radio;
 
+import inet.physicallayer.wireless.common.radio.packetlevel.Radio;
+
 //
 // The radio of a cellular PHY leg: the node-side counterpart of the radio
 // medium, holding the transmitter and the receiver; its antenna is the NIC's,
@@ -25,22 +27,22 @@ package simu5g.stack.phy.radio;
 // scheduling priority; a frame that takes no air time (a beacon) is passed up
 // at an event of its own, at the instant it arrives.
 //
-module CellularRadio
+module CellularRadio extends Radio
 {
     parameters:
-        string radioMediumModule = default("radioMedium"); // The network's radio medium
-        string antennaModule = default("^.antenna"); // The antenna the radio transmits and receives through; the radios of a NIC share the NIC's
+        radioMediumModule = default("radioMedium"); // The network's radio medium
+        antennaModule = default("^.antenna"); // The antenna the radio transmits and receives through; the radios of a NIC share the NIC's
+        antenna.typename = ""; // no antenna of this radio's own: antennaModule names the NIC's, shared by its radios
+        bool insideBuilding = default(false); // Whether the radio is inside a building; its distance from the wall (uniformly in [0, 25] m) and the random term of its building penetration loss (standard normal, scaled by the study's sigma_P) are drawn once
+        // INET's radio delivers and times every frame. Simu5G's channel model still
+        // computes the SINR and the receiver still decides, so INET's own analog path
+        // stays idle: unitDisk, with no physics and no draws of its own.
+        signalAnalogRepresentation = "unitDisk";
+        initialRadioMode = "off"; // the initial mode would listen before the radio is on the medium; switched on at INITSTAGE_LAST
+        allowConcurrentTransmissions = true;
+        allowConcurrentReceptions = true;
+        transmitter.typename = "CellularTransmitter";
+        receiver.typename = "CellularReceiver";
         @class(CellularRadio);
         @display("i=block/wrxtx");
-    gates:
-        input radioIn @directIn;    // frames from other radios
-        input upperLayerIn;         // frames to transmit, from the PHY
-        output upperLayerOut;       // received frames, to the PHY
-    submodules:
-        transmitter: CellularTransmitter {
-            @display("p=100,200");
-        }
-        receiver: CellularReceiver {
-            @display("p=100,300");
-        }
 }

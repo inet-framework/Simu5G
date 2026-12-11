@@ -35,6 +35,7 @@ module CellularPhantomRadio
         @display("i=block/wtx");
     submodules:
         antenna: CellularAntenna {
+            mobilityModule = "^.^.mobility";
             @display("p=100,100");
         }
         transmitter: CellularTransmitter {

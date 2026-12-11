@@ -419,7 +419,7 @@ double PhyBase::getTxAngle()
 
 double PhyBase::getAntennaGain()
 {
-    return cellularRadio_->getAntenna()->getGain();
+    return cellularRadio_->getAntenna()->getGainDb();
 }
 
 double PhyBase::getNoiseFigure()

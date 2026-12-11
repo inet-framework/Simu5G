@@ -13,6 +13,7 @@
 #define STACK_PHY_RADIO_CELLULARANTENNA_H_
 
 #include <omnetpp.h>
+#include <inet/physicallayer/wireless/common/antenna/IsotropicAntenna.h>
 
 #include <inet/mobility/contract/IMobility.h>
 
@@ -25,7 +26,7 @@ using namespace omnetpp;
 /**
  * See the NED documentation of CellularAntenna.
  */
-class CellularAntenna : public cSimpleModule
+class CellularAntenna : public inet::physicallayer::IsotropicAntenna
 {
   protected:
     double gain_ = NAN;
@@ -34,11 +35,11 @@ class CellularAntenna : public cSimpleModule
     inet::IMobility *mobility_ = nullptr; // the antenna's own mobility, if it has one
 
   protected:
-    virtual void initialize() override;
+    virtual void initialize(int stage) override;
 
   public:
     /** Antenna gain in dBi. */
-    double getGain() const { return gain_; }
+    double getGainDb() const { return gain_; }
     /** Whether the antenna radiates omnidirectionally or sectorially. */
     TxDirectionType getTxDirection() const { return txDirection_; }
     /** The boresight of a sectorial antenna, in degrees; 0 for an omnidirectional one. */
